@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.classList.add("cyp-view");</script>
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -26,6 +27,11 @@
   .sec-sub{font-size:14.5px;color:#555;margin:0 0 12px;line-height:1.5}
   .cyp-note{font-size:14.5px;line-height:1.55;color:#333;margin:2px 0 8px;max-width:62ch}
   .cyp-note strong{color:#111}
+  /* main list view vs Choose Your Perfume (?view=cyp) view */
+  html.cyp-view #mainView,html.cyp-view #mainHead{display:none}
+  html:not(.cyp-view) #cypView,html:not(.cyp-view) #cypHead{display:none}
+  .visit-cyp,.back-link{display:inline-block;font-size:13.5px;font-weight:600;color:#555;text-decoration:underline;text-underline-offset:3px;padding:4px 0;margin:0 0 12px}
+  .visit-cyp:hover,.back-link:hover{color:#111}
   .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 8px}
   .cat{text-align:left;background:#fff;border:1px solid #111;border-radius:14px;padding:16px 14px 14px;min-height:118px;display:flex;flex-direction:column;gap:6px;transition:background .15s,color .15s}
   .cat:hover{background:#f4f1ea}
@@ -132,15 +138,24 @@
 <div class="wrap">
   <header>
     <div class="brand">RAHMANÉ</div>
-    <h1>Find your scent</h1>
-    <p class="lede">Tap any option and you will see <strong>only the perfumes for that option</strong> — tap <strong>G.O.A.T</strong> for the Greatest Of All Time perfumes only, <strong>Fresh</strong> for fresh perfumes only, <strong>Office Wear</strong> for office perfumes only, <strong>Night</strong> for night perfumes only, and so on.</p>
+    <div id="mainHead">
+      <h1>Find your scent</h1>
+      <p class="lede">Tap any option and you will see <strong>only the perfumes for that option</strong> — tap <strong>G.O.A.T</strong> for the Greatest Of All Time perfumes only, <strong>Fresh</strong> for fresh perfumes only, <strong>Office Wear</strong> for office perfumes only, <strong>Night</strong> for night perfumes only, and so on.</p>
+      <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Visit CYP</a>
+    </div>
+    <div id="cypHead">
+      <h1>Choose Your Perfume</h1>
+      <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
+      <p class="sec-sub">Tap a category to expand it and see only those perfumes — choose and order category-wise.</p>
+      <a class="back-link" href="?">← All perfumes</a>
+    </div>
   </header>
 
-  <h2 class="sec">Choose Your Perfume</h2>
-  <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
-  <p class="sec-sub">Tap a category to expand it and see only those perfumes — choose and order category-wise.</p>
-  <div class="choose" id="choose"></div>
+  <div id="cypView">
+    <div class="choose" id="choose"></div>
+  </div>
 
+  <div id="mainView">
   <h2 class="sec">By scent</h2>
   <p class="sec-sub">Sweet, floral, fresh, oud or musk — tap one to see only those perfumes.</p>
   <nav class="cats" id="cats" aria-label="Perfume categories by scent"></nav>
@@ -168,6 +183,7 @@
   <div class="empty" id="empty">
     <p id="emptyMsg">No perfume matches that search in this category.</p>
     <button type="button" id="clear">Show all perfumes</button>
+  </div>
   </div>
 
   <footer>
@@ -384,6 +400,8 @@ var P = [
 
 var active = "all";
 var query = "";
+/* ?view=cyp opens the Choose Your Perfume view; the plain address is the main perfume list. */
+var IS_CYP = document.documentElement.classList.contains("cyp-view");
 function matches(p,id){
   if(id==="all") return true;
   return p[2].indexOf(id)>-1 || p[7].indexOf(id)>-1;
@@ -450,11 +468,12 @@ function render(){
   document.getElementById("empty").className = "empty" + (list.length ? "" : " show");
   document.getElementById("emptyMsg").textContent = "No perfume matches that search in this category.";
   var grid = document.getElementById("grid");
-  grid.innerHTML = list.map(cardHTML).join("");
-  bindCards(grid);
+  grid.innerHTML = list.map(function(p){ return cardHTML(p,false); }).join("");
+  bindCards(grid,false);
 }
 
-function cardHTML(p){
+/* showCharges: the additional-charges note appears only on Choose Your Perfume cards, never on the main list. */
+function cardHTML(p, showCharges){
     var tags = p[2].map(function(id){
       return '<button type="button" class="tag'+(id===active?" on":"")+'" data-tag="'+id+'">'+catName(id)+'</button>';
     }).join("");
@@ -474,11 +493,11 @@ function cardHTML(p){
       +   (p[4] ? '<h3>Heart notes — after 30 minutes</h3><p>'+esc(p[4])+'</p>' : '')
       +   '<h3>Base notes — stays for hours</h3><p>'+esc(p[5])+'</p>'
       +   '<h3>Main accords</h3><div class="accords">'+accords+'</div>'
-      +   '<p class="charges">Note: Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>'
+      +   (showCharges ? '<p class="charges">Note: Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>' : '')
       + '</div></article>';
 }
 
-function bindCards(container){
+function bindCards(container, inChoose){
   var toggles = container.querySelectorAll(".toggle");
   for(var i=0;i<toggles.length;i++){
     toggles[i].addEventListener("click", function(){
@@ -490,7 +509,10 @@ function bindCards(container){
   }
   var tags = container.querySelectorAll("[data-tag]");
   for(var j=0;j<tags.length;j++){
-    tags[j].addEventListener("click", function(){ setCategory(this.dataset.tag, true); });
+    tags[j].addEventListener("click", function(){
+      if(inChoose) openChoose(this.dataset.tag, true);
+      else setCategory(this.dataset.tag, true);
+    });
   }
 }
 
@@ -523,28 +545,35 @@ function renderChoose(){
   var heads = document.querySelectorAll("[data-choose]");
   for(var i=0;i<heads.length;i++){
     heads[i].addEventListener("click", function(){
-      var item = this.parentNode;
-      var wasOpen = item.classList.contains("open");
-      var items = document.querySelectorAll(".choose-item");
-      for(var k=0;k<items.length;k++){
-        items[k].classList.remove("open");
-        var head = items[k].querySelector(".choose-head");
-        head.setAttribute("aria-expanded","false");
-        head.querySelector(".choose-chev").textContent = "+";
-        items[k].querySelector(".choose-panel .grid").innerHTML = "";
-      }
-      if(wasOpen) return;
-      var id = this.dataset.choose;
-      var list = P.filter(function(p){ return matches(p,id); });
-      if(id==="goat") list.sort(function(a,b){ return GOAT_ORDER.indexOf(a[0]) - GOAT_ORDER.indexOf(b[0]); });
-      var panelGrid = item.querySelector(".choose-panel .grid");
-      panelGrid.innerHTML = list.map(cardHTML).join("");
-      bindCards(panelGrid);
-      item.classList.add("open");
-      this.setAttribute("aria-expanded","true");
-      this.querySelector(".choose-chev").textContent = "−";
+      if(this.parentNode.classList.contains("open")){ closeChooseItems(); return; }
+      openChoose(this.dataset.choose, false);
     });
   }
+}
+function closeChooseItems(){
+  var items = document.querySelectorAll(".choose-item");
+  for(var k=0;k<items.length;k++){
+    items[k].classList.remove("open");
+    var head = items[k].querySelector(".choose-head");
+    head.setAttribute("aria-expanded","false");
+    head.querySelector(".choose-chev").textContent = "+";
+    items[k].querySelector(".choose-panel .grid").innerHTML = "";
+  }
+}
+function openChoose(id, scroll){
+  closeChooseItems();
+  var item = document.querySelector('[data-choose-item="'+id+'"]');
+  if(!item) return;
+  var list = P.filter(function(p){ return matches(p,id); });
+  if(id==="goat") list.sort(function(a,b){ return GOAT_ORDER.indexOf(a[0]) - GOAT_ORDER.indexOf(b[0]); });
+  var panelGrid = item.querySelector(".choose-panel .grid");
+  panelGrid.innerHTML = list.map(function(p){ return cardHTML(p,true); }).join("");
+  bindCards(panelGrid,true);
+  item.classList.add("open");
+  var head = item.querySelector(".choose-head");
+  head.setAttribute("aria-expanded","true");
+  head.querySelector(".choose-chev").textContent = "−";
+  if(scroll) item.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 function setCategory(id, scroll){
@@ -566,9 +595,13 @@ document.getElementById("clear").addEventListener("click", function(){
   setCategory("all", false);
 });
 
-renderChoose();
-renderControls();
-render();
+if(IS_CYP){
+  document.title = "RAHMANÉ — Choose Your Perfume";
+  renderChoose();
+} else {
+  renderControls();
+  render();
+}
 </script>
 </body>
 </html>
