@@ -14,7 +14,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  button,input{font:inherit}
+  button,input,textarea{font:inherit}
   button{min-height:44px;cursor:pointer}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
   header{position:relative;padding:28px 0 8px;border-bottom:1px solid #111}
@@ -95,6 +95,29 @@
   .accords{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
   .accords span{background:#f4f1ea;border-radius:999px;padding:3px 10px;font-size:12.5px}
   .detail .charges{margin-top:12px;font-size:12.5px;line-height:1.5;color:#666}
+  .interested{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-height:48px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-size:15px;font-weight:700;padding:11px 16px;text-align:center}
+  .interested:hover{background:#2a2a2a}
+  .interested svg{flex:none}
+  /* user reviews (Choose Your Perfume view only) */
+  .reviews{border:1px solid #111;border-radius:14px;background:#fff;padding:20px;margin:14px 0 18px}
+  .reviews h2{font-family:"Playfair Display",Georgia,serif;font-size:27px;font-weight:600;margin:0 0 6px}
+  .reviews-empty{font-size:15px;line-height:1.55;color:#444;margin:0}
+  .review-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:24px;align-items:start}
+  .review-form{display:flex;flex-direction:column;gap:12px}
+  .review-form h3{font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600;margin:0}
+  .review-form label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#333}
+  .stars{display:flex;gap:4px;margin-top:-6px}
+  .star-btn{width:48px;height:48px;border:0;background:#fff;color:#d8d3c6;font-size:34px;line-height:1;padding:0;border-radius:10px}
+  .star-btn.on{color:#C9A24D}
+  .star-btn:focus-visible,.interested:focus-visible,.review-send:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .review-form textarea,.review-form input[type="text"]{width:100%;border:1px solid #bbb;border-radius:12px;padding:11px 14px;font-size:15px;background:#fff;color:#111;margin-top:-6px}
+  .review-form textarea{min-height:96px;resize:vertical;line-height:1.5}
+  .review-form textarea:focus,.review-form input[type="text"]:focus{outline:2px solid #111;outline-offset:1px}
+  .review-send{border:1px solid #111;border-radius:999px;background:#111;color:#fff;font-size:15px;font-weight:700;padding:12px 20px;min-height:48px;align-self:flex-start}
+  .review-send:hover{background:#2a2a2a}
+  .review-msg{font-size:14px;line-height:1.55;color:#333;margin:0;display:none}
+  .review-msg.show{display:block}
+  .review-msg a{color:#111;font-weight:700;text-underline-offset:3px}
   /* choose your perfume */
   .choose{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
   .choose-item{border:1px solid #111;border-radius:14px;background:#fff;overflow:hidden}
@@ -128,6 +151,9 @@
     .pname{font-size:19px}
     .choose-panel{padding:12px}
     .choose-name{font-size:20px}
+    .reviews{padding:16px}
+    .review-grid{grid-template-columns:1fr;gap:18px}
+    .review-send{align-self:stretch}
     .brand{font-size:16px;top:20px}
     h1{margin-top:34px}
   }
@@ -152,6 +178,31 @@
   </header>
 
   <div id="cypView">
+    <section class="reviews" aria-labelledby="reviewsHeading">
+      <div class="review-grid">
+        <div>
+          <h2 id="reviewsHeading">User Reviews</h2>
+          <p class="reviews-empty">No reviews yet — be the first to share yours.</p>
+        </div>
+        <form class="review-form" id="reviewForm" novalidate>
+          <h3>Write a review</h3>
+          <label id="ratingLabel">Your rating</label>
+          <div class="stars" role="group" aria-labelledby="ratingLabel">
+            <button type="button" class="star-btn" data-stars="1" aria-label="1 star" aria-pressed="false">★</button>
+            <button type="button" class="star-btn" data-stars="2" aria-label="2 stars" aria-pressed="false">★</button>
+            <button type="button" class="star-btn" data-stars="3" aria-label="3 stars" aria-pressed="false">★</button>
+            <button type="button" class="star-btn" data-stars="4" aria-label="4 stars" aria-pressed="false">★</button>
+            <button type="button" class="star-btn" data-stars="5" aria-label="5 stars" aria-pressed="false">★</button>
+          </div>
+          <label for="reviewText">Your feedback</label>
+          <textarea id="reviewText" placeholder="Write your feedback…" autocomplete="off"></textarea>
+          <label for="reviewName">Your name (optional)</label>
+          <input type="text" id="reviewName" placeholder="Your name (optional)" autocomplete="name">
+          <button type="submit" class="review-send">Send review on WhatsApp</button>
+          <p class="review-msg" id="reviewMsg" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
     <div class="choose" id="choose"></div>
   </div>
 
@@ -488,6 +539,9 @@ function cardHTML(p, showCharges){
       + '<p class="bestfor"><b>Best for:</b> '+esc(bestfor)+'</p>'
       + '<p class="preview"><b>Top:</b> '+esc(p[3])+'</p>'
       + '<button type="button" class="toggle" aria-expanded="false"><span>Notes &amp; accords</span><span aria-hidden="true">+</span></button>'
+      + '<a class="interested" href="https://wa.me/919364852049?text='+encodeURIComponent("Hi, I'm interested in "+p[0]+". What's the price?")+'" target="_blank" rel="noopener" aria-label="Interested in '+esc(p[0])+' — ask the price on WhatsApp">'
+      +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+      +   '<span>Interested — WhatsApp for price</span></a>'
       + '<div class="detail">'
       +   '<h3>Top notes — first smell</h3><p>'+esc(p[3])+'</p>'
       +   (p[4] ? '<h3>Heart notes — after 30 minutes</h3><p>'+esc(p[4])+'</p>' : '')
@@ -594,6 +648,50 @@ document.getElementById("clear").addEventListener("click", function(){
   query = ""; document.getElementById("q").value = "";
   setCategory("all", false);
 });
+
+/* User Reviews: no reviews are shown until the owner approves one.
+   Submitting sends the review to the owner on WhatsApp for approval. */
+var reviewStars = 0;
+(function(){
+  var starBtns = document.querySelectorAll(".star-btn");
+  function paintStars(){
+    for(var i=0;i<starBtns.length;i++){
+      var n = parseInt(starBtns[i].dataset.stars,10);
+      starBtns[i].classList.toggle("on", n <= reviewStars);
+      starBtns[i].setAttribute("aria-pressed", n === reviewStars ? "true" : "false");
+    }
+  }
+  for(var i=0;i<starBtns.length;i++){
+    starBtns[i].addEventListener("click", function(){
+      reviewStars = parseInt(this.dataset.stars,10);
+      paintStars();
+    });
+  }
+  document.getElementById("reviewForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var feedback = document.getElementById("reviewText").value.trim();
+    var name = document.getElementById("reviewName").value.trim();
+    var msg = document.getElementById("reviewMsg");
+    if(!reviewStars || !feedback){
+      msg.textContent = !reviewStars
+        ? "Please tap 1 to 5 stars, then write your feedback."
+        : "Please write your feedback before sending.";
+      msg.className = "review-msg show";
+      return;
+    }
+    var stars = "";
+    for(var s=0;s<5;s++) stars += s < reviewStars ? "★" : "☆";
+    var text = "Hi, I want to leave a review for RAHMANÉ.\n"
+      + "Rating: " + stars + " (" + reviewStars + "/5)\n"
+      + "Feedback: " + feedback
+      + (name ? "\nName: " + name : "");
+    var url = "https://wa.me/919364852049?text=" + encodeURIComponent(text);
+    msg.innerHTML = 'Your review is ready in WhatsApp — press send there to share it. '
+      + '<a href="'+url+'" target="_blank" rel="noopener">Open WhatsApp</a>';
+    msg.className = "review-msg show";
+    window.open(url, "_blank", "noopener");
+  });
+})();
 
 if(IS_CYP){
   document.title = "RAHMANÉ — Choose Your Perfume";
