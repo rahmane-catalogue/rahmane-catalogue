@@ -123,6 +123,8 @@
   .choose-chev{font-size:22px;line-height:1;flex:none}
   .choose-panel{display:none;padding:16px;border-top:1px solid #e3e0d8}
   .choose-item.open .choose-panel{display:block}
+  #cypResults{margin-top:14px}
+  #cypEmpty{margin-top:14px}
   .empty{display:none;text-align:center;padding:56px 20px;border:1px dashed #bbb;border-radius:18px;color:#444}
   .empty.show{display:block}
   .empty button{margin-top:14px;border:1px solid #111;background:#111;color:#fff;border-radius:999px;padding:10px 22px;font-weight:700}
@@ -160,12 +162,23 @@
       <h1>Choose Your Perfume</h1>
       <p class="cyp-count">120 new perfumes</p>
       <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
-      <p class="sec-sub">Tap a category to expand it and see only those perfumes — choose and order category-wise.</p>
+      <p class="sec-sub">Search by name or note, or tap a category to expand it and see only those perfumes — choose and order category-wise.</p>
       <a class="back-link" href="?">← Back</a>
     </div>
   </header>
 
   <div id="cypView">
+    <div class="bar">
+      <div class="bar-inner">
+        <label class="search"><span class="sr" hidden>Search perfumes</span><input id="qCyp" type="search" placeholder="Search a name or note…" autocomplete="off"></label>
+      </div>
+    </div>
+    <p class="status" id="cypStatus" aria-live="polite" style="display:none"></p>
+    <div id="cypResults"></div>
+    <div class="empty" id="cypEmpty">
+      <p>No perfume matches that search.</p>
+      <button type="button" id="clearCyp">Clear search</button>
+    </div>
     <div class="choose" id="choose"></div>
   </div>
 
@@ -548,7 +561,7 @@ function bindCards(container, inChoose){
   var tags = container.querySelectorAll("[data-tag]");
   for(var j=0;j<tags.length;j++){
     tags[j].addEventListener("click", function(){
-      if(inChoose) openChoose(this.dataset.tag, true);
+      if(inChoose){ if(query) clearCypSearch(); openChoose(this.dataset.tag, true); }
       else { if(query) clearSearch(); scrollToId("sec-"+this.dataset.tag); }
     });
   }
@@ -614,6 +627,37 @@ function openChoose(id, scroll){
   if(scroll) item.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
+/* Choose Your Perfume search: the same search as the front page, over the
+   120 new perfumes only. Reuses perfumeMatchesQuery and cardHTML, so matching
+   (RAHMANÉ name, original name, notes and accords) and the result cards —
+   bottle photo and "inspired by" line — are identical to the front page. */
+function renderCypSearch(){
+  var searching = !!query;
+  document.getElementById("choose").style.display = searching ? "none" : "";
+  var status = document.getElementById("cypStatus");
+  var results = document.getElementById("cypResults");
+  var empty = document.getElementById("cypEmpty");
+  status.style.display = searching ? "" : "none";
+  if(!searching){
+    status.innerHTML = "";
+    results.innerHTML = "";
+    empty.className = "empty";
+    return;
+  }
+  var matched = CYP_LIST.filter(perfumeMatchesQuery);
+  status.innerHTML = "<strong>Search</strong> &nbsp;·&nbsp; "+matched.length+(matched.length===1?" perfume":" perfumes")+' match \u201c'+esc(query)+'\u201d';
+  empty.className = "empty" + (matched.length ? "" : " show");
+  results.innerHTML = matched.length
+    ? '<div class="grid">'+matched.map(function(p){ return cardHTML(p,true); }).join("")+'</div>'
+    : "";
+  bindCards(results, true);
+}
+function clearCypSearch(){
+  query = "";
+  document.getElementById("qCyp").value = "";
+  renderCypSearch();
+}
+
 document.getElementById("q").addEventListener("input", function(){
   query = this.value.trim().toLowerCase();
   renderSections();
@@ -621,6 +665,14 @@ document.getElementById("q").addEventListener("input", function(){
 document.getElementById("clear").addEventListener("click", function(){
   clearSearch();
   document.getElementById("q").focus();
+});
+document.getElementById("qCyp").addEventListener("input", function(){
+  query = this.value.trim().toLowerCase();
+  renderCypSearch();
+});
+document.getElementById("clearCyp").addEventListener("click", function(){
+  clearCypSearch();
+  document.getElementById("qCyp").focus();
 });
 
 /* User Reviews: approved reviews are read from the owner's Google Sheet
@@ -763,6 +815,7 @@ function saveReviewToSheet(name, stars, feedback){
 if(IS_CYP){
   document.title = "RAHMANÉ — Choose Your Perfume";
   renderChoose();
+  renderCypSearch();
 } else {
   renderTiles();
   renderSections();
