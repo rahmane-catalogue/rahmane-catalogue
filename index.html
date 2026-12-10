@@ -109,6 +109,51 @@
   .review-msg{font-size:14px;line-height:1.55;color:#333;margin:0;display:none}
   .review-msg.show{display:block}
   .review-msg a{color:#111;font-weight:700;text-underline-offset:3px}
+  /* find your perfume quiz (front page only) */
+  .quiz-entry{margin-top:26px;background:#111;color:#fff;border-radius:18px;padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .quiz-entry-text{flex:1 1 320px}
+  .quiz-entry h2{font-family:"Playfair Display",Georgia,serif;font-size:30px;font-weight:600;line-height:1.15;margin:0 0 6px}
+  .quiz-entry p{font-size:15.5px;line-height:1.55;color:#e8e4da;margin:0;max-width:56ch}
+  .quiz-open{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #fff;border-radius:999px;background:#fff;color:#111;font-size:16px;font-weight:700;padding:14px 26px;min-height:52px}
+  .quiz-open:hover{background:#f4f1ea}
+  .quiz-open .quiz-chev{display:inline-block;transition:transform .15s}
+  .quiz-open[aria-expanded="true"] .quiz-chev{transform:rotate(90deg)}
+  .quiz-panel{border:1px solid #111;border-radius:18px;background:#fff;padding:24px;margin-top:12px;scroll-margin-top:16px}
+  .quiz-panel[hidden],.quiz-results[hidden]{display:none}
+  .quiz-step{margin-top:28px}
+  .quiz-step:first-child{margin-top:0}
+  .quiz-step h3{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:600;line-height:1.25;margin:0 0 12px}
+  .quiz-step-num{color:#8A6D1F}
+  .quiz-optional{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14px;font-weight:400;color:#666}
+  .quiz-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .quiz-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid #111;border-radius:999px;background:#fff;color:#111;padding:11px 18px;min-height:48px;font-size:15px;font-weight:600}
+  .quiz-opt:hover{background:#f4f1ea}
+  .quiz-opt[aria-pressed="true"]{background:#111;color:#fff}
+  .quiz-opt .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+  .quiz-opt[aria-pressed="true"] .dot{border-color:rgba(255,255,255,.5)}
+  .quiz-panel textarea{width:100%;border:1px solid #bbb;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;min-height:84px;resize:vertical;background:#fff;color:#111}
+  .quiz-panel textarea:focus{outline:2px solid #111;outline-offset:1px}
+  .quiz-show{margin-top:28px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;font-size:16px;font-weight:700;padding:14px 30px;min-height:52px}
+  .quiz-show:hover{background:#2a2a2a}
+  .quiz-open:focus-visible,.quiz-opt:focus-visible,.quiz-show:focus-visible,.quiz-wa:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .quiz-results{margin-top:30px;border-top:1px solid #e3e0d8;padding-top:24px;scroll-margin-top:16px}
+  .quiz-results h3{font-family:"Playfair Display",Georgia,serif;font-size:27px;font-weight:600;margin:0 0 6px}
+  .quiz-summary{font-size:15px;line-height:1.55;color:#444;margin:0 0 16px}
+  .quiz-charges{font-size:13.5px;line-height:1.5;color:#666;margin:-8px 0 16px}
+  .quiz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .quiz-wa{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;min-height:54px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-size:16px;font-weight:700;padding:13px 22px;text-align:center}
+  .quiz-wa:hover{background:#2a2a2a}
+  .quiz-wa svg{flex:none}
+  @media (max-width:760px){
+    .quiz-entry{padding:20px}
+    .quiz-entry h2{font-size:26px}
+    .quiz-open{width:100%}
+    .quiz-panel{padding:18px 14px}
+    .quiz-opt{padding:10px 14px}
+    .quiz-show{width:100%}
+    .quiz-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){.quiz-open .quiz-chev{transition:none}}
   /* choose your perfume */
   .choose{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
   .choose-item{border:1px solid #111;border-radius:14px;background:#fff;overflow:hidden}
@@ -183,6 +228,70 @@
   </div>
 
   <div id="mainView">
+  <section class="quiz-entry" aria-labelledby="quizEntryHeading">
+    <div class="quiz-entry-text">
+      <h2 id="quizEntryHeading">Not sure which perfume to choose?</h2>
+      <p>Answer four quick questions and see 2–3 perfumes that match your taste.</p>
+    </div>
+    <button type="button" class="quiz-open" id="quizToggle" aria-expanded="false" aria-controls="quizPanel"><span>Find Your Perfume</span><span class="quiz-chev" aria-hidden="true">→</span></button>
+  </section>
+
+  <section class="quiz-panel" id="quizPanel" aria-label="Find Your Perfume quiz" hidden>
+    <div class="quiz-step">
+      <h3 id="quizTypeLabel"><span class="quiz-step-num">1.</span> Which type of perfume do you like?</h3>
+      <div class="quiz-opts" role="group" aria-labelledby="quizTypeLabel">
+        <button type="button" class="quiz-opt" data-quiz-type="sweet" data-label="Sweet" aria-pressed="false"><span class="dot" style="background:#E0A526"></span>Sweet</button>
+        <button type="button" class="quiz-opt" data-quiz-type="floral" data-label="Floral" aria-pressed="false"><span class="dot" style="background:#D77A92"></span>Floral</button>
+        <button type="button" class="quiz-opt" data-quiz-type="fresh" data-label="Fresh" aria-pressed="false"><span class="dot" style="background:#2E9BC6"></span>Fresh</button>
+        <button type="button" class="quiz-opt" data-quiz-type="oud" data-label="Oud" aria-pressed="false"><span class="dot" style="background:#6E1423"></span>Oud</button>
+        <button type="button" class="quiz-opt" data-quiz-type="musk" data-label="Musk" aria-pressed="false"><span class="dot" style="background:#C9A876"></span>Musk</button>
+        <button type="button" class="quiz-opt" data-quiz-type="any" data-label="Not sure / Any" aria-pressed="true"><span class="dot" style="background:#E3E0D8"></span>Not sure / Any</button>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3 id="quizOccLabel"><span class="quiz-step-num">2.</span> What&rsquo;s the occasion?</h3>
+      <div class="quiz-opts" role="group" aria-labelledby="quizOccLabel">
+        <button type="button" class="quiz-opt" data-quiz-occ="office" data-label="Office Wear" aria-pressed="false"><span class="dot" style="background:#3E5C76"></span>Office Wear</button>
+        <button type="button" class="quiz-opt" data-quiz-occ="casual" data-label="Casual" aria-pressed="false"><span class="dot" style="background:#58A97A"></span>Casual</button>
+        <button type="button" class="quiz-opt" data-quiz-occ="party" data-label="Party Wear" aria-pressed="false"><span class="dot" style="background:#C2185B"></span>Party Wear</button>
+        <button type="button" class="quiz-opt" data-quiz-occ="outings" data-label="Outings" aria-pressed="false"><span class="dot" style="background:#E4572E"></span>Outings</button>
+        <button type="button" class="quiz-opt" data-quiz-occ="night" data-label="Night" aria-pressed="false"><span class="dot" style="background:#1E3A5F"></span>Night</button>
+        <button type="button" class="quiz-opt" data-quiz-occ="any" data-label="Everyday / All occasions" aria-pressed="true"><span class="dot" style="background:#E3E0D8"></span>Everyday / All occasions</button>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3 id="quizTimeLabel"><span class="quiz-step-num">3.</span> When will you wear it?</h3>
+      <div class="quiz-opts" role="group" aria-labelledby="quizTimeLabel">
+        <button type="button" class="quiz-opt" data-quiz-time="daytime" data-label="Daytime" aria-pressed="false"><span class="dot" style="background:#E9B44C"></span>Daytime</button>
+        <button type="button" class="quiz-opt" data-quiz-time="nighttime" data-label="Nighttime" aria-pressed="false"><span class="dot" style="background:#1E3A5F"></span>Nighttime</button>
+        <button type="button" class="quiz-opt" data-quiz-time="both" data-label="Both (day &amp; night)" aria-pressed="true"><span class="dot" style="background:#7D8590"></span>Both (day &amp; night)</button>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3 id="quizNoteLabel"><span class="quiz-step-num">4.</span> Which note do you love most?</h3>
+      <div class="quiz-opts" role="group" aria-labelledby="quizNoteLabel">
+        <button type="button" class="quiz-opt" data-quiz-note="vanilla" data-label="Vanilla" aria-pressed="false"><span class="dot" style="background:#D9B380"></span>Vanilla</button>
+        <button type="button" class="quiz-opt" data-quiz-note="citrus" data-label="Citrus" aria-pressed="false"><span class="dot" style="background:#D9C41F"></span>Citrus</button>
+        <button type="button" class="quiz-opt" data-quiz-note="rose" data-label="Rose" aria-pressed="false"><span class="dot" style="background:#C2185B"></span>Rose</button>
+        <button type="button" class="quiz-opt" data-quiz-note="woody" data-label="Woody" aria-pressed="false"><span class="dot" style="background:#6E4A2F"></span>Woody</button>
+        <button type="button" class="quiz-opt" data-quiz-note="musk" data-label="Musk" aria-pressed="false"><span class="dot" style="background:#C9A876"></span>Musk</button>
+        <button type="button" class="quiz-opt" data-quiz-note="any" data-label="Not sure" aria-pressed="true"><span class="dot" style="background:#E3E0D8"></span>Not sure</button>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3><label for="quizComments"><span class="quiz-step-num">5.</span> Anything else? (e.g. for men or women, a perfume you already like) <span class="quiz-optional">(optional)</span></label></h3>
+      <textarea id="quizComments" placeholder="Write here…" autocomplete="off"></textarea>
+    </div>
+
+    <button type="button" class="quiz-show" id="quizShow">Show my matches</button>
+
+    <div class="quiz-results" id="quizResults" hidden></div>
+  </section>
+
   <h2 class="sec">By scent</h2>
   <p class="sec-sub">Tap one to go straight to that section.</p>
   <nav class="cats" id="cats" aria-label="Perfume categories by scent and user reviews"></nav>
@@ -810,6 +919,155 @@ function saveReviewToSheet(name, stars, feedback){
     msg.className = "review-msg show";
     window.open(url, "_blank", "noopener");
   });
+})();
+
+/* Find Your Perfume quiz (front page): the customer picks a scent type, an
+   occasion, when they will wear it (daytime / nighttime / both) and a
+   favourite note, may add a comment, and sees 2–3 matching perfumes from
+   the full 168. "Not sure / Any", "Everyday / All occasions", "Both" and
+   note "Not sure" match anything. Exact matches (every specific answer)
+   come first, G.O.A.T first among them; if fewer than 3 match exactly,
+   the closest matches fill the places, so the result is never empty.
+   Matching the type counts for most, then the favourite note, then the
+   occasion. Nighttime is a must: only Night perfumes are suggested.
+   Daytime is a preference for perfumes without the Night occasion.
+   All four answers neutral shows 3 G.O.A.T picks. */
+var quizType = "any", quizTypeLabel = "Not sure / Any";
+var quizOcc = "any", quizOccLabel = "Everyday / All occasions";
+var quizTime = "both", quizTimeLabel = "Both (day & night)";
+var quizNote = "any", quizNoteLabel = "Not sure";
+var quizPicks = [];
+/* Favourite-note match against the Top, Heart and Base notes. Citrus means
+   a citrus fruit note (bergamot, lemon, mandarin…), not orange blossom;
+   Rose does not count rosewood; Woody counts wood-named notes, cedar
+   and oud. */
+function quizNoteHit(p){
+  if(quizNote === "any") return false;
+  var notes = (p[3] + ", " + p[4] + ", " + p[5]).toLowerCase();
+  if(quizNote === "vanilla") return /vanilla|vanille/.test(notes);
+  if(quizNote === "citrus") return /bergamot|lemon|mandarin|grapefruit|\blime\b|citron|cedrat|yuzu|tangerine|citrus|orange(?! blossom| flower)/.test(notes);
+  if(quizNote === "rose") return /\brose(?!wood)/.test(notes);
+  if(quizNote === "woody") return /wood|cedar|\boud\b/.test(notes);
+  if(quizNote === "musk") return /musk/.test(notes);
+  return false;
+}
+function quizRank(){
+  var scored = P.map(function(p, idx){
+    var typeHit = quizType !== "any" && p[2].indexOf(quizType) > -1;
+    var occHit = quizOcc !== "any" && p[7].indexOf(quizOcc) > -1;
+    var noteHit = quizNoteHit(p);
+    var hasNight = p[7].indexOf("night") > -1;
+    var timeHit = quizTime === "nighttime" ? hasNight
+      : quizTime === "daytime" ? !hasNight : false;
+    var timeScore = quizTime === "nighttime" ? (hasNight ? 2 : 0)
+      : quizTime === "daytime" ? (!hasNight ? 1 : 0) : 0;
+    var goat = p[7].indexOf("goat") > -1;
+    return {
+      p: p, idx: idx, goat: goat,
+      goatRank: goat ? GOAT_ORDER.indexOf(p[0]) : 999,
+      hits: (typeHit ? 1 : 0) + (occHit ? 1 : 0) + (noteHit ? 1 : 0)
+        + (quizTime !== "both" && timeHit ? 1 : 0),
+      score: (typeHit ? 4 : 0) + (noteHit ? 3 : 0) + (occHit ? 2 : 0) + timeScore,
+      primary: quizType !== "any" && p[2][0] === quizType ? 1 : 0,
+      nightGate: quizTime === "nighttime" && !hasNight ? 1 : 0
+    };
+  });
+  if(quizType === "any" && quizOcc === "any" && quizTime === "both" && quizNote === "any"){
+    return scored.filter(function(s){ return s.goat; })
+      .sort(function(a, b){ return a.goatRank - b.goatRank; })
+      .slice(0, 3);
+  }
+  scored.sort(function(a, b){
+    if(a.nightGate !== b.nightGate) return a.nightGate - b.nightGate;
+    if(b.score !== a.score) return b.score - a.score;
+    if(a.goat !== b.goat) return a.goat ? -1 : 1;
+    if(b.primary !== a.primary) return b.primary - a.primary;
+    if(a.goatRank !== b.goatRank) return a.goatRank - b.goatRank;
+    return a.idx - b.idx;
+  });
+  return scored.slice(0, 3);
+}
+function quizWhatsAppUrl(){
+  var comments = document.getElementById("quizComments").value.trim();
+  var text = "Hi RAHMANÉ, I used Find Your Perfume on your site.\n"
+    + "Type I like: " + quizTypeLabel + "\n"
+    + "Occasion: " + quizOccLabel + "\n"
+    + "When I will wear it: " + quizTimeLabel + "\n"
+    + "Note I love most: " + quizNoteLabel
+    + (comments ? "\nAnything else: " + comments : "")
+    + "\nSuggested perfumes: " + quizPicks.map(function(p){ return p[0]; }).join(", ")
+    + "\nPlease help me choose.";
+  return "https://wa.me/919364852049?text=" + encodeURIComponent(text);
+}
+function refreshQuizWhatsApp(){
+  var link = document.getElementById("quizWhatsApp");
+  if(link) link.href = quizWhatsAppUrl();
+}
+function showQuizMatches(){
+  var ranked = quizRank();
+  quizPicks = ranked.map(function(s){ return s.p; });
+  var wanted = (quizType === "any" ? 0 : 1) + (quizOcc === "any" ? 0 : 1)
+    + (quizTime === "both" ? 0 : 1) + (quizNote === "any" ? 0 : 1);
+  var allExact = wanted > 0 && ranked.every(function(s){ return s.hits === wanted; });
+  var answers = [];
+  if(quizType !== "any") answers.push(quizTypeLabel);
+  if(quizOcc !== "any") answers.push(quizOccLabel);
+  if(quizTime !== "both") answers.push(quizTimeLabel);
+  if(quizNote !== "any") answers.push(quizNoteLabel);
+  var summary;
+  if(wanted === 0){
+    summary = "Our G.O.A.T picks for you — the perfumes customers choose most.";
+  } else if(allExact){
+    summary = answers.map(esc).join(" · ")
+      + " — these perfumes match your taste.";
+  } else {
+    summary = answers.map(esc).join(" · ")
+      + " — these are the closest matches for you.";
+  }
+  var results = document.getElementById("quizResults");
+  /* Same cards as everywhere else; the additional-charges note shows only
+     on perfumes from the Choose Your Perfume list, as it does there. */
+  var hasCypPick = quizPicks.some(function(p){ return !p[9]; });
+  results.innerHTML = '<h3 id="quizResultsHeading" tabindex="-1">Your matches</h3>'
+    + '<p class="quiz-summary">' + summary + '</p>'
+    + (hasCypPick ? '<p class="quiz-charges"><strong>Note:</strong> Additional charges may apply for some of these perfumes, depending on the fragrance.</p>' : '')
+    + '<div class="quiz-grid">'
+    + quizPicks.map(function(p){ return cardHTML(p, !p[9]); }).join("")
+    + '</div>'
+    + '<a class="quiz-wa" id="quizWhatsApp" href="' + quizWhatsAppUrl() + '" target="_blank" rel="noopener">'
+    +   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+    +   '<span>Send my choices to RAHMANÉ on WhatsApp</span></a>';
+  results.hidden = false;
+  bindCards(results, false);
+  scrollToId("quizResults");
+  document.getElementById("quizResultsHeading").focus({preventScroll: true});
+}
+(function(){
+  var toggle = document.getElementById("quizToggle");
+  var panel = document.getElementById("quizPanel");
+  toggle.addEventListener("click", function(){
+    var open = panel.hidden;
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if(open) scrollToId("quizPanel");
+  });
+  function bindQuizOpts(attr, set){
+    var btns = document.querySelectorAll("[" + attr + "]");
+    for(var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        for(var j = 0; j < btns.length; j++)
+          btns[j].setAttribute("aria-pressed", btns[j] === this ? "true" : "false");
+        set(this.getAttribute(attr), this.dataset.label);
+        refreshQuizWhatsApp();
+      });
+    }
+  }
+  bindQuizOpts("data-quiz-type", function(id, label){ quizType = id; quizTypeLabel = label; });
+  bindQuizOpts("data-quiz-occ", function(id, label){ quizOcc = id; quizOccLabel = label; });
+  bindQuizOpts("data-quiz-time", function(id, label){ quizTime = id; quizTimeLabel = label; });
+  bindQuizOpts("data-quiz-note", function(id, label){ quizNote = id; quizNoteLabel = label; });
+  document.getElementById("quizComments").addEventListener("input", refreshQuizWhatsApp);
+  document.getElementById("quizShow").addEventListener("click", showQuizMatches);
 })();
 
 if(IS_CYP){
