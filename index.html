@@ -473,10 +473,15 @@ function renderTiles(){
     });
   }
 }
+function normalizeSearch(s){
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['\u2019]/g,"");
+}
 function perfumeMatchesQuery(p){
   if(!query) return true;
-  var hay = (p[0]+" "+(p[7].indexOf("goat")>-1 ? "goat greatest of all time " : "")+p[3]+" "+p[4]+" "+p[5]+" "+p[6]+" "+p[2].join(" ")+" "+p[7].map(catName).join(" ")).toLowerCase();
-  return hay.indexOf(query)>-1;
+  /* p[10] is the original ("inspired by") name, so searching e.g.
+     "Baccarat Rouge 540" or "CR7" finds the RAHMANÉ perfume too. */
+  var hay = normalizeSearch(p[0]+" "+p[10]+" "+(p[7].indexOf("goat")>-1 ? "goat greatest of all time " : "")+p[3]+" "+p[4]+" "+p[5]+" "+p[6]+" "+p[2].join(" ")+" "+p[7].map(catName).join(" "));
+  return hay.indexOf(normalizeSearch(query))>-1;
 }
 function renderSections(){
   var matched = FRONT.filter(perfumeMatchesQuery);
