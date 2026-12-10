@@ -109,15 +109,15 @@
   .review-msg{font-size:14px;line-height:1.55;color:#333;margin:0;display:none}
   .review-msg.show{display:block}
   .review-msg a{color:#111;font-weight:700;text-underline-offset:3px}
-  /* find your perfume quiz (front page only) */
-  .quiz-entry{margin-top:26px;background:#111;color:#fff;border-radius:18px;padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-  .quiz-entry-text{flex:1 1 320px}
-  .quiz-entry h2{font-family:"Playfair Display",Georgia,serif;font-size:30px;font-weight:600;line-height:1.15;margin:0 0 6px}
-  .quiz-entry p{font-size:15.5px;line-height:1.55;color:#e8e4da;margin:0;max-width:56ch}
-  .quiz-open{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #fff;border-radius:999px;background:#fff;color:#111;font-size:16px;font-weight:700;padding:14px 26px;min-height:52px}
-  .quiz-open:hover{background:#f4f1ea}
-  .quiz-open .quiz-chev{display:inline-block;transition:transform .15s}
-  .quiz-open[aria-expanded="true"] .quiz-chev{transform:rotate(90deg)}
+  /* choose your friend quiz (front page only) */
+  .quiz-entry{margin-top:26px;width:100%;background:#fdf8ec;color:#111;border:1.5px solid #C9A24D;border-radius:18px;padding:22px 24px;display:flex;align-items:center;gap:20px;text-align:left}
+  .quiz-entry:hover{background:#f9f0da}
+  .quiz-entry-text{flex:1 1 320px;display:flex;flex-direction:column;gap:6px}
+  .quiz-entry-title{font-family:"Playfair Display",Georgia,serif;font-size:30px;font-weight:600;line-height:1.15}
+  .quiz-entry-sub{font-size:15.5px;line-height:1.55;color:#444;max-width:56ch}
+  .quiz-entry-arrow{flex:none;width:52px;height:52px;border-radius:50%;background:#111;color:#E8B93E;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+  .quiz-entry .quiz-chev{display:inline-block;transition:transform .15s}
+  .quiz-entry[aria-expanded="true"] .quiz-chev{transform:rotate(90deg)}
   .quiz-panel{border:1px solid #111;border-radius:18px;background:#fff;padding:24px;margin-top:12px;scroll-margin-top:16px}
   .quiz-panel[hidden],.quiz-results[hidden]{display:none}
   .quiz-step{margin-top:28px}
@@ -135,7 +135,7 @@
   .quiz-panel textarea:focus{outline:2px solid #111;outline-offset:1px}
   .quiz-show{margin-top:28px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;font-size:16px;font-weight:700;padding:14px 30px;min-height:52px}
   .quiz-show:hover{background:#2a2a2a}
-  .quiz-open:focus-visible,.quiz-opt:focus-visible,.quiz-show:focus-visible,.quiz-wa:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .quiz-entry:focus-visible,.quiz-opt:focus-visible,.quiz-show:focus-visible,.quiz-wa:focus-visible{outline:2px solid #111;outline-offset:2px}
   .quiz-results{margin-top:30px;border-top:1px solid #e3e0d8;padding-top:24px;scroll-margin-top:16px}
   .quiz-results h3{font-family:"Playfair Display",Georgia,serif;font-size:27px;font-weight:600;margin:0 0 6px}
   .quiz-summary{font-size:15px;line-height:1.55;color:#444;margin:0 0 16px}
@@ -146,14 +146,13 @@
   .quiz-wa svg{flex:none}
   @media (max-width:760px){
     .quiz-entry{padding:20px}
-    .quiz-entry h2{font-size:26px}
-    .quiz-open{width:100%}
+    .quiz-entry-title{font-size:26px}
     .quiz-panel{padding:18px 14px}
     .quiz-opt{padding:10px 14px}
     .quiz-show{width:100%}
     .quiz-grid{grid-template-columns:repeat(2,1fr);gap:12px}
   }
-  @media (prefers-reduced-motion:reduce){.quiz-open .quiz-chev{transition:none}}
+  @media (prefers-reduced-motion:reduce){.quiz-entry .quiz-chev{transition:none}}
   /* choose your perfume */
   .choose{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
   .choose-item{border:1px solid #111;border-radius:14px;background:#fff;overflow:hidden}
@@ -228,15 +227,15 @@
   </div>
 
   <div id="mainView">
-  <section class="quiz-entry" aria-labelledby="quizEntryHeading">
-    <div class="quiz-entry-text">
-      <h2 id="quizEntryHeading">Not sure which perfume to choose?</h2>
-      <p>Answer four quick questions and see 2–3 perfumes that match your taste.</p>
-    </div>
-    <button type="button" class="quiz-open" id="quizToggle" aria-expanded="false" aria-controls="quizPanel"><span>Find Your Perfume</span><span class="quiz-chev" aria-hidden="true">→</span></button>
-  </section>
+  <button type="button" class="quiz-entry" id="quizToggle" aria-expanded="false" aria-controls="quizPanel">
+    <span class="quiz-entry-text">
+      <span class="quiz-entry-title">Choose Your Friend</span>
+      <span class="quiz-entry-sub">Not sure which perfume is yours? Answer 4 quick questions and we&rsquo;ll match you.</span>
+    </span>
+    <span class="quiz-entry-arrow" aria-hidden="true"><span class="quiz-chev">→</span></span>
+  </button>
 
-  <section class="quiz-panel" id="quizPanel" aria-label="Find Your Perfume quiz" hidden>
+  <section class="quiz-panel" id="quizPanel" aria-label="Choose Your Friend quiz" hidden>
     <div class="quiz-step">
       <h3 id="quizTypeLabel"><span class="quiz-step-num">1.</span> Which type of perfume do you like?</h3>
       <div class="quiz-opts" role="group" aria-labelledby="quizTypeLabel">
@@ -921,7 +920,7 @@ function saveReviewToSheet(name, stars, feedback){
   });
 })();
 
-/* Find Your Perfume quiz (front page): the customer picks a scent type, an
+/* Choose Your Friend quiz (front page): the customer picks a scent type, an
    occasion, when they will wear it (daytime / nighttime / both) and a
    favourite note, may add a comment, and sees 2–3 matching perfumes from
    the full 168. "Not sure / Any", "Everyday / All occasions", "Both" and
@@ -989,7 +988,7 @@ function quizRank(){
 }
 function quizWhatsAppUrl(){
   var comments = document.getElementById("quizComments").value.trim();
-  var text = "Hi RAHMANÉ, I used Find Your Perfume on your site.\n"
+  var text = "Hi RAHMANÉ, I used Choose Your Friend on your site.\n"
     + "Type I like: " + quizTypeLabel + "\n"
     + "Occasion: " + quizOccLabel + "\n"
     + "When I will wear it: " + quizTimeLabel + "\n"
