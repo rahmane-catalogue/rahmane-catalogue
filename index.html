@@ -196,7 +196,11 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 })();
 </script>
 <style>
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:2px solid #C9A24D;outline-offset:2px}
+  ::selection{background:#f3e5c3}
+  .visit-cyp:visited,.back-link:visited,.review-msg a:visited{color:#111}
+  .interested:visited,.quiz-wa:visited{color:#fff}
   html{scroll-behavior:smooth}
   body{margin:0;background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   button,input,textarea{font:inherit}
@@ -424,7 +428,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      blocks tapping or scrolling. */
   /* Christmas: no garland lights at all — white snow only, small and
      gentle, so the products stay very clear and nothing distracts */
-  html.festive-christmas #festiveGarland{display:none}
+  html.festive-christmas #festiveGarland{display:none!important}
   #festiveChristmasScene{display:none}
   html.festive-christmas #festiveChristmasScene{display:block;position:fixed;left:0;right:0;
     bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));height:0;
@@ -586,7 +590,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   <svg class="snow-corner-left" viewBox="0 0 200 66" focusable="false">
     <defs>
       <linearGradient id="snowGradL" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f3ea"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff6e3"/>
       </linearGradient>
     </defs>
     <g>
@@ -602,16 +606,16 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <circle cx="70" cy="40" r="1.6" fill="#C9A24D"/>
     </g>
     <path d="M0 66 L0 50 Q26 36 60 43 Q96 29 132 40 Q168 48 200 58 L200 66 Z"
-      fill="url(#snowGradL)" stroke="#ddd6c6" stroke-width="1.4"/>
-    <path d="M14 55 Q48 45 84 50" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
-    <path d="M104 48 Q140 42 172 52" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
-    <g fill="#d8d0be"><circle cx="30" cy="52" r="1.7"/><circle cx="96" cy="45" r="1.7"/>
+      fill="url(#snowGradL)" stroke="#e6d9ba" stroke-width="1.4"/>
+    <path d="M14 55 Q48 45 84 50" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M104 48 Q140 42 172 52" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#e3d3ac"><circle cx="30" cy="52" r="1.7"/><circle cx="96" cy="45" r="1.7"/>
       <circle cx="150" cy="50" r="1.7"/><circle cx="182" cy="58" r="1.5"/></g>
     <!-- fresh snow loading up in the left corner, then melting back -->
     <g class="snow-load">
       <path d="M0 66 L0 57 Q34 41 78 47 Q124 35 164 46 Q188 52 200 60 L200 66 Z"
-        fill="url(#snowGradL)" stroke="#d5cdb8" stroke-width="1.6"/>
-      <path d="M22 56 Q58 46 96 50" fill="none" stroke="#ddd6c6" stroke-width="2" stroke-linecap="round"/>
+        fill="url(#snowGradL)" stroke="#e0d0ab" stroke-width="1.6"/>
+      <path d="M22 56 Q58 46 96 50" fill="none" stroke="#e6d9ba" stroke-width="2" stroke-linecap="round"/>
       <g fill="#ffffff"><circle cx="52" cy="49" r="2"/><circle cx="122" cy="44" r="2.2"/>
         <circle cx="168" cy="51" r="1.8"/></g>
     </g>
@@ -619,14 +623,14 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   <svg class="snow-corner-right" viewBox="0 0 240 104" focusable="false">
     <defs>
       <linearGradient id="snowGradR" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f3ea"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff6e3"/>
       </linearGradient>
     </defs>
     <path d="M0 104 L0 90 Q42 74 88 84 Q132 70 178 80 Q216 86 240 93 L240 104 Z"
-      fill="url(#snowGradR)" stroke="#ddd6c6" stroke-width="1.4"/>
-    <path d="M16 94 Q54 84 94 90" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
-    <path d="M150 88 Q196 82 228 92" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
-    <g fill="#d8d0be"><circle cx="34" cy="92" r="1.7"/><circle cx="84" cy="88" r="1.6"/>
+      fill="url(#snowGradR)" stroke="#e6d9ba" stroke-width="1.4"/>
+    <path d="M16 94 Q54 84 94 90" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M150 88 Q196 82 228 92" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#e3d3ac"><circle cx="34" cy="92" r="1.7"/><circle cx="84" cy="88" r="1.6"/>
       <circle cx="216" cy="92" r="1.7"/></g>
     <g>
       <rect x="203" y="72" width="5" height="12" rx="1.5" fill="#6b4a2f"/>
@@ -639,8 +643,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <!-- fresh snow loading up in the right corner, then melting back -->
     <g class="snow-load">
       <path d="M0 104 L0 96 Q44 80 92 87 Q140 73 186 83 Q220 88 240 95 L240 104 Z"
-        fill="url(#snowGradR)" stroke="#d5cdb8" stroke-width="1.6"/>
-      <path d="M28 94 Q66 85 104 90" fill="none" stroke="#ddd6c6" stroke-width="2" stroke-linecap="round"/>
+        fill="url(#snowGradR)" stroke="#e0d0ab" stroke-width="1.6"/>
+      <path d="M28 94 Q66 85 104 90" fill="none" stroke="#e6d9ba" stroke-width="2" stroke-linecap="round"/>
       <g fill="#ffffff"><circle cx="60" cy="88" r="2"/><circle cx="150" cy="82" r="2.2"/>
         <circle cx="208" cy="89" r="1.8"/></g>
     </g>
@@ -703,9 +707,9 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <rect x="41" y="50" width="33" height="6" fill="#222222"/>
       <rect x="53" y="51" width="9" height="4.2" rx="1" fill="none" stroke="#E8B93E" stroke-width="1.6"/>
       <path d="M67 41 Q79 46 88 41" fill="none" stroke="#B03A2E" stroke-width="7.5" stroke-linecap="round"/>
-      <circle cx="89" cy="41" r="4.4" fill="#ffffff" stroke="#dedede"/>
+      <circle cx="89" cy="41" r="4.4" fill="#ffffff" stroke="#eadfc6"/>
       <circle cx="59" cy="24" r="10.5" fill="#F2C49B"/>
-      <path d="M49 23 Q48 39 59 45 Q70 39 69 23 Q66 31 59 31 Q52 31 49 23 Z" fill="#ffffff" stroke="#dedede"/>
+      <path d="M49 23 Q48 39 59 45 Q70 39 69 23 Q66 31 59 31 Q52 31 49 23 Z" fill="#ffffff" stroke="#eadfc6"/>
       <ellipse cx="59" cy="32" rx="6.4" ry="2.8" fill="#ffffff"/>
       <circle cx="59" cy="29.5" r="2.1" fill="#E8A87C"/>
       <circle cx="54.5" cy="23" r="1.2" fill="#222222"/>
@@ -713,8 +717,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <circle cx="51.5" cy="27" r="2" fill="#E58AA5" opacity=".55"/>
       <circle cx="66.5" cy="27" r="2" fill="#E58AA5" opacity=".55"/>
       <path d="M48 18 Q51 4 66 3 Q78 4 79 14 Q83 19 78 22 Q76 15 69 14 L50 15 Q47 15.5 48 18 Z" fill="#B03A2E"/>
-      <rect x="45.5" y="14.5" width="29" height="6.4" rx="3.2" fill="#ffffff" stroke="#dedede"/>
-      <circle cx="78.5" cy="22.5" r="4.2" fill="#ffffff" stroke="#dedede"/>
+      <rect x="45.5" y="14.5" width="29" height="6.4" rx="3.2" fill="#ffffff" stroke="#eadfc6"/>
+      <circle cx="78.5" cy="22.5" r="4.2" fill="#ffffff" stroke="#eadfc6"/>
       <!-- sleigh body and golden runner -->
       <path d="M8 58 Q10 75 31 77 L79 77 Q94 75 98 57 L89 55 Q85 66 74 66 L29 66 Q16 66 14 55 Z" fill="#B03A2E"/>
       <path d="M14 60 Q52 68 92 59" fill="none" stroke="#E8B93E" stroke-width="2.4" stroke-linecap="round"/>
@@ -884,11 +888,12 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var isSnow = F.particle === "snow";
     /* Christmas snow is WHITE snow only — pure white flakes and crystals
-       with just a very soft light-grey outline/shadow so they stay clearly
-       visible on the white page (no blue anywhere in the snow), and sparse
-       enough that the perfume cards stay clear.
+       with just a very soft warm beige outline so they stay clearly
+       visible on the white page (no grey, no blue anywhere in the snow;
+       grey reads blue-grey on phones), small and sparse enough that the
+       perfume cards stay very clear and nothing distracts.
        New Year and Deepavali get an even lighter drift. */
-    var n = isSnow ? Math.max(26, Math.min(48, Math.round(W / 22)))
+    var n = isSnow ? Math.max(20, Math.min(36, Math.round(W / 28)))
             : F.tricolour ? Math.max(16, Math.min(34, Math.round(W / 32)))
                    : Math.max(18, Math.min(52, Math.round(W / 20)));
     flakes = [];
@@ -898,8 +903,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       flakes.push({ x: Math.random() * W, y: Math.random() * H,
         r: kind === "colors" ? 2.6 + Math.random() * 3.4
            : kind === "petals" ? 2.2 + Math.random() * 2.6
-           : crystal ? 1.7 + Math.random() * 1.1
-           : isSnow && !gold ? 0.9 + Math.random() * 1.1
+           : crystal ? 1.5 + Math.random() * 1.0
+           : isSnow && !gold ? 0.8 + Math.random() * 0.9
            : gold ? 0.8 + Math.random() * 1.1 : 1 + Math.random() * 2.1,
         vy: (kind === "glow" ? -1 : 1) *
             (isSnow ? 0.32 + Math.random() * 0.45 : 0.35 + Math.random() * 0.85),
@@ -907,7 +912,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
         phase: Math.random() * Math.PI * 2, gold: gold, crystal: crystal,
         spin: Math.random() * Math.PI,
         color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        a: isSnow && !gold ? 0.5 + Math.random() * 0.3
+        a: isSnow && !gold ? 0.65 + Math.random() * 0.35
                            : 0.28 + Math.random() * 0.36 });
     }
   }
@@ -940,31 +945,32 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       f = flakes[j];
       var tw = (F.particle === "snow" && !f.gold) ? 1 : 0.6 + 0.4 * Math.sin(t / 480 + f.phase * 3);
       if(F.particle === "snow"){
-        /* WHITE snow only: small pure-white flakes with just a faint
-           warm-neutral outline so they read on the white page — no
-           shadow, no blue or cool-grey tint anywhere */
+        /* WHITE snow only: small pure-white flakes (255,255,255) with just
+           a faint WARM beige outline so they read on the white page —
+           no shadow, no grey, no blue tint anywhere (grey reads as
+           blue-grey on phone screens, so it is not used at all) */
         if(f.crystal){
-          /* small six-point snow crystal, light-grey arms, white centre */
+          /* small six-point snow crystal, warm beige arms, white centre */
           ctx.beginPath();
           for(var k = 0; k < 6; k++){
             var ang = f.spin + k * Math.PI / 3;
             ctx.moveTo(f.x, f.y);
             ctx.lineTo(f.x + Math.cos(ang) * f.r, f.y + Math.sin(ang) * f.r);
           }
-          ctx.strokeStyle = "rgba(196,188,170," + f.a.toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(216,199,164," + f.a.toFixed(3) + ")";
           ctx.lineWidth = 0.9; ctx.lineCap = "round"; ctx.stroke();
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r * 0.34, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(255,255,255," + f.a.toFixed(3) + ")";
           ctx.fill();
-          ctx.strokeStyle = "rgba(205,197,180," + f.a.toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(222,207,175," + f.a.toFixed(3) + ")";
           ctx.lineWidth = 0.8; ctx.stroke();
         } else {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(255,255,255," + f.a.toFixed(3) + ")";
           ctx.fill();
-          ctx.strokeStyle = "rgba(200,192,175," + (f.a * 0.9).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(219,203,170," + (f.a * 0.95).toFixed(3) + ")";
           ctx.lineWidth = 0.9; ctx.stroke();
         }
         continue;
