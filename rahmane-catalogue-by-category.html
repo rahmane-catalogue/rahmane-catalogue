@@ -23,17 +23,20 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
    December 26-31 stays quiet with no festive layer; from January 1 at
    12:00 AM local time it shows New Year only (crackers on opening, gold
    sparkles, Happy New Year — no Christmas text), through January 10.
-   Then, in calendar order: Pongal / Makar Sankranti (sugarcane with a
-   pongal pot and kites for Makar Sankranti / Uttarayan), Republic Day
+   Then, in calendar order: Pongal (sugarcane with a pongal pot),
+   Republic Day
    (tricolour), Ramzan (crescent and lanterns), Eid, Holi,
    Ugadi / Gudi Padwa (mango leaves and marigold),
    Tamil New Year (mango leaves and kolam), Bakrid,
    Raksha Bandhan, Independence Day (tricolour), Onam (pookalam)
-   and Deepavali (a row of lit diyas and crackers) — every culture
-   covered by language and region, with a
-   greeting line in its own script on the welcome screen. STRICT RULE (Abdul): only simple cultural festivals
+   and Deepavali (crackers and a row of lit diyas, as a general
+   celebration reference only) — every culture covered by language and
+   region, with a greeting line in its own script on the welcome
+   screen. STRICT RULE (Abdul): only simple cultural festivals
    covering every culture — never a deity, idol, saint or religious-
-   figure festival or image, in any visual or note, ever.
+   figure festival or image, in any visual or note, ever; and every
+   welcome note stays general and cultural (joy, togetherness,
+   sharing, gratitude) with no reference to any religion's beliefs.
    Preview any festival anytime: ?festive=christmas | newyear | pongal |
    republic | ramzan | eid | holi | ugadi | tamil |
    bakrid | rakhi | independence | onam | deepavali ; force off: ?festive=0
@@ -58,17 +61,17 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     { id:"newyear", greeting:"Happy New Year", yearSuffix:true,
       note:"Thank you for visiting. You are not just a customer to us \u2014 like a true friend, RAHMAN\u00c9 stays close to you, quietly giving you confidence wherever you go. May your new year be filled with happiness, health and peace.",
       colors:["#C9A24D","#E8B93E","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:true, bursts:7, ornament:"\u2726\u2726\u2726" },
-    { id:"pongal", greeting:"Happy Pongal & Makar Sankranti", script:"இனிய பொங்கல் வாழ்த்துகள்",
-      note:"Thank you for visiting. Like the pongal pot overflowing with sweetness, may your home overflow with happiness, health and gratitude this harvest season, and may your hopes fly high like kites in the January sky. RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
+    { id:"pongal", greeting:"Happy Pongal", script:"இனிய பொங்கல் வாழ்த்துகள்",
+      note:"Thank you for visiting. Like the pongal pot overflowing with sweetness, may your home overflow with happiness, health and gratitude this harvest season. RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
       colors:["#D4820A","#2E7D4F","#C9A24D"], tint:"#fdf6ec", particle:"sparkle", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"republic", greeting:"Happy Republic Day",
       note:"Thank you for visiting. With pride in our hearts, RAHMAN\u00c9 wishes you and your family a Happy Republic Day \u2014 may we always stand together, like one family.",
       colors:["#E07B24","#2E7D4F","#1B3A6B"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, bursts:5, ornament:"\u2726\u2726\u2726" },
     { id:"ramadan", greeting:"Ramzan Mubarak", script:"رمضان مبارک",
-      note:"Thank you for visiting. May this blessed month bring you peace, patience and kindness, and may your prayers be accepted. RAHMAN\u00c9 wishes you and your family a Ramzan full of blessings, like a friend beside you.",
+      note:"Thank you for visiting. May this month of patience and kindness bring you peace, and may your evenings be filled with sharing and togetherness with family and friends. RAHMAN\u00c9 is beside you, like a friend.",
       colors:["#C9A24D","#2E6B4F","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:false, ornament:"\u263e" },
     { id:"eid", greeting:"Eid Mubarak", script:"عید مبارک",
-      note:"Thank you for visiting. After a month of patience, may Allah bless you and your family with happiness, health and prosperity. RAHMAN\u00c9 is honoured to be a small part of your celebration, like family.",
+      note:"Thank you for visiting. After a month of patience, may your Eid be filled with happiness, health, sweets shared with loved ones and time together with family. RAHMAN\u00c9 is honoured to be a small part of your celebration, like family.",
       colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:4, ornament:"\u263e" },
     { id:"holi", greeting:"Happy Holi", script:"होली की शुभकामनाएँ",
       note:"Thank you for visiting. May your life be filled with colours of joy, love and laughter \u2014 RAHMAN\u00c9 celebrates with you, like a friend beside you.",
@@ -80,7 +83,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       note:"Thank you for visiting. Puthandu Vazhthukkal! Like a fresh kolam at the doorstep, may this new year bring health, happiness and prosperity to your home. RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
       colors:["#C0392B","#E8A00C","#2E7D4F"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"bakrid", greeting:"Bakrid Mubarak", script:"بقر عید مبارک",
-      note:"Thank you for visiting. May Allah bless you and your family for your faith, sacrifice and generosity, and fill your home with peace and gratitude. RAHMAN\u00c9 celebrates with you, like family.",
+      note:"Thank you for visiting. May your Bakrid be filled with generosity, sharing with others, gratitude and peace at home with family and friends. RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:4, ornament:"\u263e" },
     { id:"rakhi", greeting:"Happy Raksha Bandhan", script:"रक्षा बंधन की शुभकामनाएँ",
       note:"Thank you for visiting. A bond of love and protection is forever \u2014 like a fragrance that never leaves you. Wishing you and your siblings a lifetime of togetherness.",
@@ -92,7 +95,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       note:"Thank you for visiting. Like a pookalam blooming at the doorstep, may your home be filled with colour, abundance and togetherness. RAHMAN\u00c9 wishes you and your family a joyful Onam.",
       colors:["#E07B24","#2E7D4F","#D6336C"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"diwali", greeting:"Happy Deepavali", script:"தீபாவளி வாழ்த்துகள் · दीपावली की शुभकामनाएँ",
-      note:"Thank you for visiting. May the light of Deepavali fill your home with happiness, health and prosperity \u2014 RAHMAN\u00c9 celebrates with you, like family.",
+      note:"Thank you for visiting. May your Deepavali be filled with lights, crackers, sweets, laughter and time together with family and friends \u2014 RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#E8A00C","#C0392B","#C9A24D"], tint:"#fdf6ec", particle:"glow", fireworks:true, bursts:6, ornament:"\u2726\u2726\u2726" }
   ];
   /* movable festival dates by year: [month, day] (India, through 2030) */
@@ -155,9 +158,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     else if(ramadanNow()) active = "ramadan";
   }
 
-  var ALIASES = { ramzan:"ramadan", deepavali:"diwali", sankranti:"pongal",
-    rakshabandhan:"rakhi", puthandu:"tamil", gudipadwa:"ugadi",
-    uttarayan:"pongal" };
+  var ALIASES = { ramzan:"ramadan", deepavali:"diwali",
+    rakshabandhan:"rakhi", puthandu:"tamil", gudipadwa:"ugadi" };
   var q = window.location.search, forced = /[?&]festive=([a-z0-9]+)(&|$)/.exec(q);
   if(forced){
     if(forced[1] === "0") active = null;
@@ -751,12 +753,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <ellipse cx="38" cy="25" rx="32" ry="4.6" fill="#0E3D21"/>
       <path d="M14 34 Q38 40 62 34" fill="none" stroke="#C9A24D" stroke-width="2"/>
     </symbol>
-    <symbol id="f-beads" viewBox="0 0 66 60">
-      <circle cx="33" cy="25" r="20" fill="none" stroke="#7C4A21" stroke-width="7.4"
-        stroke-dasharray="0.1 10.45" stroke-linecap="round"/>
-      <circle cx="33" cy="47" r="3.6" fill="#C9A24D"/>
-      <path d="M33 50 L33 58 M28.5 49 L26.5 56 M37.5 49 L39.5 56" stroke="#C9A24D" stroke-width="1.9" stroke-linecap="round"/>
-    </symbol>
     <symbol id="f-mangoleaf" viewBox="0 0 24 44">
       <path d="M12 2 Q22.5 14 19.5 30 Q16.5 42 12 43.5 Q7.5 42 4.5 30 Q1.5 14 12 2 Z" fill="#2E7D4F"/>
       <path d="M12 5 L12 41" stroke="#1F5C46" stroke-width="1.6"/>
@@ -810,12 +806,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       </g>
       <path d="M84 118 Q114 110 144 118 L142 128 Q114 121 86 128 Z" fill="#C0392B"/>
       <ellipse cx="114" cy="139" rx="52" ry="4" fill="#EAD9B0"/>
-      <g>
-        <path d="M152 8 L166 26 L152 46 L138 26 Z" fill="#D6336C"/>
-        <path d="M152 8 L152 46 M138 26 L166 26" stroke="#FFFFFF" stroke-width="1.8"/>
-        <path d="M152 46 Q146 58 154 66 Q162 74 156 84" fill="none" stroke="#8A6D1F" stroke-width="1.8"/>
-        <path d="M148 58 l8 3 -7 4 Z M150 72 l8 3 -7 4 Z" fill="#E8A00C"/>
-      </g>
+      <use href="#f-star" x="140" y="10" width="22" height="22" class="f-twinkle"/>
+      <use href="#f-marigold" x="146" y="52" width="30" height="30"/>
     </svg>
     <svg class="corner-right" viewBox="0 0 250 156" focusable="false">
       <g fill="none" stroke-linecap="round">
@@ -842,12 +834,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <g><circle cx="88" cy="128" r="4" fill="#F2C230"/><circle cx="104" cy="131" r="4" fill="#C0392B"/><circle cx="120" cy="128" r="4" fill="#F2C230"/></g>
       <use href="#f-marigold" x="24" y="96" width="34" height="34"/>
       <use href="#f-diya" x="150" y="112" width="52" height="40"/>
-      <g>
-        <path d="M30 6 L42 21 L30 38 L18 21 Z" fill="#1A7A6D"/>
-        <path d="M30 6 L30 38 M18 21 L42 21" stroke="#FFFFFF" stroke-width="1.6"/>
-        <path d="M30 38 Q25 48 32 55" fill="none" stroke="#8A6D1F" stroke-width="1.6"/>
-        <path d="M27 47 l7 2.6 -6 3.6 Z" fill="#D6336C"/>
-      </g>
+      <use href="#f-marigold" x="8" y="14" width="32" height="32"/>
       <use href="#f-star" x="54" y="12" width="16" height="16" class="f-twinkle"/>
     </svg>
   </div>
@@ -983,19 +970,19 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </svg>
   </div>
 
-  <!-- Bakrid: crescent, lanterns and prayer beads -->
+  <!-- Bakrid: crescent, lanterns and a shared bowl of dates -->
   <div class="scene scene-bakrid">
     <svg class="corner-left" viewBox="0 0 180 140" focusable="false">
       <use href="#f-crescent" x="16" y="6" width="56" height="56"/>
       <g class="f-sway"><use href="#f-lantern" x="104" y="24" width="46" height="82"/></g>
       <use href="#f-star" x="84" y="12" width="18" height="18" class="f-twinkle"/>
-      <use href="#f-beads" x="26" y="80" width="62" height="56"/>
+      <use href="#f-dates" x="20" y="88" width="76" height="48"/>
     </svg>
     <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
       <use href="#f-crescent" x="164" y="0" width="72" height="72"/>
       <g class="f-sway"><use href="#f-lantern" x="50" y="30" width="54" height="96"/></g>
       <g class="f-sway f-sway-late"><use href="#f-lantern" x="118" y="48" width="42" height="74"/></g>
-      <use href="#f-beads" x="176" y="88" width="66" height="60"/>
+      <use href="#f-dates" x="168" y="98" width="80" height="50"/>
       <use href="#f-star" x="16" y="16" width="20" height="20" class="f-twinkle"/>
       <use href="#f-star" x="128" y="10" width="15" height="15" class="f-twinkle f-twinkle-late"/>
     </svg>
@@ -1093,7 +1080,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   </div>
 
 
-  <!-- Deepavali: a row of lit diyas in both corners -->
+  <!-- Deepavali: crackers burst on opening; a row of lit diyas in both corners -->
   <div class="scene scene-diwali">
     <svg class="corner-left" viewBox="0 0 200 110" focusable="false">
       <ellipse cx="100" cy="84" rx="96" ry="26" fill="#F6C453" opacity=".16"/>
