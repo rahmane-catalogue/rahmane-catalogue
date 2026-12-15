@@ -26,7 +26,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
    Then, in calendar order: Pongal (sugarcane with a pongal pot),
    Republic Day
    (tricolour), Ramzan (crescent and lanterns), Eid, Holi,
-   Ugadi / Gudi Padwa (mango leaves and marigold),
    Tamil New Year (mango leaves and kolam), Bakrid,
    Raksha Bandhan, Independence Day (tricolour), Onam (pookalam)
    and Deepavali (crackers and a row of lit diyas, as a general
@@ -38,8 +37,11 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
    welcome note stays general and cultural (joy, togetherness,
    sharing, gratitude) with no reference to any religion's beliefs.
    Preview any festival anytime: ?festive=christmas | newyear | pongal |
-   republic | ramzan | eid | holi | ugadi | tamil |
+   republic | ramzan | eid | holi | tamil |
    bakrid | rakhi | independence | onam | deepavali ; force off: ?festive=0
+   Each welcome wishes the festival to the customer like a friend
+   ("Happy Pongal, my friend") with a simple, short note signed
+   from RAHMANÉ — emotional bonding, not business.
    Movable dates are hard-coded through 2030 below (India); each window
    covers a few days around the date, absorbing moon-sighting shifts for
    Ramzan/Eid/Bakrid and regional one-day differences for the others.
@@ -55,47 +57,44 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
    blocks taps or scrolling. */
 (function(){
   var FESTIVALS = [
-    { id:"christmas", greeting:"Merry Christmas",
-      note:"Thank you for visiting. You are not just a customer to us \u2014 like a true friend, RAHMAN\u00c9 stays close to you, quietly giving you confidence wherever you go. May your Christmas be filled with warmth, love and peace.",
+    { id:"christmas", greeting:"Merry Christmas, my friend",
+      note:"Thank you for visiting. May your Christmas be warm, peaceful and full of love \u2014 RAHMAN\u00c9 stays close to you, like a true friend.",
       colors:["#B03A2E","#2E6B4F","#C9A24D"], tint:"#fdf8ec", particle:"snow", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"newyear", greeting:"Happy New Year", yearSuffix:true,
-      note:"Thank you for visiting. You are not just a customer to us \u2014 like a true friend, RAHMAN\u00c9 stays close to you, quietly giving you confidence wherever you go. May your new year be filled with happiness, health and peace.",
+    { id:"newyear", greeting:"Happy New Year, my friend", yearSuffix:true,
+      note:"Thank you for visiting. May your new year bring happiness, health and peace \u2014 RAHMAN\u00c9 will stay close to you, like a true friend.",
       colors:["#C9A24D","#E8B93E","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:true, bursts:7, ornament:"\u2726\u2726\u2726" },
-    { id:"pongal", greeting:"Happy Pongal", script:"இனிய பொங்கல் வாழ்த்துகள்",
-      note:"Thank you for visiting. Like the pongal pot overflowing with sweetness, may your home overflow with happiness, health and gratitude this harvest season. RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
+    { id:"pongal", greeting:"Happy Pongal, my friend", script:"இனிய பொங்கல் வாழ்த்துகள்",
+      note:"Thank you for visiting. May your home overflow with happiness and sweetness, like the pongal pot \u2014 RAHMAN\u00c9 walks with you, like a friend.",
       colors:["#D4820A","#2E7D4F","#C9A24D"], tint:"#fdf6ec", particle:"sparkle", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"republic", greeting:"Happy Republic Day",
-      note:"Thank you for visiting. With pride in our hearts, RAHMAN\u00c9 wishes you and your family a Happy Republic Day \u2014 may we always stand together, like one family.",
+    { id:"republic", greeting:"Happy Republic Day, my friend",
+      note:"Thank you for visiting. With pride in our hearts, we wish you and your family happiness \u2014 RAHMAN\u00c9 stands with you, like family.",
       colors:["#E07B24","#2E7D4F","#1B3A6B"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, bursts:5, ornament:"\u2726\u2726\u2726" },
-    { id:"ramadan", greeting:"Ramzan Mubarak", script:"رمضان مبارک",
-      note:"Thank you for visiting. May this month of patience and kindness bring you peace, and may your evenings be filled with sharing and togetherness with family and friends. RAHMAN\u00c9 is beside you, like a friend.",
+    { id:"ramadan", greeting:"Ramzan Mubarak, my friend", script:"رمضان مبارک",
+      note:"Thank you for visiting. May these days bring you peace, kindness and time with loved ones \u2014 RAHMAN\u00c9 is beside you, like a friend.",
       colors:["#C9A24D","#2E6B4F","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:false, ornament:"\u263e" },
-    { id:"eid", greeting:"Eid Mubarak", script:"عید مبارک",
-      note:"Thank you for visiting. After a month of patience, may your Eid be filled with happiness, health, sweets shared with loved ones and time together with family. RAHMAN\u00c9 is honoured to be a small part of your celebration, like family.",
+    { id:"eid", greeting:"Eid Mubarak, my friend", script:"عید مبارک",
+      note:"Thank you for visiting. May your Eid be full of happiness, sweets and time with loved ones \u2014 RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:4, ornament:"\u263e" },
-    { id:"holi", greeting:"Happy Holi", script:"होली की शुभकामनाएँ",
-      note:"Thank you for visiting. May your life be filled with colours of joy, love and laughter \u2014 RAHMAN\u00c9 celebrates with you, like a friend beside you.",
+    { id:"holi", greeting:"Happy Holi, my friend", script:"होली की शुभकामनाएँ",
+      note:"Thank you for visiting. May your life fill with colours of joy and laughter \u2014 RAHMAN\u00c9 celebrates with you, like a friend.",
       colors:["#D6336C","#E8A00C","#1A7A6D"], tint:"#fdf3ec", particle:"colors", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"ugadi", greeting:"Happy Ugadi & Gudi Padwa", script:"ఉగాది శుభాకాంక్షలు · ಯುಗಾದಿ ಶುಭಾಶಯಗಳು · गुढी पाडव्याच्या शुभेच्छा",
-      note:"Thank you for visiting. Like mango leaves and marigold at the doorstep, may this new year bring freshness, sweetness and new beginnings to your home. RAHMAN\u00c9 wishes you and your family happiness, like a friend beside you.",
-      colors:["#2E7D4F","#E8A00C","#C9A24D"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"tamil", greeting:"Happy Tamil New Year", script:"இனிய தமிழ்ப் புத்தாண்டு வாழ்த்துகள்",
-      note:"Thank you for visiting. Puthandu Vazhthukkal! Like a fresh kolam at the doorstep, may this new year bring health, happiness and prosperity to your home. RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
+    { id:"tamil", greeting:"Happy Tamil New Year, my friend", script:"இனிய தமிழ்ப் புத்தாண்டு வாழ்த்துகள்",
+      note:"Thank you for visiting. Puthandu Vazhthukkal! May this new year bring health and happiness to your home \u2014 RAHMAN\u00c9 walks with you, like a friend.",
       colors:["#C0392B","#E8A00C","#2E7D4F"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"bakrid", greeting:"Bakrid Mubarak", script:"بقر عید مبارک",
-      note:"Thank you for visiting. May your Bakrid be filled with generosity, sharing with others, gratitude and peace at home with family and friends. RAHMAN\u00c9 celebrates with you, like family.",
+    { id:"bakrid", greeting:"Bakrid Mubarak, my friend", script:"بقر عید مبارک",
+      note:"Thank you for visiting. May your Bakrid be full of sharing, gratitude and peace at home \u2014 RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:4, ornament:"\u263e" },
-    { id:"rakhi", greeting:"Happy Raksha Bandhan", script:"रक्षा बंधन की शुभकामनाएँ",
-      note:"Thank you for visiting. A bond of love and protection is forever \u2014 like a fragrance that never leaves you. Wishing you and your siblings a lifetime of togetherness.",
+    { id:"rakhi", greeting:"Happy Raksha Bandhan, my friend", script:"रक्षा बंधन की शुभकामनाएँ",
+      note:"Thank you for visiting. May your bond with your siblings stay strong and full of love, always \u2014 RAHMAN\u00c9 stays close, like a friend.",
       colors:["#C0395E","#C9A24D","#E58AA5"], tint:"#fdf1f4", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"independence", greeting:"Happy Independence Day",
-      note:"Thank you for visiting. With pride in our hearts, RAHMAN\u00c9 wishes you and your family a Happy Independence Day \u2014 may we always stand together, like one family.",
+    { id:"independence", greeting:"Happy Independence Day, my friend",
+      note:"Thank you for visiting. With pride in our hearts, we wish you and your family happiness \u2014 RAHMAN\u00c9 stands with you, like family.",
       colors:["#E07B24","#2E6B4F","#1B3A6B"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, bursts:5, ornament:"\u2726\u2726\u2726" },
-    { id:"onam", greeting:"Happy Onam", script:"ഓണാശംസകൾ",
-      note:"Thank you for visiting. Like a pookalam blooming at the doorstep, may your home be filled with colour, abundance and togetherness. RAHMAN\u00c9 wishes you and your family a joyful Onam.",
+    { id:"onam", greeting:"Happy Onam, my friend", script:"ഓണാശംസകൾ",
+      note:"Thank you for visiting. May your home fill with colour, abundance and togetherness \u2014 RAHMAN\u00c9 wishes you joy, like a friend.",
       colors:["#E07B24","#2E7D4F","#D6336C"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"diwali", greeting:"Happy Deepavali", script:"தீபாவளி வாழ்த்துகள் · दीपावली की शुभकामनाएँ",
-      note:"Thank you for visiting. May your Deepavali be filled with lights, crackers, sweets, laughter and time together with family and friends \u2014 RAHMAN\u00c9 celebrates with you, like family.",
+    { id:"diwali", greeting:"Happy Deepavali, my friend", script:"தீபாவளி வாழ்த்துகள் · दीपावली की शुभकामनाएँ",
+      note:"Thank you for visiting. May your Deepavali fill with lights, sweets and laughter with loved ones \u2014 RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#E8A00C","#C0392B","#C9A24D"], tint:"#fdf6ec", particle:"glow", fireworks:true, bursts:6, ornament:"\u2726\u2726\u2726" }
   ];
   /* movable festival dates by year: [month, day] (India, through 2030) */
@@ -105,7 +104,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     holi:    {2027:[3,22],2028:[3,11],2029:[3,1], 2030:[3,20]},
     rakhi:   {2027:[8,17],2028:[8,5], 2029:[8,24],2030:[8,13]},
     onam:    {2027:[9,12],2028:[9,1], 2029:[8,22],2030:[9,9]},
-    ugadi:   {2027:[4,7], 2028:[3,27],2029:[4,14],2030:[4,3]},
     diwali:  {2027:[10,29],2028:[10,17],2029:[11,5],2030:[10,26]}
   };
   /* Ramzan periods [startY,startM,startD, eidY,eidM,eidD] (India;
@@ -147,10 +145,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     if(near(DATES.eidFitr, 2, 3)) active = "eid";
     else if(near(DATES.eidAdha, 2, 3)) active = "bakrid";
     else if(m === 1 && d >= 24 && d <= 27) active = "republic";
-    /* mid-April: Ugadi / Gudi Padwa, then Tamil New Year */
-    else if(m === 4 && d === 12 && near(DATES.ugadi, 2, 2)) active = "ugadi";
+    /* mid-April: Tamil New Year */
     else if(m === 4 && d >= 13 && d <= 14) active = "tamil";
-    else if(near(DATES.ugadi, 2, 2)) active = "ugadi";
     else if(near(DATES.holi, 3, 2)) active = "holi";
     else if(near(DATES.onam, 3, 1)) active = "onam";
     else if(near(DATES.diwali, 4, 2)) active = "diwali";
@@ -159,7 +155,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   }
 
   var ALIASES = { ramzan:"ramadan", deepavali:"diwali",
-    rakshabandhan:"rakhi", puthandu:"tamil", gudipadwa:"ugadi" };
+    rakshabandhan:"rakhi", puthandu:"tamil" };
   var q = window.location.search, forced = /[?&]festive=([a-z0-9]+)(&|$)/.exec(q);
   if(forced){
     if(forced[1] === "0") active = null;
@@ -455,7 +451,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   html.festive-ramadan #festiveScene .scene-ramadan,
   html.festive-eid #festiveScene .scene-eid,
   html.festive-holi #festiveScene .scene-holi,
-  html.festive-ugadi #festiveScene .scene-ugadi,
   html.festive-tamil #festiveScene .scene-tamil,
   html.festive-bakrid #festiveScene .scene-bakrid,
   html.festive-rakhi #festiveScene .scene-rakhi,
@@ -504,6 +499,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .festive-script{font-size:19px;line-height:1.55;color:#8A6D1F;margin:10px auto 0;max-width:44ch}
   .festive-script:empty{display:none}
   .festive-note{font-size:16px;line-height:1.65;color:#444;margin:16px auto 0;max-width:46ch}
+  .festive-sign{font-family:"Playfair Display",Georgia,serif;font-size:17px;font-style:italic;color:#8A6D1F;margin:14px 0 0}
   .festive-enter{margin-top:30px;border:1px solid #111;border-radius:999px;background:#111;color:#E8B93E;
     font-size:15px;font-weight:700;letter-spacing:.06em;padding:12px 38px;min-height:48px}
   .festive-enter:hover{background:#2a2a2a}
@@ -532,6 +528,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <p class="festive-greet"><span class="festive-greet-text"></span></p>
     <p class="festive-script"></p>
     <p class="festive-note"></p>
+    <p class="festive-sign">&mdash; RAHMAN&Eacute;</p>
     <button class="festive-enter" type="button">Enter</button>
   </div>
 </div>
@@ -908,37 +905,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </svg>
   </div>
 
-  <!-- Ugadi / Gudi Padwa: mango-leaf toranam, marigold and fruit -->
-  <div class="scene scene-ugadi">
-    <svg class="corner-left" viewBox="0 0 190 130" focusable="false">
-      <path d="M6 14 Q95 44 184 12" fill="none" stroke="#5C7F2E" stroke-width="3"/>
-      <use href="#f-mangoleaf" x="16" y="14" width="24" height="44" transform="rotate(14 28 16)"/>
-      <use href="#f-mangoleaf" x="52" y="26" width="24" height="44" transform="rotate(6 64 28)"/>
-      <use href="#f-mangoleaf" x="88" y="30" width="24" height="44"/>
-      <use href="#f-mangoleaf" x="124" y="24" width="24" height="44" transform="rotate(-7 136 26)"/>
-      <use href="#f-mangoleaf" x="156" y="12" width="24" height="44" transform="rotate(-15 168 14)"/>
-      <use href="#f-marigold" x="30" y="88" width="34" height="34"/>
-      <use href="#f-marigold" x="126" y="90" width="32" height="32"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 140" focusable="false">
-      <path d="M8 12 Q125 48 242 10" fill="none" stroke="#5C7F2E" stroke-width="3"/>
-      <use href="#f-mangoleaf" x="24" y="12" width="26" height="48" transform="rotate(15 37 14)"/>
-      <use href="#f-mangoleaf" x="70" y="26" width="26" height="48" transform="rotate(6 83 28)"/>
-      <use href="#f-mangoleaf" x="116" y="30" width="26" height="48"/>
-      <use href="#f-mangoleaf" x="162" y="24" width="26" height="48" transform="rotate(-7 175 26)"/>
-      <use href="#f-mangoleaf" x="204" y="10" width="26" height="48" transform="rotate(-15 217 12)"/>
-      <g>
-        <circle cx="104" cy="106" r="15" fill="#F2A93B"/>
-        <circle cx="130" cy="100" r="16" fill="#E07B24"/>
-        <circle cx="154" cy="107" r="14" fill="#F2C230"/>
-        <path d="M130 86 Q136 76 148 76 Q142 86 130 86 Z" fill="#2E7D4F"/>
-        <path d="M72 114 Q129 126 186 114 Q180 136 129 138 Q78 136 72 114 Z" fill="#14532D"/>
-        <ellipse cx="129" cy="114" rx="57" ry="6" fill="#0E3D21"/>
-      </g>
-      <use href="#f-marigold" x="22" y="96" width="34" height="34"/>
-      <use href="#f-marigold" x="198" y="98" width="32" height="32"/>
-    </svg>
-  </div>
 
   <!-- Tamil New Year: mango-leaf toranam, kolam and marigold -->
   <div class="scene scene-tamil">
@@ -1109,7 +1075,9 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 (function(){
   var F = window.__festive;
   if(!F) return;
-  var greetFull = F.greeting + (F.yearSuffix && F.year ? " " + F.year : "");
+  var greetFull = (F.yearSuffix && F.year)
+    ? F.greeting.replace(", my friend", " " + F.year + ", my friend")
+    : F.greeting;
   document.querySelector(".festive-greet-text").textContent = greetFull;
   document.querySelector(".festive-script").textContent = F.script || "";
   document.querySelector(".festive-note").textContent = F.note;
