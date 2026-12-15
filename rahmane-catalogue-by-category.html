@@ -25,19 +25,16 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
    pongal pot and kites for Makar Sankranti / Uttarayan), Lohri
    (bonfire), Republic Day (tricolour), Ramzan (crescent and lanterns),
    Eid, Holi, Ugadi / Gudi Padwa (mango leaves and marigold), Baisakhi
-   (wheat), Tamil New Year (mango leaves and kolam), Vishu (golden
-   flowers and a lamp), Poila Boishakh (alpana), Bihu (gamusa pattern
-   and flowers), Bakrid, Raksha Bandhan, Independence Day (tricolour),
-   Onam (pookalam), Karnataka Rajyotsava and Kerala Piravi (both Nov 1,
-   red-yellow and green-gold) and Deepavali (a row of lit diyas and
-   crackers) — every culture covered by language and region, with a
+   (wheat), Tamil New Year (mango leaves and kolam), Bakrid,
+   Raksha Bandhan, Independence Day (tricolour), Onam (pookalam)
+   and Deepavali (a row of lit diyas and crackers) — every culture
+   covered by language and region, with a
    greeting line in its own script on the welcome screen. STRICT RULE (Abdul): only simple cultural festivals
    covering every culture — never a deity, idol, saint or religious-
    figure festival or image, in any visual or note, ever.
    Preview any festival anytime: ?festive=christmas | newyear | pongal |
    lohri | republic | ramzan | eid | holi | ugadi | baisakhi | tamil |
-   vishu | poila | bihu | bakrid | rakhi | independence | onam |
-   rajyotsava | deepavali ; force off: ?festive=0
+   bakrid | rakhi | independence | onam | deepavali ; force off: ?festive=0
    Movable dates are hard-coded through 2030 below (India); each window
    covers a few days around the date, absorbing moon-sighting shifts for
    Ramzan/Eid/Bakrid and regional one-day differences for the others.
@@ -79,15 +76,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     { id:"tamil", greeting:"Happy Tamil New Year", script:"இனிய தமிழ்ப் புத்தாண்டு வாழ்த்துகள்",
       note:"Thank you for visiting. Puthandu Vazhthukkal! Like a fresh kolam at the doorstep, may this new year bring health, happiness and prosperity to your home. RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
       colors:["#C0392B","#E8A00C","#2E7D4F"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"vishu", greeting:"Happy Vishu", script:"വിഷു ആശംസകൾ",
-      note:"Thank you for visiting. Like golden kanikonna flowers in the morning light, may this new year fill your home with brightness, abundance and peace. RAHMAN\u00c9 wishes you and your family a joyful Vishu.",
-      colors:["#E8B93E","#C9A24D","#2E7D4F"], tint:"#fdf8ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"poila", greeting:"Happy Poila Boishakh", script:"শুভ নববর্ষ",
-      note:"Thank you for visiting. Shubho Noboborsho! Like a fresh alpana at the doorstep, may this new year bring sweetness, health and new beginnings to your home. RAHMAN\u00c9 wishes you and your family happiness, like a friend beside you.",
-      colors:["#C0392B","#FFFFFF","#E8A00C"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"bihu", greeting:"Happy Bihu", script:"বিহুৰ শুভেচ্ছা",
-      note:"Thank you for visiting. Like spring flowers and the red-and-white gamusa, may this Bihu bring freshness, joy and togetherness to your family. RAHMAN\u00c9 celebrates with you, like a friend beside you.",
-      colors:["#C0392B","#FFFFFF","#2E7D4F"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"bakrid", greeting:"Bakrid Mubarak", script:"بقر عید مبارک",
       note:"Thank you for visiting. May Allah bless you and your family for your faith, sacrifice and generosity, and fill your home with peace and gratitude. RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:6, ornament:"\u263e" },
@@ -100,9 +88,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     { id:"onam", greeting:"Happy Onam", script:"ഓണാശംസകൾ",
       note:"Thank you for visiting. Like a pookalam blooming at the doorstep, may your home be filled with colour, abundance and togetherness. RAHMAN\u00c9 wishes you and your family a joyful Onam.",
       colors:["#E07B24","#2E7D4F","#D6336C"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"rajyotsava", greeting:"Happy Karnataka Rajyotsava & Kerala Piravi", script:"ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವದ ಶುಭಾಶಯಗಳು · കേരള പിറവി ആശംസകൾ",
-      note:"Thank you for visiting. In red and yellow, and in green and gold, today we celebrate the land, language and people we call home. RAHMAN\u00c9 wishes you and your family pride and happiness, like a friend beside you.",
-      colors:["#C0392B","#F2C230","#2E7D4F"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, bursts:6, ornament:"\u2726\u2726\u2726" },
     { id:"diwali", greeting:"Happy Deepavali", script:"தீபாவளி வாழ்த்துகள் · दीपावली की शुभकामनाएँ",
       note:"Thank you for visiting. May the light of Deepavali fill your home with happiness, health and prosperity \u2014 RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#E8A00C","#C0392B","#C9A24D"], tint:"#fdf6ec", particle:"glow", fireworks:true, bursts:10, ornament:"\u2726\u2726\u2726" }
@@ -157,28 +142,21 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     else if(near(DATES.eidAdha, 2, 3)) active = "bakrid";
     else if(m === 1 && d >= 11 && d <= 12) active = "lohri";
     else if(m === 1 && d >= 24 && d <= 27) active = "republic";
-    /* mid-April solar new years share Apr 14-15, so they rotate over a
-       few days and every culture gets its greeting: Baisakhi (wheat
-       harvest), Tamil New Year, then Vishu */
+    /* mid-April: Baisakhi (wheat harvest), then Tamil New Year */
     else if(m === 4 && d === 12 && near(DATES.ugadi, 2, 2)) active = "ugadi";
     else if(m === 4 && d >= 11 && d <= 12) active = "baisakhi";
     else if(m === 4 && d >= 13 && d <= 14) active = "tamil";
-    else if(m === 4 && d === 15) active = "vishu";
-    else if(m === 4 && d === 16) active = "poila";
-    else if(m === 4 && d >= 17 && d <= 18) active = "bihu";
     else if(near(DATES.ugadi, 2, 2)) active = "ugadi";
     else if(near(DATES.holi, 3, 2)) active = "holi";
     else if(near(DATES.onam, 3, 1)) active = "onam";
     else if(near(DATES.diwali, 4, 2)) active = "diwali";
-    else if((m === 10 && d === 31) || (m === 11 && d <= 2)) active = "rajyotsava";
     else if(near(DATES.rakhi, 3, 2)) active = "rakhi";
     else if(ramadanNow()) active = "ramadan";
   }
 
   var ALIASES = { ramzan:"ramadan", deepavali:"diwali", sankranti:"pongal",
     rakshabandhan:"rakhi", puthandu:"tamil", gudipadwa:"ugadi", vaisakhi:"baisakhi",
-    uttarayan:"pongal", poilaboishakh:"poila", pohela:"poila",
-    bohagbihu:"bihu", keralapiravi:"rajyotsava" };
+    uttarayan:"pongal" };
   var q = window.location.search, forced = /[?&]festive=([a-z0-9]+)(&|$)/.exec(q);
   if(forced){
     if(forced[1] === "0") active = null;
@@ -446,14 +424,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   html.festive-ugadi #festiveScene .scene-ugadi,
   html.festive-baisakhi #festiveScene .scene-baisakhi,
   html.festive-tamil #festiveScene .scene-tamil,
-  html.festive-vishu #festiveScene .scene-vishu,
-  html.festive-poila #festiveScene .scene-poila,
-  html.festive-bihu #festiveScene .scene-bihu,
   html.festive-bakrid #festiveScene .scene-bakrid,
   html.festive-rakhi #festiveScene .scene-rakhi,
   html.festive-independence #festiveScene .scene-independence,
   html.festive-onam #festiveScene .scene-onam,
-  html.festive-rajyotsava #festiveScene .scene-rajyotsava,
   html.festive-diwali #festiveScene .scene-diwali{display:block}
   #festiveScene svg{position:absolute;bottom:0;display:block;height:auto;
     filter:drop-shadow(0 -1px 3px rgba(90,70,20,.18))}
@@ -701,34 +675,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
         <ellipse cx="14" cy="60" rx="5.6" ry="10" transform="rotate(-34 14 60)"/>
         <ellipse cx="34" cy="60" rx="5.6" ry="10" transform="rotate(34 34 60)"/>
       </g>
-    </symbol>
-    <symbol id="f-kanikonna" viewBox="0 0 48 120">
-      <path d="M24 0 Q20 40 24 78 Q26 100 23 118" fill="none" stroke="#5C7F2E" stroke-width="2.6"/>
-      <g>
-        <circle cx="16" cy="16" r="7" fill="#F2C230"/><circle cx="30" cy="22" r="7.6" fill="#E8B93E"/>
-        <circle cx="17" cy="34" r="7.6" fill="#E8B93E"/><circle cx="32" cy="42" r="7" fill="#F2C230"/>
-        <circle cx="16" cy="54" r="7" fill="#F2C230"/><circle cx="31" cy="63" r="7.4" fill="#E8B93E"/>
-        <circle cx="17" cy="76" r="6.6" fill="#E8B93E"/><circle cx="30" cy="86" r="6.2" fill="#F2C230"/>
-        <circle cx="20" cy="98" r="5.6" fill="#F2C230"/><circle cx="24" cy="110" r="4.8" fill="#E8B93E"/>
-      </g>
-      <g fill="#FFF3C4"><circle cx="14" cy="14" r="1.8"/><circle cx="29" cy="40" r="1.8"/><circle cx="15" cy="52" r="1.8"/><circle cx="29" cy="84" r="1.6"/></g>
-    </symbol>
-    <symbol id="f-lamp" viewBox="0 0 60 80">
-      <ellipse cx="30" cy="24" rx="24" ry="18" fill="#F6C453" opacity=".3"/>
-      <path class="f-flame" d="M30 4 C35 12 35.6 18 30 23 C24.4 18 25 12 30 4 Z" fill="#F59E0B"/>
-      <path class="f-flame" d="M30 12 C32.6 16 32.8 19.4 30 21.6 C27.2 19.4 27.4 16 30 12 Z" fill="#FDE68A"/>
-      <path d="M8 26 Q30 33 52 26 Q48 40 30 41 Q12 40 8 26 Z" fill="#B8860B"/>
-      <ellipse cx="30" cy="26" rx="22" ry="3.8" fill="#8A6D1F"/>
-      <rect x="27.4" y="41" width="5.2" height="27" fill="#B8860B"/>
-      <path d="M14 74 Q30 65 46 74 L48 79 L12 79 Z" fill="#8A6D1F"/>
-    </symbol>
-    <symbol id="f-alpana" viewBox="0 0 124 66">
-      <ellipse cx="62" cy="33" rx="58" ry="29" fill="none" stroke="#C0392B" stroke-width="3"/>
-      <ellipse cx="62" cy="33" rx="50" ry="24" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-dasharray="9 6"/>
-      <ellipse cx="62" cy="33" rx="40" ry="18.5" fill="none" stroke="#C0392B" stroke-width="5.4" stroke-dasharray="7 5"/>
-      <ellipse cx="62" cy="33" rx="30" ry="13.5" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="6 4.4"/>
-      <ellipse cx="62" cy="33" rx="19" ry="8.4" fill="none" stroke="#C0392B" stroke-width="4" stroke-dasharray="5 3.8"/>
-      <ellipse cx="62" cy="33" rx="9" ry="4.2" fill="#C0392B"/>
     </symbol>
   </defs></svg>
 
@@ -1004,81 +950,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </svg>
   </div>
 
-  <!-- Vishu: golden kanikonna flowers, brass lamp and fruit -->
-  <div class="scene scene-vishu">
-    <svg class="corner-left" viewBox="0 0 190 140" focusable="false">
-      <g class="f-sway"><use href="#f-kanikonna" x="18" y="0" width="42" height="104"/></g>
-      <g class="f-sway f-sway-late"><use href="#f-kanikonna" x="76" y="0" width="48" height="118"/></g>
-      <g class="f-sway"><use href="#f-kanikonna" x="136" y="0" width="40" height="98"/></g>
-      <use href="#f-lamp" x="66" y="66" width="58" height="74"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
-      <g class="f-sway"><use href="#f-kanikonna" x="16" y="0" width="44" height="108"/></g>
-      <g class="f-sway f-sway-late"><use href="#f-kanikonna" x="82" y="0" width="50" height="124"/></g>
-      <g class="f-sway"><use href="#f-kanikonna" x="196" y="0" width="42" height="102"/></g>
-      <use href="#f-lamp" x="140" y="70" width="62" height="80"/>
-      <g>
-        <circle cx="58" cy="124" r="15" fill="#F2A93B"/>
-        <circle cx="84" cy="118" r="16" fill="#E07B24"/>
-        <path d="M84 104 Q90 94 102 94 Q96 104 84 104 Z" fill="#2E7D4F"/>
-        <ellipse cx="70" cy="140" rx="42" ry="7" fill="#C9A24D"/>
-      </g>
-    </svg>
-  </div>
-
-  <!-- Poila Boishakh: white alpana rangoli and marigold -->
-  <div class="scene scene-poila">
-    <svg class="corner-left" viewBox="0 0 190 120" focusable="false">
-      <use href="#f-alpana" x="16" y="36" width="158" height="84"/>
-      <use href="#f-marigold" x="8" y="8" width="32" height="32"/>
-      <use href="#f-marigold" x="150" y="6" width="30" height="30"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 130" focusable="false">
-      <use href="#f-alpana" x="34" y="42" width="182" height="88"/>
-      <use href="#f-mangoleaf" x="14" y="6" width="26" height="48" transform="rotate(16 27 8)"/>
-      <use href="#f-mangoleaf" x="208" y="4" width="26" height="48" transform="rotate(-16 221 6)"/>
-      <use href="#f-marigold" x="104" y="4" width="36" height="36"/>
-      <use href="#f-diya" x="196" y="84" width="52" height="40"/>
-    </svg>
-  </div>
-
-  <!-- Bihu: gamusa red-and-white pattern and spring flowers -->
-  <div class="scene scene-bihu">
-    <svg class="corner-left" viewBox="0 0 190 130" focusable="false">
-      <g>
-        <rect x="14" y="66" width="162" height="52" rx="6" fill="#FFFFFF" stroke="#E3E0D8"/>
-        <rect x="14" y="66" width="162" height="9" fill="#C0392B"/>
-        <rect x="14" y="109" width="162" height="9" fill="#C0392B"/>
-        <g fill="#C0392B">
-          <path d="M36 84 l7 8 -7 8 -7-8 Z"/><path d="M66 84 l7 8 -7 8 -7-8 Z"/>
-          <path d="M96 84 l7 8 -7 8 -7-8 Z"/><path d="M126 84 l7 8 -7 8 -7-8 Z"/>
-          <path d="M154 84 l7 8 -7 8 -7-8 Z"/>
-        </g>
-      </g>
-      <use href="#f-marigold" x="28" y="18" width="38" height="38"/>
-      <use href="#f-marigold" x="118" y="12" width="34" height="34"/>
-      <g fill="#9B59B6"><circle cx="92" cy="30" r="8"/><circle cx="104" cy="42" r="7"/><circle cx="82" cy="44" r="6.4"/></g>
-      <circle cx="93" cy="37" r="3.4" fill="#F2C230"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 140" focusable="false">
-      <g>
-        <rect x="24" y="76" width="202" height="56" rx="6" fill="#FFFFFF" stroke="#E3E0D8"/>
-        <rect x="24" y="76" width="202" height="10" fill="#C0392B"/>
-        <rect x="24" y="122" width="202" height="10" fill="#C0392B"/>
-        <g fill="#C0392B">
-          <path d="M52 96 l8 9 -8 9 -8-9 Z"/><path d="M90 96 l8 9 -8 9 -8-9 Z"/>
-          <path d="M128 96 l8 9 -8 9 -8-9 Z"/><path d="M166 96 l8 9 -8 9 -8-9 Z"/>
-          <path d="M200 96 l8 9 -8 9 -8-9 Z"/>
-        </g>
-      </g>
-      <use href="#f-marigold" x="40" y="22" width="40" height="40"/>
-      <use href="#f-marigold" x="168" y="16" width="36" height="36"/>
-      <g fill="#9B59B6"><circle cx="122" cy="34" r="9"/><circle cx="136" cy="48" r="7.6"/><circle cx="110" cy="50" r="7"/></g>
-      <circle cx="123" cy="42" r="3.8" fill="#F2C230"/>
-      <path d="M84 66 Q125 44 166 66" fill="none" stroke="#2E7D4F" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-  </div>
-
   <!-- Bakrid: crescent, lanterns and prayer beads -->
   <div class="scene scene-bakrid">
     <svg class="corner-left" viewBox="0 0 180 140" focusable="false">
@@ -1188,37 +1059,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </svg>
   </div>
 
-
-  <!-- Karnataka Rajyotsava & Kerala Piravi (both Nov 1): red-yellow and green-gold -->
-  <div class="scene scene-rajyotsava">
-    <svg class="corner-left" viewBox="0 0 190 140" focusable="false">
-      <path d="M4 12 Q95 46 186 10" fill="none" stroke="#8A6D1F" stroke-width="2.4"/>
-      <g>
-        <path d="M24 20 L48 25 L35 48 Z" fill="#C0392B"/>
-        <path d="M58 27 L82 30 L69 53 Z" fill="#F2C230"/>
-        <path d="M92 30 L116 29 L103 53 Z" fill="#C0392B"/>
-        <path d="M126 27 L150 23 L138 47 Z" fill="#F2C230"/>
-        <path d="M158 20 L180 15 L170 39 Z" fill="#C0392B"/>
-      </g>
-      <path d="M30 138 L30 78 Q72 68 114 78 L114 98 Q72 88 30 98 Z" fill="#C0392B"/>
-      <path d="M30 98 Q72 88 114 98 L114 118 Q72 108 30 118 Z" fill="#F2C230"/>
-      <rect x="25" y="70" width="5" height="68" rx="2.5" fill="#8A6D1F"/>
-      <use href="#f-marigold" x="132" y="96" width="36" height="36"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
-      <path d="M6 12 Q125 48 244 10" fill="none" stroke="#8A6D1F" stroke-width="2.4"/>
-      <g>
-        <path d="M30 22 L56 28 L42 52 Z" fill="#2E7D4F"/>
-        <path d="M68 30 L94 34 L80 58 Z" fill="#E8B93E"/>
-        <path d="M106 35 L132 36 L118 60 Z" fill="#FFFFFF" stroke="#E3E0D8"/>
-        <path d="M144 34 L170 31 L157 56 Z" fill="#2E7D4F"/>
-        <path d="M182 28 L208 23 L196 48 Z" fill="#E8B93E"/>
-      </g>
-      <path d="M52 140 Q84 96 140 86 Q96 116 82 142 Z" fill="#2E7D4F"/>
-      <use href="#f-pookalam" x="96" y="88" width="140" height="62"/>
-      <use href="#f-lamp" x="196" y="76" width="50" height="70"/>
-    </svg>
-  </div>
 
   <!-- Deepavali: a row of lit diyas in both corners -->
   <div class="scene scene-diwali">
