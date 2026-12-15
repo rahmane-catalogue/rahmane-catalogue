@@ -12,88 +12,85 @@
 <script>
 if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.classList.add("cyp-view");
 /* ===== FESTIVE LAYER: a greeting for each main festival =====
-   Switches on by itself around each festival and off after it, with an
-   emotional, friend-like welcome note and a small scene in the bottom
-   corners (never blocking taps). Christmas and New Year are separate,
-   never combined: December 1-25 shows Christmas only (snow falling
-   clearly from above across the whole page, loading up in the left and
-   right bottom corners, and a small Santa in a deer sleigh crossing the
-   top — the whole scene repeating in a gentle seamless loop — garland,
-   Merry Christmas; no crackers, no New Year text);
-   December 26-31 stays quiet with no festive layer; from January 1 at
-   12:00 AM local time it shows New Year only (crackers on opening, gold
-   sparkles, Happy New Year — no Christmas text), through January 10.
-   Then, in calendar order: Pongal (sugarcane with a pongal pot),
-   Republic Day
-   (tricolour), Ramzan (crescent and lanterns), Eid, Holi,
-   Tamil New Year (mango leaves and kolam), Bakrid,
-   Raksha Bandhan, Independence Day (tricolour), Onam (pookalam)
-   and Deepavali (crackers and a row of lit diyas, as a general
-   celebration reference only) — every culture covered by language and
-   region, with a greeting line in its own script on the welcome
-   screen. STRICT RULE (Abdul): only simple cultural festivals
-   covering every culture — never a deity, idol, saint or religious-
-   figure festival or image, in any visual or note, ever; and every
-   welcome note stays general and cultural (joy, togetherness,
-   sharing, gratitude) with no reference to any religion's beliefs.
+   Switches on by itself around each festival and off after it.
+   ONLY THREE festivals get illusion visuals (Abdul): Christmas
+   (December 1-25: snow falling clearly from above across the whole
+   page, loading up in the left and right bottom corners, and a small
+   Santa in a deer sleigh crossing the top — repeating in a gentle
+   seamless loop; no crackers, no New Year text), New Year (from
+   January 1 at 12:00 AM local time through January 10: crackers
+   bursting on opening, gold sparkles; no Christmas text) and
+   Deepavali (crackers bursting on opening and a row of lit diyas in
+   both corners, as a general celebration reference only).
+   December 26-31 stays quiet with no festive layer.
+   EVERY OTHER festival — Pongal, Republic Day, Ramzan, Eid, Holi,
+   Tamil New Year, Bakrid, Raksha Bandhan, Independence Day and Onam —
+   gets NO visuals at all: no particles, no corner scene, no garland,
+   no crackers, nothing animated or decorative. For those, only the
+   friendly wish: a welcome screen with a simple, short note from
+   RAHMANÉ wishing the customer like a friend ("Happy Pongal, my
+   friend"), a greeting line in its own script, plus the greeting
+   ribbon under the header and the footer line. Emotional bonding,
+   not business.
+   STRICT RULE (Abdul): only simple cultural festivals covering every
+   culture (Kannada, Tamil, Telugu, Malayalam etc.) — never a deity,
+   idol, saint or religious-figure festival or image, in any visual
+   or note, ever; and every welcome note stays general and cultural
+   (joy, togetherness, sharing, gratitude) with no reference to any
+   religion's beliefs or disbeliefs, nothing to make any customer
+   uncomfortable.
    Preview any festival anytime: ?festive=christmas | newyear | pongal |
    republic | ramzan | eid | holi | tamil |
    bakrid | rakhi | independence | onam | deepavali ; force off: ?festive=0
-   Each welcome wishes the festival to the customer like a friend
-   ("Happy Pongal, my friend") with a simple, short note signed
-   from RAHMANÉ — emotional bonding, not business.
    Movable dates are hard-coded through 2030 below (India); each window
    covers a few days around the date, absorbing moon-sighting shifts for
    Ramzan/Eid/Bakrid and regional one-day differences for the others.
    A specific festival day always wins over the month-long Ramzan
    greeting, and Christmas / quiet days / New Year / Pongal keep their
    exact dates even when Ramzan overlaps them (as in Jan 2030/2031).
-   KEEP IT LIGHT (Abdul): each festival follows its meaning in a short,
-   emotional, friend-like note with a small visual, but never overcrowds
-   the page — a thin garland, gentle sparse particles, a small scene in
-   the bottom corners only, and a welcome that fades quickly or on tap.
-   The customer must clearly see the perfume cards, search, quiz,
-   category tiles and Interested buttons at all times; nothing festive
-   blocks taps or scrolling. */
+   KEEP IT LIGHT (Abdul): never overcrowd the page — the customer must
+   clearly see the perfume cards, search, quiz, category tiles and
+   Interested buttons at all times; nothing festive blocks taps or
+   scrolling, and the welcome fades quickly or on tap. */
 (function(){
   var FESTIVALS = [
-    { id:"christmas", greeting:"Merry Christmas, my friend",
+    { id:"christmas", illusion:true, greeting:"Merry Christmas, my friend",
       note:"Thank you for visiting. May your Christmas be warm, peaceful and full of love \u2014 RAHMAN\u00c9 stays close to you, like a true friend.",
       colors:["#B03A2E","#2E6B4F","#C9A24D"], tint:"#fdf8ec", particle:"snow", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"newyear", greeting:"Happy New Year, my friend", yearSuffix:true,
+    { id:"newyear", illusion:true, greeting:"Happy New Year, my friend", yearSuffix:true,
       note:"Thank you for visiting. May your new year bring happiness, health and peace \u2014 RAHMAN\u00c9 will stay close to you, like a true friend.",
       colors:["#C9A24D","#E8B93E","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:true, bursts:7, ornament:"\u2726\u2726\u2726" },
     { id:"pongal", greeting:"Happy Pongal, my friend", script:"இனிய பொங்கல் வாழ்த்துகள்",
       note:"Thank you for visiting. May your home overflow with happiness and sweetness, like the pongal pot \u2014 RAHMAN\u00c9 walks with you, like a friend.",
-      colors:["#D4820A","#2E7D4F","#C9A24D"], tint:"#fdf6ec", particle:"sparkle", fireworks:false, ornament:"\u2726\u2726\u2726" },
+      colors:["#D4820A","#2E7D4F","#C9A24D"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
     { id:"republic", greeting:"Happy Republic Day, my friend",
       note:"Thank you for visiting. With pride in our hearts, we wish you and your family happiness \u2014 RAHMAN\u00c9 stands with you, like family.",
-      colors:["#E07B24","#2E7D4F","#1B3A6B"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, bursts:5, ornament:"\u2726\u2726\u2726" },
+      colors:["#E07B24","#2E7D4F","#1B3A6B"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
     { id:"ramadan", greeting:"Ramzan Mubarak, my friend", script:"رمضان مبارک",
       note:"Thank you for visiting. May these days bring you peace, kindness and time with loved ones \u2014 RAHMAN\u00c9 is beside you, like a friend.",
-      colors:["#C9A24D","#2E6B4F","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:false, ornament:"\u263e" },
+      colors:["#C9A24D","#2E6B4F","#8A6D1F"], tint:"#fdf8ec", particle:"none", fireworks:false, ornament:"" },
     { id:"eid", greeting:"Eid Mubarak, my friend", script:"عید مبارک",
       note:"Thank you for visiting. May your Eid be full of happiness, sweets and time with loved ones \u2014 RAHMAN\u00c9 celebrates with you, like family.",
-      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:4, ornament:"\u263e" },
+      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"none", fireworks:false, ornament:"" },
     { id:"holi", greeting:"Happy Holi, my friend", script:"होली की शुभकामनाएँ",
       note:"Thank you for visiting. May your life fill with colours of joy and laughter \u2014 RAHMAN\u00c9 celebrates with you, like a friend.",
-      colors:["#D6336C","#E8A00C","#1A7A6D"], tint:"#fdf3ec", particle:"colors", fireworks:false, ornament:"\u2726\u2726\u2726" },
+      colors:["#D6336C","#E8A00C","#1A7A6D"], tint:"#fdf3ec", particle:"none", fireworks:false, ornament:"" },
     { id:"tamil", greeting:"Happy Tamil New Year, my friend", script:"இனிய தமிழ்ப் புத்தாண்டு வாழ்த்துகள்",
       note:"Thank you for visiting. Puthandu Vazhthukkal! May this new year bring health and happiness to your home \u2014 RAHMAN\u00c9 walks with you, like a friend.",
-      colors:["#C0392B","#E8A00C","#2E7D4F"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
+      colors:["#C0392B","#E8A00C","#2E7D4F"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
     { id:"bakrid", greeting:"Bakrid Mubarak, my friend", script:"بقر عید مبارک",
       note:"Thank you for visiting. May your Bakrid be full of sharing, gratitude and peace at home \u2014 RAHMAN\u00c9 celebrates with you, like family.",
-      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, bursts:4, ornament:"\u263e" },
+      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"none", fireworks:false, ornament:"" },
     { id:"rakhi", greeting:"Happy Raksha Bandhan, my friend", script:"रक्षा बंधन की शुभकामनाएँ",
       note:"Thank you for visiting. May your bond with your siblings stay strong and full of love, always \u2014 RAHMAN\u00c9 stays close, like a friend.",
-      colors:["#C0395E","#C9A24D","#E58AA5"], tint:"#fdf1f4", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
+      colors:["#C0395E","#C9A24D","#E58AA5"], tint:"#fdf1f4", particle:"none", fireworks:false, ornament:"" },
     { id:"independence", greeting:"Happy Independence Day, my friend",
       note:"Thank you for visiting. With pride in our hearts, we wish you and your family happiness \u2014 RAHMAN\u00c9 stands with you, like family.",
-      colors:["#E07B24","#2E6B4F","#1B3A6B"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, bursts:5, ornament:"\u2726\u2726\u2726" },
+      colors:["#E07B24","#2E6B4F","#1B3A6B"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
     { id:"onam", greeting:"Happy Onam, my friend", script:"ഓണാശംസകൾ",
       note:"Thank you for visiting. May your home fill with colour, abundance and togetherness \u2014 RAHMAN\u00c9 wishes you joy, like a friend.",
-      colors:["#E07B24","#2E7D4F","#D6336C"], tint:"#fdf6ec", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
-    { id:"diwali", greeting:"Happy Deepavali, my friend", script:"தீபாவளி வாழ்த்துகள் · दीपावली की शुभकामनाएँ",
+      colors:["#E07B24","#2E7D4F","#D6336C"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
+    { id:"diwali", illusion:true, greeting:"Happy Deepavali, my friend", script:"தீபாவளி வாழ்த்துகள் · दीपावली की शुभकामनाएँ",
       note:"Thank you for visiting. May your Deepavali fill with lights, sweets and laughter with loved ones \u2014 RAHMAN\u00c9 celebrates with you, like family.",
       colors:["#E8A00C","#C0392B","#C9A24D"], tint:"#fdf6ec", particle:"glow", fireworks:true, bursts:6, ornament:"\u2726\u2726\u2726" }
   ];
@@ -176,6 +173,9 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   var root = document.documentElement;
   root.classList.add("festive-on");
   root.classList.add("festive-" + fest.id);
+  /* only Christmas, New Year and Deepavali get illusion visuals;
+     every other festival is a friendly wish note only */
+  root.classList.add(fest.illusion ? "festive-illusion" : "festive-wishonly");
   root.style.setProperty("--f1", fest.colors[0]);
   root.style.setProperty("--f2", fest.colors[1]);
   root.style.setProperty("--f3", fest.colors[2]);
@@ -376,8 +376,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   #festiveSnow,#festiveGarland,#festiveWelcome,.festive-ribbon,.festive-foot{display:none}
   /* particles drift over the cards but under the sticky search bar
      (z-index:20) and the welcome, so search and products stay clear */
-  html.festive-on #festiveSnow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
-  html.festive-on #festiveGarland{display:block;position:fixed;top:0;left:0;right:0;height:16px;pointer-events:none;z-index:105;
+  html.festive-illusion #festiveSnow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+  html.festive-illusion #festiveGarland{display:block;position:fixed;top:0;left:0;right:0;height:16px;pointer-events:none;z-index:105;
     background-image:
       radial-gradient(circle at 7px 9px,var(--f1,#C9A24D) 2.6px,transparent 5.5px),
       radial-gradient(circle at 7px 9px,var(--f2,#B03A2E) 2.6px,transparent 5.5px),
@@ -437,35 +437,22 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     #festiveChristmasScene .snow-corner-right{width:134px}
     html.festive-christmas #festiveSleigh{width:150px;top:30px}
   }
-  /* ===== FESTIVE SCENES: a small scene in the bottom corners for each
-     festival, like the Christmas snow/Santa. Decorative only — it never
-     blocks tapping or scrolling. Christmas keeps its own scene above. */
+  /* ===== FESTIVE SCENES: bottom-corner scenes for New Year and
+     Deepavali only (Christmas keeps its own scene above). Every other
+     festival has no scene — just the friendly wish note. Decorative
+     only — it never blocks tapping or scrolling. */
   #festiveScene{display:none}
-  html.festive-on #festiveScene{display:block;position:fixed;left:0;right:0;
+  html.festive-illusion #festiveScene{display:block;position:fixed;left:0;right:0;
     bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));height:0;
     pointer-events:none;z-index:109}
   #festiveScene .scene{display:none;position:absolute;left:0;right:0;bottom:0;height:0}
   html.festive-newyear #festiveScene .scene-newyear,
-  html.festive-pongal #festiveScene .scene-pongal,
-  html.festive-republic #festiveScene .scene-republic,
-  html.festive-ramadan #festiveScene .scene-ramadan,
-  html.festive-eid #festiveScene .scene-eid,
-  html.festive-holi #festiveScene .scene-holi,
-  html.festive-tamil #festiveScene .scene-tamil,
-  html.festive-bakrid #festiveScene .scene-bakrid,
-  html.festive-rakhi #festiveScene .scene-rakhi,
-  html.festive-independence #festiveScene .scene-independence,
-  html.festive-onam #festiveScene .scene-onam,
   html.festive-diwali #festiveScene .scene-diwali{display:block}
   #festiveScene svg{position:absolute;bottom:0;display:block;height:auto;
     filter:drop-shadow(0 -1px 3px rgba(90,70,20,.18))}
   #festiveScene .corner-left{left:0;width:148px}
   #festiveScene .corner-right{right:0;width:198px}
-  html.festive-on .wrap{padding-bottom:148px}
-  #festiveScene .f-sway{transform-box:fill-box;transform-origin:50% 0;
-    animation:festiveSway 4.2s ease-in-out infinite}
-  #festiveScene .f-sway-late{animation-delay:-2.1s}
-  @keyframes festiveSway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+  html.festive-illusion .wrap{padding-bottom:148px}
   #festiveScene .f-flame{transform-box:fill-box;transform-origin:50% 100%;
     animation:festiveFlame 1.6s ease-in-out infinite}
   @keyframes festiveFlame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.14) scaleX(.94)}}
@@ -474,7 +461,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   @media (max-width:760px){
     #festiveScene .corner-left{width:96px}
     #festiveScene .corner-right{width:130px}
-    html.festive-on .wrap{padding-bottom:110px}
+    html.festive-illusion .wrap{padding-bottom:110px}
   }
   html.festive-on .festive-ribbon{display:block;text-align:center;padding:14px 12px 2px;
     font-family:"Playfair Display",Georgia,serif;font-size:16.5px;font-style:italic;color:#8A6D1F;letter-spacing:.02em}
@@ -490,6 +477,9 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   @keyframes festiveIn{from{opacity:0}to{opacity:1}}
   @keyframes festiveAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
   .festive-card{max-width:580px;animation:festiveRise .9s ease both;padding:12px 0}
+  /* note-only festivals: nothing animated or decorative, just the wish */
+  html.festive-wishonly .festive-orn{display:none}
+  html.festive-wishonly .festive-card{animation:none}
   @keyframes festiveRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .festive-orn{color:#C9A24D;font-size:16px;letter-spacing:14px;margin:0 0 18px;text-indent:14px}
   .festive-welcome-to{font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#8A6D1F;margin:0 0 10px;text-indent:.32em}
@@ -510,14 +500,15 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     html.festive-christmas #festiveSleigh{animation:none;transform:translate(10px,0)}
     #festiveSleigh .sleigh-bob,#festiveSleigh .deer-leg,
     #festiveSleigh .sleigh-spark{animation:none}
-    #festiveScene .f-sway,#festiveScene .f-flame,#festiveScene .f-twinkle{animation:none}
+    #festiveScene .f-flame,#festiveScene .f-twinkle{animation:none}
     .festive-card{animation:none}
     html.festive-on #festiveWelcome{animation:festiveAutoHide .01s linear 5s forwards}
   }
   </style>
 </head>
 <body>
-<!-- FESTIVE LAYER: welcome greeting, garland lights, snow / crackers (see festival calendar in <head>) -->
+<!-- FESTIVE LAYER: welcome wish note for every festival; garland, snow / crackers
+     and corner scenes only for Christmas, New Year and Deepavali (see calendar in <head>) -->
 <div id="festiveGarland" aria-hidden="true"></div>
 <div id="festiveWelcome" role="dialog" aria-label="Welcome to RAHMANÉ">
   <div class="festive-card">
@@ -676,25 +667,12 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </g>
   </svg>
 </div>
-<!-- FESTIVE SCENES: small bottom-corner scene per festival (see calendar in <head>) -->
+<!-- FESTIVE SCENES: New Year and Deepavali corner scenes only (see calendar in <head>);
+     every other festival shows only the friendly wish note above -->
 <div id="festiveScene" aria-hidden="true">
   <svg width="0" height="0" style="position:absolute" focusable="false"><defs>
     <symbol id="f-star" viewBox="-8 -8 16 16">
       <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#E8B93E"/>
-    </symbol>
-    <symbol id="f-crescent" viewBox="0 0 48 48">
-      <path d="M35 4 A19.5 19.5 0 1 0 35 44 A15.5 15.5 0 1 1 35 4 Z" fill="#E8B93E" stroke="#C9A24D" stroke-width="1.2"/>
-      <path d="M38 9 l1.7 3.6 3.9.5 -2.9 2.7 .8 3.9 -3.5-2 -3.5 2 .8-3.9 -2.9-2.7 3.9-.5 Z" fill="#C9A24D"/>
-    </symbol>
-    <symbol id="f-lantern" viewBox="0 0 44 78">
-      <circle cx="22" cy="5" r="3.2" fill="none" stroke="#8A6D1F" stroke-width="1.8"/>
-      <path d="M11 19 L33 19 L27 10 L17 10 Z" fill="#8A6D1F"/>
-      <ellipse cx="22" cy="41" rx="19" ry="24" fill="#F6C453" opacity=".22"/>
-      <path d="M14 19 L30 19 L37 31 L37 52 L30 63 L14 63 L7 52 L7 31 Z" fill="#1F5C46" stroke="#C9A24D" stroke-width="1.6"/>
-      <path d="M22 26 Q29.5 32 29.5 42 Q29.5 53 22 57 Q14.5 53 14.5 42 Q14.5 32 22 26 Z" fill="#FFE9A8"/>
-      <path class="f-flame" d="M22 36 C25 40.5 25.5 45 22 48.5 C18.5 45 19 40.5 22 36 Z" fill="#F59E0B"/>
-      <path d="M14 63 L30 63 L26 68 L18 68 Z" fill="#8A6D1F"/>
-      <path d="M22 68 L22 76 M17 68 L15.5 74 M27 68 L28.5 74" stroke="#C9A24D" stroke-width="1.8" stroke-linecap="round"/>
     </symbol>
     <symbol id="f-diya" viewBox="0 0 60 46">
       <ellipse cx="30" cy="19" rx="27" ry="17" fill="#F6C453" opacity=".3"/>
@@ -713,46 +691,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       </g>
       <circle cx="20" cy="20" r="8.5" fill="#D97706"/>
       <g fill="#FDE68A"><circle cx="16.5" cy="17" r="1.6"/><circle cx="23.5" cy="17" r="1.6"/><circle cx="20" cy="23" r="1.6"/></g>
-    </symbol>
-    <symbol id="f-splash" viewBox="0 0 64 50">
-      <path d="M32 6 Q38 16 47 15 Q44 23 52 28 Q42 31 43 40 Q35 35 29 43 Q26 34 16 37 Q19 28 9 25 Q18 21 15 12 Q24 16 28 7 Q30 12 32 6 Z" fill="#D6336C" opacity=".88"/>
-      <circle cx="55" cy="10" r="3" fill="#D6336C" opacity=".8"/><circle cx="7" cy="40" r="2.6" fill="#D6336C" opacity=".8"/>
-      <circle cx="49" cy="44" r="2.2" fill="#D6336C" opacity=".7"/>
-    </symbol>
-    <symbol id="f-rakhi" viewBox="0 0 92 46">
-      <path d="M2 8 Q26 30 46 23 Q66 30 90 8" fill="none" stroke="#C0392B" stroke-width="3.4" stroke-linecap="round"/>
-      <path d="M2 14 Q26 35 46 28 Q66 35 90 14" fill="none" stroke="#C9A24D" stroke-width="2" stroke-dasharray="4 3.4" stroke-linecap="round"/>
-      <g fill="#E58AA5">
-        <circle cx="46" cy="10" r="6"/><circle cx="57" cy="16" r="6"/><circle cx="57" cy="28" r="6"/>
-        <circle cx="46" cy="34" r="6"/><circle cx="35" cy="28" r="6"/><circle cx="35" cy="16" r="6"/>
-      </g>
-      <circle cx="46" cy="22" r="9" fill="#C0395E" stroke="#E8B93E" stroke-width="2.2"/>
-      <circle cx="46" cy="22" r="3.6" fill="#E8B93E"/>
-      <circle cx="24" cy="27" r="3.4" fill="#E8B93E"/><circle cx="68" cy="27" r="3.4" fill="#E8B93E"/>
-    </symbol>
-    <symbol id="f-pookalam" viewBox="0 0 124 66">
-      <ellipse cx="62" cy="33" rx="58" ry="29" fill="none" stroke="#E07B24" stroke-width="8" stroke-dasharray="9 6"/>
-      <ellipse cx="62" cy="33" rx="47" ry="22.5" fill="none" stroke="#D6336C" stroke-width="7" stroke-dasharray="8 5.4"/>
-      <ellipse cx="62" cy="33" rx="37" ry="17" fill="none" stroke="#F2C230" stroke-width="6.4" stroke-dasharray="7 4.8"/>
-      <ellipse cx="62" cy="33" rx="27" ry="12" fill="none" stroke="#2E7D4F" stroke-width="5.6" stroke-dasharray="6 4.2"/>
-      <ellipse cx="62" cy="33" rx="17" ry="7.4" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-dasharray="5 3.6"/>
-      <ellipse cx="62" cy="33" rx="9" ry="4.2" fill="#C0392B"/>
-    </symbol>
-    <symbol id="f-dates" viewBox="0 0 76 48">
-      <g fill="#7C4A21">
-        <ellipse cx="24" cy="17" rx="6" ry="9.5" transform="rotate(-22 24 17)"/>
-        <ellipse cx="38" cy="13" rx="6" ry="10"/>
-        <ellipse cx="52" cy="17" rx="6" ry="9.5" transform="rotate(22 52 17)"/>
-        <ellipse cx="31" cy="20" rx="5.6" ry="9" transform="rotate(-10 31 20)" fill="#8A5A2B"/>
-        <ellipse cx="45" cy="20" rx="5.6" ry="9" transform="rotate(10 45 20)" fill="#8A5A2B"/>
-      </g>
-      <path d="M6 25 Q38 33 70 25 Q66 43 38 45 Q10 43 6 25 Z" fill="#14532D"/>
-      <ellipse cx="38" cy="25" rx="32" ry="4.6" fill="#0E3D21"/>
-      <path d="M14 34 Q38 40 62 34" fill="none" stroke="#C9A24D" stroke-width="2"/>
-    </symbol>
-    <symbol id="f-mangoleaf" viewBox="0 0 24 44">
-      <path d="M12 2 Q22.5 14 19.5 30 Q16.5 42 12 43.5 Q7.5 42 4.5 30 Q1.5 14 12 2 Z" fill="#2E7D4F"/>
-      <path d="M12 5 L12 41" stroke="#1F5C46" stroke-width="1.6"/>
     </symbol>
   </defs></svg>
 
@@ -787,263 +725,18 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </svg>
   </div>
 
-  <!-- Pongal: sugarcane stalks with a decorated pongal pot, foam overflowing -->
-  <div class="scene scene-pongal">
-    <svg class="corner-left" viewBox="0 0 180 140" focusable="false">
-      <circle cx="34" cy="30" r="15" fill="#F2C230"/>
-      <g stroke="#E8A00C" stroke-width="3" stroke-linecap="round">
-        <path d="M34 6 L34 0 M14 14 L9 8 M54 14 L59 8 M10 30 L3 30 M58 30 L65 30"/>
-      </g>
-      <g fill="none" stroke-linecap="round">
-        <path d="M96 138 L88 46" stroke="#7BA23F" stroke-width="9"/>
-        <path d="M114 138 L112 38" stroke="#8FB84A" stroke-width="9"/>
-        <path d="M132 138 L136 48" stroke="#7BA23F" stroke-width="9"/>
-        <path d="M90 104 L99 102 M91 78 L100 76 M110 102 L119 102 M110 74 L119 74 M131 104 L140 106 M132 78 L141 80" stroke="#5C7F2E" stroke-width="2.6"/>
-        <path d="M112 38 Q88 14 62 18 M112 38 Q112 8 132 0 M112 38 Q140 16 164 24 M88 46 Q66 30 48 36 M136 48 Q156 34 172 40" stroke="#2E7D4F" stroke-width="5"/>
-      </g>
-      <path d="M84 118 Q114 110 144 118 L142 128 Q114 121 86 128 Z" fill="#C0392B"/>
-      <ellipse cx="114" cy="139" rx="52" ry="4" fill="#EAD9B0"/>
-      <use href="#f-star" x="140" y="10" width="22" height="22" class="f-twinkle"/>
-      <use href="#f-marigold" x="146" y="52" width="30" height="30"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 156" focusable="false">
-      <g fill="none" stroke-linecap="round">
-        <path d="M196 150 L186 40" stroke="#7BA23F" stroke-width="10"/>
-        <path d="M216 150 L214 30" stroke="#8FB84A" stroke-width="10"/>
-        <path d="M234 150 L240 44" stroke="#7BA23F" stroke-width="10"/>
-        <path d="M189 112 L199 110 M191 80 L201 78 M209 110 L219 110 M209 76 L219 76 M232 112 L242 114 M235 80 L245 82" stroke="#5C7F2E" stroke-width="2.8"/>
-        <path d="M214 30 Q188 4 158 8 M214 30 Q216 2 238 -4 M214 30 Q240 10 250 16 M186 40 Q164 22 144 28" stroke="#2E7D4F" stroke-width="5.5"/>
-      </g>
-      <ellipse cx="104" cy="148" rx="86" ry="7" fill="#2E7D4F"/>
-      <ellipse cx="104" cy="146" rx="70" ry="5" fill="#3E9B63"/>
-      <path d="M52 82 Q46 140 104 144 Q162 140 156 82 L148 64 L60 64 Z" fill="#B85C33"/>
-      <path d="M52 96 Q104 108 156 96 L154 112 Q104 124 54 112 Z" fill="#9A4A28"/>
-      <g fill="#FFFFFF"><circle cx="70" cy="104" r="2.6"/><circle cx="88" cy="108" r="2.6"/><circle cx="104" cy="109" r="2.6"/><circle cx="120" cy="108" r="2.6"/><circle cx="138" cy="104" r="2.6"/></g>
-      <rect x="56" y="54" width="96" height="15" rx="7" fill="#9A4A28"/>
-      <ellipse cx="104" cy="55" rx="50" ry="8" fill="#7C3F21"/>
-      <g fill="#FFFFFF">
-        <circle cx="66" cy="50" r="11"/><circle cx="84" cy="43" r="13"/><circle cx="104" cy="40" r="14"/>
-        <circle cx="124" cy="43" r="13"/><circle cx="142" cy="50" r="11"/>
-        <path d="M62 56 Q60 76 66 84 Q72 76 70 56 Z"/>
-        <path d="M138 56 Q136 80 143 88 Q149 78 146 56 Z"/>
-        <path d="M98 54 Q97 70 102 76 Q107 68 106 54 Z" opacity=".92"/>
-      </g>
-      <g><circle cx="88" cy="128" r="4" fill="#F2C230"/><circle cx="104" cy="131" r="4" fill="#C0392B"/><circle cx="120" cy="128" r="4" fill="#F2C230"/></g>
-      <use href="#f-marigold" x="24" y="96" width="34" height="34"/>
-      <use href="#f-diya" x="150" y="112" width="52" height="40"/>
-      <use href="#f-marigold" x="8" y="14" width="32" height="32"/>
-      <use href="#f-star" x="54" y="12" width="16" height="16" class="f-twinkle"/>
-    </svg>
-  </div>
 
 
-  <!-- Republic Day: tricolour bunting and flag -->
-  <div class="scene scene-republic">
-    <svg class="corner-left" viewBox="0 0 190 130" focusable="false">
-      <path d="M4 12 Q95 48 186 10" fill="none" stroke="#8A6D1F" stroke-width="2.4"/>
-      <g>
-        <path d="M24 20 L48 25 L35 48 Z" fill="#E07B24"/>
-        <path d="M58 27 L82 30 L69 53 Z" fill="#FFFFFF" stroke="#E3E0D8"/>
-        <path d="M92 30 L116 29 L103 53 Z" fill="#2E7D4F"/>
-        <path d="M126 27 L150 23 L138 47 Z" fill="#E07B24"/>
-        <path d="M158 20 L180 15 L170 39 Z" fill="#2E7D4F"/>
-      </g>
-      <use href="#f-star" x="36" y="80" width="22" height="22" class="f-twinkle"/>
-      <use href="#f-star" x="122" y="88" width="18" height="18" class="f-twinkle f-twinkle-late"/>
-      <g><circle cx="86" cy="106" r="3.4" fill="#E07B24"/><circle cx="112" cy="114" r="3" fill="#1B3A6B"/><circle cx="160" cy="104" r="3.2" fill="#2E7D4F"/></g>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
-      <rect x="196" y="8" width="5" height="138" rx="2.5" fill="#8A6D1F"/>
-      <circle cx="198.5" cy="8" r="5" fill="#C9A24D"/>
-      <path d="M196 16 Q152 6 108 16 L108 38 Q152 28 196 38 Z" fill="#E07B24"/>
-      <path d="M196 38 Q152 28 108 38 L108 60 Q152 50 196 60 Z" fill="#FFFFFF" stroke="#E3E0D8"/>
-      <path d="M196 60 Q152 50 108 60 L108 82 Q152 72 196 82 Z" fill="#2E7D4F"/>
-      <circle cx="152" cy="49" r="8.5" fill="none" stroke="#1B3A6B" stroke-width="2"/>
-      <circle cx="152" cy="49" r="1.8" fill="#1B3A6B"/>
-      <path d="M152 41 L152 57 M144.5 49 L159.5 49 M146.7 43.7 L157.3 54.3 M157.3 43.7 L146.7 54.3" stroke="#1B3A6B" stroke-width="1.1"/>
-      <use href="#f-star" x="34" y="30" width="24" height="24" class="f-twinkle"/>
-      <use href="#f-star" x="62" y="92" width="18" height="18" class="f-twinkle f-twinkle-late"/>
-      <use href="#f-star" x="216" y="96" width="17" height="17" class="f-twinkle"/>
-    </svg>
-  </div>
-
-  <!-- Ramzan: crescent moon and lanterns, peaceful -->
-  <div class="scene scene-ramadan">
-    <svg class="corner-left" viewBox="0 0 180 140" focusable="false">
-      <use href="#f-crescent" x="18" y="8" width="58" height="58"/>
-      <g class="f-sway"><use href="#f-lantern" x="104" y="26" width="46" height="82"/></g>
-      <use href="#f-star" x="86" y="14" width="18" height="18" class="f-twinkle"/>
-      <use href="#f-star" x="40" y="86" width="15" height="15" class="f-twinkle f-twinkle-late"/>
-      <path d="M0 140 Q60 122 120 132 Q156 138 180 140 L180 140 L0 140 Z" fill="#14532D" opacity=".16"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
-      <use href="#f-crescent" x="158" y="2" width="72" height="72"/>
-      <g class="f-sway"><use href="#f-lantern" x="58" y="34" width="54" height="96"/></g>
-      <g class="f-sway f-sway-late"><use href="#f-lantern" x="128" y="52" width="42" height="74"/></g>
-      <use href="#f-star" x="24" y="20" width="20" height="20" class="f-twinkle"/>
-      <use href="#f-star" x="112" y="12" width="15" height="15" class="f-twinkle f-twinkle-late"/>
-      <use href="#f-star" x="216" y="92" width="17" height="17" class="f-twinkle"/>
-      <path d="M0 150 Q80 132 160 142 Q214 148 250 150 L250 150 L0 150 Z" fill="#14532D" opacity=".16"/>
-    </svg>
-  </div>
-
-  <!-- Eid: crescent, lanterns and a bowl of dates -->
-  <div class="scene scene-eid">
-    <svg class="corner-left" viewBox="0 0 180 140" focusable="false">
-      <use href="#f-crescent" x="16" y="6" width="56" height="56"/>
-      <g class="f-sway"><use href="#f-lantern" x="102" y="24" width="46" height="82"/></g>
-      <use href="#f-star" x="84" y="12" width="18" height="18" class="f-twinkle"/>
-      <use href="#f-dates" x="18" y="92" width="76" height="48"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
-      <use href="#f-crescent" x="166" y="0" width="70" height="70"/>
-      <g class="f-sway"><use href="#f-lantern" x="52" y="30" width="54" height="96"/></g>
-      <g class="f-sway f-sway-late"><use href="#f-lantern" x="120" y="48" width="42" height="74"/></g>
-      <use href="#f-dates" x="162" y="100" width="80" height="50"/>
-      <use href="#f-star" x="18" y="16" width="20" height="20" class="f-twinkle"/>
-      <use href="#f-star" x="216" y="80" width="16" height="16" class="f-twinkle f-twinkle-late"/>
-    </svg>
-  </div>
 
 
-  <!-- Tamil New Year: mango-leaf toranam, kolam and marigold -->
-  <div class="scene scene-tamil">
-    <svg class="corner-left" viewBox="0 0 190 130" focusable="false">
-      <path d="M6 12 Q95 42 184 10" fill="none" stroke="#5C7F2E" stroke-width="3"/>
-      <use href="#f-mangoleaf" x="18" y="12" width="24" height="44" transform="rotate(14 30 14)"/>
-      <use href="#f-mangoleaf" x="56" y="24" width="24" height="44" transform="rotate(6 68 26)"/>
-      <use href="#f-mangoleaf" x="94" y="27" width="24" height="44"/>
-      <use href="#f-mangoleaf" x="130" y="21" width="24" height="44" transform="rotate(-7 142 23)"/>
-      <use href="#f-mangoleaf" x="160" y="10" width="24" height="44" transform="rotate(-15 172 12)"/>
-      <g fill="#FFFFFF" stroke="#D8D3C6">
-        <circle cx="95" cy="92" r="3"/><circle cx="75" cy="102" r="3"/><circle cx="115" cy="102" r="3"/>
-        <circle cx="55" cy="112" r="3"/><circle cx="95" cy="112" r="3"/><circle cx="135" cy="112" r="3"/>
-        <circle cx="75" cy="122" r="3"/><circle cx="115" cy="122" r="3"/>
-      </g>
-      <path d="M95 86 L141 112 L95 128 L49 112 Z" fill="none" stroke="#C0392B" stroke-width="2.2"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 140" focusable="false">
-      <path d="M8 10 Q125 46 242 8" fill="none" stroke="#5C7F2E" stroke-width="3"/>
-      <use href="#f-mangoleaf" x="26" y="10" width="26" height="48" transform="rotate(15 39 12)"/>
-      <use href="#f-mangoleaf" x="74" y="24" width="26" height="48" transform="rotate(6 87 26)"/>
-      <use href="#f-mangoleaf" x="122" y="28" width="26" height="48"/>
-      <use href="#f-mangoleaf" x="168" y="22" width="26" height="48" transform="rotate(-7 181 24)"/>
-      <use href="#f-mangoleaf" x="208" y="8" width="26" height="48" transform="rotate(-15 221 10)"/>
-      <path d="M34 132 Q70 92 122 84 Q82 112 70 134 Z" fill="#2E7D4F"/>
-      <use href="#f-marigold" x="96" y="92" width="40" height="40"/>
-      <use href="#f-marigold" x="140" y="98" width="34" height="34"/>
-      <use href="#f-diya" x="184" y="96" width="56" height="43"/>
-    </svg>
-  </div>
-
-  <!-- Bakrid: crescent, lanterns and a shared bowl of dates -->
-  <div class="scene scene-bakrid">
-    <svg class="corner-left" viewBox="0 0 180 140" focusable="false">
-      <use href="#f-crescent" x="16" y="6" width="56" height="56"/>
-      <g class="f-sway"><use href="#f-lantern" x="104" y="24" width="46" height="82"/></g>
-      <use href="#f-star" x="84" y="12" width="18" height="18" class="f-twinkle"/>
-      <use href="#f-dates" x="20" y="88" width="76" height="48"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 150" focusable="false">
-      <use href="#f-crescent" x="164" y="0" width="72" height="72"/>
-      <g class="f-sway"><use href="#f-lantern" x="50" y="30" width="54" height="96"/></g>
-      <g class="f-sway f-sway-late"><use href="#f-lantern" x="118" y="48" width="42" height="74"/></g>
-      <use href="#f-dates" x="168" y="98" width="80" height="50"/>
-      <use href="#f-star" x="16" y="16" width="20" height="20" class="f-twinkle"/>
-      <use href="#f-star" x="128" y="10" width="15" height="15" class="f-twinkle f-twinkle-late"/>
-    </svg>
-  </div>
-
-  <!-- Holi: colour powder piles and splashes -->
-  <div class="scene scene-holi">
-    <svg class="corner-left" viewBox="0 0 190 120" focusable="false">
-      <use href="#f-splash" x="8" y="2" width="62" height="48"/>
-      <use href="#f-splash" x="112" y="18" width="46" height="36" opacity=".55" transform="rotate(18 135 36)"/>
-      <path d="M8 118 Q40 66 72 118 Z" fill="#D6336C"/>
-      <path d="M58 118 Q88 76 118 118 Z" fill="#E8A00C"/>
-      <path d="M106 118 Q134 84 162 118 Z" fill="#1A7A6D"/>
-      <g fill="#FFFFFF" opacity=".85"><circle cx="40" cy="94" r="2.6"/><circle cx="88" cy="98" r="2.6"/><circle cx="134" cy="102" r="2.4"/></g>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 130" focusable="false">
-      <use href="#f-splash" x="158" y="0" width="72" height="56"/>
-      <use href="#f-splash" x="30" y="22" width="48" height="38" opacity=".5" transform="rotate(-16 54 41)"/>
-      <path d="M22 128 Q62 62 102 128 Z" fill="#1A7A6D"/>
-      <path d="M84 128 Q126 54 168 128 Z" fill="#D6336C"/>
-      <path d="M150 128 Q188 72 226 128 Z" fill="#E8A00C"/>
-      <g fill="#FFFFFF" opacity=".85"><circle cx="62" cy="98" r="2.8"/><circle cx="126" cy="92" r="2.8"/><circle cx="188" cy="102" r="2.6"/></g>
-      <g><circle cx="44" cy="34" r="3.4" fill="#E8A00C"/><circle cx="118" cy="20" r="3" fill="#D6336C"/><circle cx="222" cy="66" r="3.2" fill="#1A7A6D"/></g>
-    </svg>
-  </div>
-
-  <!-- Raksha Bandhan: rakhi thread, diya and petals -->
-  <div class="scene scene-rakhi">
-    <svg class="corner-left" viewBox="0 0 190 120" focusable="false">
-      <use href="#f-rakhi" x="18" y="26" width="140" height="70"/>
-      <g fill="#E58AA5"><ellipse cx="36" cy="104" rx="9" ry="5.5" transform="rotate(-18 36 104)"/>
-      <ellipse cx="150" cy="102" rx="8" ry="5" transform="rotate(16 150 102)"/></g>
-      <use href="#f-star" x="150" y="8" width="18" height="18" class="f-twinkle"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 130" focusable="false">
-      <use href="#f-rakhi" x="62" y="18" width="168" height="84"/>
-      <use href="#f-diya" x="8" y="82" width="58" height="44"/>
-      <use href="#f-marigold" x="204" y="86" width="36" height="36"/>
-      <g fill="#E58AA5"><ellipse cx="96" cy="116" rx="9" ry="5.5" transform="rotate(-14 96 116)"/>
-      <ellipse cx="162" cy="118" rx="8" ry="5" transform="rotate(18 162 118)"/></g>
-    </svg>
-  </div>
-
-  <!-- Independence Day: tricolour flag and bunting -->
-  <div class="scene scene-independence">
-    <svg class="corner-left" viewBox="0 0 180 150" focusable="false">
-      <rect x="24" y="8" width="5" height="138" rx="2.5" fill="#8A6D1F"/>
-      <circle cx="26.5" cy="8" r="5" fill="#C9A24D"/>
-      <path d="M29 16 Q72 6 116 16 L116 38 Q72 28 29 38 Z" fill="#E07B24"/>
-      <path d="M29 38 Q72 28 116 38 L116 60 Q72 50 29 60 Z" fill="#FFFFFF" stroke="#E3E0D8"/>
-      <path d="M29 60 Q72 50 116 60 L116 82 Q72 72 29 82 Z" fill="#2E7D4F"/>
-      <circle cx="72" cy="49" r="8.5" fill="none" stroke="#1B3A6B" stroke-width="2"/>
-      <circle cx="72" cy="49" r="1.8" fill="#1B3A6B"/>
-      <path d="M72 41 L72 57 M64.5 49 L79.5 49 M66.7 43.7 L77.3 54.3 M77.3 43.7 L66.7 54.3" stroke="#1B3A6B" stroke-width="1.1"/>
-      <use href="#f-star" x="130" y="96" width="20" height="20" class="f-twinkle"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 140" focusable="false">
-      <path d="M6 14 Q125 52 244 10" fill="none" stroke="#8A6D1F" stroke-width="2.4"/>
-      <g>
-        <path d="M30 24 L56 30 L42 54 Z" fill="#E07B24"/>
-        <path d="M66 32 L92 36 L78 60 Z" fill="#FFFFFF" stroke="#E3E0D8"/>
-        <path d="M102 37 L128 38 L114 62 Z" fill="#2E7D4F"/>
-        <path d="M138 37 L164 34 L151 59 Z" fill="#E07B24"/>
-        <path d="M174 32 L200 27 L188 52 Z" fill="#FFFFFF" stroke="#E3E0D8"/>
-        <path d="M208 24 L232 18 L222 43 Z" fill="#2E7D4F"/>
-      </g>
-      <use href="#f-star" x="44" y="84" width="22" height="22" class="f-twinkle"/>
-      <use href="#f-star" x="150" y="92" width="18" height="18" class="f-twinkle f-twinkle-late"/>
-      <use href="#f-star" x="208" y="74" width="16" height="16" class="f-twinkle"/>
-      <g><circle cx="96" cy="112" r="3.4" fill="#E07B24"/><circle cx="124" cy="120" r="3" fill="#1B3A6B"/><circle cx="186" cy="116" r="3.2" fill="#2E7D4F"/></g>
-    </svg>
-  </div>
 
 
-  <!-- Onam: pookalam flower rangoli and a brass lamp -->
-  <div class="scene scene-onam">
-    <svg class="corner-left" viewBox="0 0 190 110" focusable="false">
-      <path d="M14 104 Q40 52 92 40 Q52 78 44 106 Z" fill="#2E7D4F"/>
-      <path d="M176 104 Q150 52 98 40 Q138 78 146 106 Z" fill="#3E9B63"/>
-      <use href="#f-pookalam" x="22" y="42" width="146" height="78"/>
-    </svg>
-    <svg class="corner-right" viewBox="0 0 250 130" focusable="false">
-      <path d="M18 122 Q48 58 108 44 Q62 88 52 124 Z" fill="#2E7D4F"/>
-      <path d="M232 122 Q202 58 142 44 Q188 88 198 124 Z" fill="#3E9B63"/>
-      <use href="#f-pookalam" x="34" y="52" width="182" height="97"/>
-      <g>
-        <ellipse cx="222" cy="66" rx="17" ry="13" fill="#F6C453" opacity=".3"/>
-        <path class="f-flame" d="M222 44 C226.5 51 227 56 222 60 C217 56 217.5 51 222 44 Z" fill="#F59E0B"/>
-        <path d="M206 62 Q222 68 238 62 Q235 74 222 75 Q209 74 206 62 Z" fill="#B8860B"/>
-        <rect x="219.5" y="75" width="5" height="34" fill="#B8860B"/>
-        <path d="M208 118 Q222 110 236 118 L238 124 L206 124 Z" fill="#8A6D1F"/>
-      </g>
-      <use href="#f-marigold" x="6" y="88" width="34" height="34"/>
-    </svg>
-  </div>
+
+
+
+
+
+
 
 
   <!-- Deepavali: crackers burst on opening; a row of lit diyas in both corners -->
@@ -1113,7 +806,12 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     }
   });
 
-  /* falling snow / petals / sparkles + opening crackers (fireworks) */
+  /* Note-only festivals stop here: welcome wish, ribbon and footer
+     only — no particles, no crackers, nothing animated. */
+  if(!F.illusion) return;
+
+  /* Illusion festivals only (Christmas, New Year, Deepavali):
+     falling snow / sparkles + opening crackers (fireworks) */
   var canvas = document.getElementById("festiveSnow"), ctx = canvas.getContext("2d");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var W = 0, H = 0, flakes = [], sparks = [], rockets = [], raf = null, startT = null;
@@ -1127,7 +825,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     /* Christmas snow stays clearly visible on the white page — small
        blue-grey ice flakes with a few larger crystals and a light dusting
        of gold — but sparse enough that the perfume cards stay clear.
-       Other festivals get an even lighter drift. */
+       New Year and Deepavali get an even lighter drift. */
     var n = isSnow ? Math.max(72, Math.min(150, Math.round(W / 7)))
                    : Math.max(18, Math.min(52, Math.round(W / 20)));
     flakes = [];
