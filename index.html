@@ -9,7 +9,125 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<script>if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.classList.add("cyp-view");</script>
+<script>
+if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.classList.add("cyp-view");
+/* ===== FESTIVE LAYER: a greeting for each main festival =====
+   Switches on by itself around each festival and off after it.
+   Christmas and New Year are separate, never combined: December 1-25 shows
+   Christmas only (snow, garland, Merry Christmas — no crackers, no New Year
+   text); December 26-31 stays quiet with no festive layer; from January 1
+   at 12:00 AM local time it shows New Year only (crackers on opening,
+   Happy New Year — no Christmas text), through January 10.
+   Preview any festival anytime: ?festive=christmas | newyear | pongal |
+   valentine | ramadan | eid | bakrid | holi | rakhi | independence | diwali
+   ;  force off: ?festive=0
+   Movable dates (Ramadan/Eid/Holi/Rakhi/Diwali) are listed to 2030 below;
+   add future years to the table when needed. Eid/Ramadan dates can move a
+   day with moon sighting, so each window covers a few days around the date. */
+(function(){
+  var FESTIVALS = [
+    { id:"christmas", greeting:"Merry Christmas",
+      note:"Thank you for visiting. You are not just a customer to us \u2014 like a true friend, RAHMAN\u00c9 stays close to you, quietly giving you confidence wherever you go. May your Christmas be filled with warmth, love and peace.",
+      colors:["#B03A2E","#2E6B4F","#C9A24D"], tint:"#fdf8ec", particle:"snow", fireworks:false, ornament:"\u2726\u2726\u2726" },
+    { id:"newyear", greeting:"Happy New Year", yearSuffix:true,
+      note:"Thank you for visiting. You are not just a customer to us \u2014 like a true friend, RAHMAN\u00c9 stays close to you, quietly giving you confidence wherever you go. May your new year be filled with happiness, health and peace.",
+      colors:["#C9A24D","#E8B93E","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:true, ornament:"\u2726\u2726\u2726" },
+    { id:"pongal", greeting:"Happy Pongal & Makar Sankranti",
+      note:"Thank you for visiting. As the harvest brings new beginnings, may your days be filled with warmth and sweetness \u2014 RAHMAN\u00c9 is happy to walk with you, like a friend, all year.",
+      colors:["#D4820A","#C9A24D","#2E6B4F"], tint:"#fdf6ec", particle:"sparkle", fireworks:false, ornament:"\u2726\u2726\u2726" },
+    { id:"valentine", greeting:"Happy Valentine\u2019s Day",
+      note:"Thank you for visiting. Some bonds are felt, not seen \u2014 like a fragrance that stays close to the heart. Wishing you and your loved ones a day full of love.",
+      colors:["#C0395E","#E58AA5","#C9A24D"], tint:"#fdf1f4", particle:"petals", fireworks:false, ornament:"\u2764" },
+    { id:"ramadan", greeting:"Ramadan Mubarak",
+      note:"Thank you for visiting. May this blessed month bring you peace, patience and closeness to Allah. RAHMAN\u00c9 wishes you and your family a Ramadan full of blessings.",
+      colors:["#C9A24D","#2E6B4F","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:false, ornament:"\u263e" },
+    { id:"eid", greeting:"Eid Mubarak",
+      note:"Thank you for visiting. May Allah bless you and your family with happiness, health and prosperity. RAHMAN\u00c9 is honoured to be a small part of your celebration, like family.",
+      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, ornament:"\u263e" },
+    { id:"bakrid", greeting:"Eid Mubarak",
+      note:"Thank you for visiting. May Allah bless you and your family with happiness, health and prosperity. RAHMAN\u00c9 is honoured to be a small part of your celebration, like family.",
+      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"sparkle", fireworks:true, ornament:"\u263e" },
+    { id:"holi", greeting:"Happy Holi",
+      note:"Thank you for visiting. May your life be filled with colours of joy, love and laughter \u2014 RAHMAN\u00c9 celebrates with you, like a friend beside you.",
+      colors:["#D6336C","#E8A00C","#1A7A6D"], tint:"#fdf3ec", particle:"colors", fireworks:false, ornament:"\u2726\u2726\u2726" },
+    { id:"rakhi", greeting:"Happy Raksha Bandhan",
+      note:"Thank you for visiting. A bond of love and protection is forever \u2014 like a fragrance that never leaves you. Wishing you and your siblings a lifetime of togetherness.",
+      colors:["#C0395E","#C9A24D","#E58AA5"], tint:"#fdf1f4", particle:"petals", fireworks:false, ornament:"\u2726\u2726\u2726" },
+    { id:"independence", greeting:"Happy Independence Day",
+      note:"Thank you for visiting. With pride in our hearts, RAHMAN\u00c9 wishes you and your family a Happy Independence Day.",
+      colors:["#E07B24","#2E6B4F","#1B3A6B"], tint:"#fdf6ec", particle:"sparkle", fireworks:true, ornament:"\u2726\u2726\u2726" },
+    { id:"diwali", greeting:"Happy Diwali",
+      note:"Thank you for visiting. May the light of Diwali fill your home with happiness, health and prosperity \u2014 RAHMAN\u00c9 celebrates with you, like family.",
+      colors:["#E8A00C","#C0392B","#C9A24D"], tint:"#fdf6ec", particle:"glow", fireworks:true, ornament:"\u2726\u2726\u2726" }
+  ];
+  /* movable festival dates by year: [month, day] (India; Eid/Ramadan \u00b11 day) */
+  var DATES = {
+    ramadanStart:{2027:[2,8], 2028:[1,28], 2029:[1,16]},
+    eidFitr:     {2027:[3,10],2028:[2,27], 2029:[2,15]},
+    eidAdha:     {2027:[5,17],2028:[5,6],  2029:[4,25]},
+    holi:        {2027:[3,22],2028:[3,11], 2029:[3,1], 2030:[3,20]},
+    rakhi:       {2027:[8,17],2028:[8,5],  2029:[8,24],2030:[8,13]},
+    diwali:      {2027:[10,29],2028:[10,17],2029:[11,5],2030:[10,26]}
+  };
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  function dayNum(yy, mm, dd){ return Math.floor(Date.UTC(yy, mm - 1, dd) / 86400000); }
+  var today = dayNum(y, m, d);
+  function near(table, before, after){
+    for(var yy = y - 1; yy <= y + 1; yy++){
+      var t = table[yy]; if(!t) continue;
+      var c = dayNum(yy, t[0], t[1]);
+      if(today >= c - before && today <= c + after) return true;
+    }
+    return false;
+  }
+  function ramadanNow(){
+    for(var yy = y - 1; yy <= y + 1; yy++){
+      var a = DATES.ramadanStart[yy], b = DATES.eidFitr[yy];
+      if(!a || !b) continue;
+      if(today >= dayNum(yy, a[0], a[1]) && today < dayNum(yy, b[0], b[1]) - 2) return true;
+    }
+    return false;
+  }
+  var active = null;
+  /* exact split: Dec 1-25 Christmas only; Dec 26-31 quiet (no festive
+     layer, no New Year yet); Jan 1 from 12:00 AM local time New Year only */
+  if(m === 12 && d <= 25) active = "christmas";
+  else if(m === 1 && d <= 10) active = "newyear";
+  else if(m === 1 && d >= 12 && d <= 17) active = "pongal";
+  else if(m === 2 && d >= 10 && d <= 15) active = "valentine";
+  else if(m === 8 && d >= 13 && d <= 16) active = "independence";
+  if(near(DATES.eidFitr, 2, 3)) active = "eid";
+  else if(near(DATES.eidAdha, 2, 3)) active = "bakrid";
+  else if(ramadanNow()) active = "ramadan";
+  else if(near(DATES.holi, 3, 2)) active = "holi";
+  else if(near(DATES.rakhi, 3, 2) && active !== "independence") active = "rakhi";
+  else if(near(DATES.diwali, 5, 3)) active = "diwali";
+
+  var q = window.location.search, forced = /[?&]festive=([a-z0-9]+)(&|$)/.exec(q);
+  if(forced){
+    if(forced[1] === "0") active = null;
+    else if(forced[1] === "1") active = "newyear";
+    else active = forced[1];
+  }
+  var fest = null;
+  for(var i = 0; i < FESTIVALS.length; i++) if(FESTIVALS[i].id === active) fest = FESTIVALS[i];
+  if(!fest){ window.__festive = null; return; }
+  if(fest.id === "newyear"){
+    fest = Object.assign({}, fest);
+    /* in January the greeting carries the year that has just begun
+       (Jan 1, 2027 -> "Happy New Year 2027"); a preview at any other
+       time of year points at the coming New Year */
+    fest.year = (m === 1) ? y : y + 1;
+  }
+  window.__festive = fest;
+  var root = document.documentElement;
+  root.classList.add("festive-on");
+  root.style.setProperty("--f1", fest.colors[0]);
+  root.style.setProperty("--f2", fest.colors[1]);
+  root.style.setProperty("--f3", fest.colors[2]);
+  root.style.setProperty("--ftint", fest.tint);
+})();
+</script>
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -199,9 +317,224 @@
     h1{margin-top:34px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cat{transition:none}}
-</style>
+
+  /* ===== FESTIVE LAYER: festival greetings (snow, crackers, garland, welcome) ===== */
+  #festiveSnow,#festiveGarland,#festiveWelcome,.festive-ribbon,.festive-foot{display:none}
+  html.festive-on #festiveSnow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110}
+  html.festive-on #festiveGarland{display:block;position:fixed;top:0;left:0;right:0;height:16px;pointer-events:none;z-index:105;
+    background-image:
+      radial-gradient(circle at 7px 9px,var(--f1,#C9A24D) 2.6px,transparent 5.5px),
+      radial-gradient(circle at 7px 9px,var(--f2,#B03A2E) 2.6px,transparent 5.5px),
+      radial-gradient(circle at 7px 9px,var(--f3,#2E6B4F) 2.6px,transparent 5.5px),
+      linear-gradient(to bottom,transparent 3px,rgba(17,17,17,.35) 3px,rgba(17,17,17,.35) 4px,transparent 4px);
+    background-size:72px 16px,72px 16px,72px 16px,100% 16px;
+    background-position:0 0,24px 0,48px 0,0 0;background-repeat:repeat-x;
+    animation:festiveTwinkle 2.6s ease-in-out infinite alternate}
+  @keyframes festiveTwinkle{from{opacity:.7}to{opacity:1}}
+  html.festive-on .festive-ribbon{display:block;text-align:center;padding:14px 12px 2px;
+    font-family:"Playfair Display",Georgia,serif;font-size:16.5px;font-style:italic;color:#8A6D1F;letter-spacing:.02em}
+  .festive-ribbon .fstar{color:#C9A24D;font-style:normal;font-size:12px;vertical-align:2px;padding:0 8px}
+  html.festive-on .festive-foot{display:block;text-align:center;margin:48px 0 0;padding-top:22px;border-top:1px solid #e3e0d8;
+    font-family:"Playfair Display",Georgia,serif;font-size:16px;font-style:italic;color:#8A6D1F;line-height:1.6}
+  html.festive-on #festiveWelcome{display:flex;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;
+    text-align:center;padding:24px;cursor:pointer;overflow-y:auto;
+    background:radial-gradient(ellipse at 50% 38%,var(--ftint,#fdf8ec) 0%,#fff 62%);
+    animation:festiveIn .7s ease both,festiveAutoHide .7s ease 7s forwards}
+  html.cyp-view #festiveWelcome{display:none!important}
+  #festiveWelcome.festive-gone{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s}
+  @keyframes festiveIn{from{opacity:0}to{opacity:1}}
+  @keyframes festiveAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
+  .festive-card{max-width:580px;animation:festiveRise .9s ease both;padding:12px 0}
+  @keyframes festiveRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .festive-orn{color:#C9A24D;font-size:16px;letter-spacing:14px;margin:0 0 18px;text-indent:14px}
+  .festive-welcome-to{font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#8A6D1F;margin:0 0 10px;text-indent:.32em}
+  .festive-brand{font-family:"Playfair Display",Georgia,serif;font-size:clamp(42px,10vw,64px);font-weight:600;letter-spacing:.16em;text-indent:.16em;line-height:1.05;margin:0;color:#111}
+  .festive-rule{width:120px;height:1px;background:#C9A24D;margin:22px auto;border:0}
+  .festive-greet{font-family:"Playfair Display",Georgia,serif;font-size:clamp(21px,5.4vw,29px);font-style:italic;line-height:1.35;margin:0;color:#111}
+  .festive-note{font-size:16px;line-height:1.65;color:#444;margin:16px auto 0;max-width:46ch}
+  .festive-enter{margin-top:30px;border:1px solid #111;border-radius:999px;background:#111;color:#E8B93E;
+    font-size:15px;font-weight:700;letter-spacing:.06em;padding:12px 38px;min-height:48px}
+  .festive-enter:hover{background:#2a2a2a}
+  .festive-enter:focus-visible{outline:2px solid #C9A24D;outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){
+    #festiveGarland{animation:none}
+    .festive-card{animation:none}
+    html.festive-on #festiveWelcome{animation:festiveAutoHide .01s linear 7s forwards}
+  }
+  </style>
 </head>
 <body>
+<!-- FESTIVE LAYER: welcome greeting, garland lights, snow / crackers (see festival calendar in <head>) -->
+<div id="festiveGarland" aria-hidden="true"></div>
+<div id="festiveWelcome" role="dialog" aria-label="Welcome to RAHMANÉ">
+  <div class="festive-card">
+    <p class="festive-orn" aria-hidden="true">&#10038;&#10038;&#10038;</p>
+    <p class="festive-welcome-to">Welcome to</p>
+    <p class="festive-brand">RAHMAN&Eacute;</p>
+    <hr class="festive-rule">
+    <p class="festive-greet"><span class="festive-greet-text"></span></p>
+    <p class="festive-note"></p>
+    <button class="festive-enter" type="button">Enter</button>
+  </div>
+</div>
+<canvas id="festiveSnow" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var F = window.__festive;
+  if(!F) return;
+  var greetFull = F.greeting + (F.yearSuffix && F.year ? " " + F.year : "");
+  document.querySelector(".festive-greet-text").textContent = greetFull;
+  document.querySelector(".festive-note").textContent = F.note;
+  document.querySelector(".festive-orn").textContent = F.ornament;
+
+  /* welcome: tap anywhere / Enter button / auto-dismiss */
+  var welcome = document.getElementById("festiveWelcome"), dismissed = false;
+  function dismiss(){
+    if(dismissed) return; dismissed = true;
+    welcome.classList.add("festive-gone");
+    setTimeout(function(){ if(welcome.parentNode) welcome.parentNode.removeChild(welcome); }, 700);
+  }
+  welcome.addEventListener("click", dismiss);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" || e.key === "Enter") dismiss(); });
+  setTimeout(dismiss, 7000);
+
+  /* greeting ribbon under the header + footer line */
+  document.addEventListener("DOMContentLoaded", function(){
+    var header = document.querySelector("header");
+    if(header){
+      var ribbon = document.createElement("p");
+      ribbon.className = "festive-ribbon";
+      ribbon.innerHTML = '<span class="fstar" aria-hidden="true">&#10038;</span>' +
+        greetFull + '<span class="fstar" aria-hidden="true">&#10038;</span>';
+      header.parentNode.insertBefore(ribbon, header.nextSibling);
+    }
+    var wrap = document.querySelector(".wrap");
+    if(wrap){
+      var foot = document.createElement("p");
+      foot.className = "festive-foot";
+      foot.textContent = greetFull + " \u2014 thank you for visiting RAHMAN\u00c9.";
+      wrap.appendChild(foot);
+    }
+  });
+
+  /* falling snow / petals / sparkles + opening crackers (fireworks) */
+  var canvas = document.getElementById("festiveSnow"), ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = 0, H = 0, flakes = [], sparks = [], rockets = [], raf = null, startT = null;
+  var PALETTE = F.colors.concat(["#C9A24D"]);
+  function size(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(26, Math.min(85, Math.round(W / 15)));
+    flakes = [];
+    for(var j = 0; j < n; j++){
+      var kind = F.particle, gold = Math.random() < 0.18;
+      flakes.push({ x: Math.random() * W, y: Math.random() * H,
+        r: kind === "petals" ? 2.2 + Math.random() * 2.6
+           : gold ? 0.8 + Math.random() * 1.1 : 1 + Math.random() * 2.1,
+        vy: (kind === "glow" ? -1 : 1) * (0.35 + Math.random() * 0.85),
+        sway: kind === "petals" ? 1.2 + Math.random() : 0.4 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2, gold: gold,
+        color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        a: 0.35 + Math.random() * 0.45 });
+    }
+  }
+  function hexA(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a.toFixed(3) + ")";
+  }
+  function burst(x, y){
+    var color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    var count = 46 + Math.floor(Math.random() * 26);
+    for(var j = 0; j < count; j++){
+      var ang = (j / count) * Math.PI * 2 + Math.random() * 0.12;
+      var speed = 1.6 + Math.random() * 3.4;
+      sparks.push({ x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+        life: 1, decay: 0.008 + Math.random() * 0.01,
+        color: Math.random() < 0.25 ? "#C9A24D" : color, r: 1.4 + Math.random() * 1.4 });
+    }
+  }
+  function launch(){
+    rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H + 8,
+      vy: -(H * 0.011 + Math.random() * H * 0.004),
+      targetY: H * (0.16 + Math.random() * 0.3) });
+  }
+  var burstsLeft = (F.fireworks && !reduced) ? 9 : 0, nextLaunch = 0;
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+    var j, f;
+    for(j = 0; j < flakes.length; j++){
+      f = flakes[j];
+      var tw = (F.particle === "snow" && !f.gold) ? 1 : 0.6 + 0.4 * Math.sin(t / 480 + f.phase * 3);
+      ctx.beginPath();
+      if(F.particle === "petals"){
+        ctx.ellipse(f.x, f.y, f.r, f.r * 0.62, Math.sin(t / 900 + f.phase), 0, Math.PI * 2);
+      } else {
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = F.particle === "snow"
+        ? (f.gold ? "rgba(201,162,77," + (f.a * tw).toFixed(3) + ")"
+                  : "rgba(122,158,196," + f.a.toFixed(3) + ")")
+        : hexA(f.color, f.a * tw);
+      ctx.fill();
+    }
+    ctx.lineCap = "round";
+    for(j = 0; j < rockets.length; j++){
+      var r = rockets[j];
+      ctx.beginPath(); ctx.moveTo(r.x, r.y + 14); ctx.lineTo(r.x, r.y);
+      ctx.strokeStyle = "rgba(201,162,77,.85)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    for(j = 0; j < sparks.length; j++){
+      var sp = sparks[j];
+      ctx.beginPath(); ctx.moveTo(sp.px, sp.py); ctx.lineTo(sp.x, sp.y);
+      ctx.strokeStyle = hexA(sp.color, Math.max(sp.life, 0) * 0.95);
+      ctx.lineWidth = sp.r; ctx.stroke();
+    }
+  }
+  function tick(t){
+    if(startT === null) startT = t;
+    var elapsed = t - startT, j, f;
+    for(j = 0; j < flakes.length; j++){
+      f = flakes[j];
+      f.y += f.vy;
+      f.x += Math.sin(t / 1400 + f.phase) * f.sway * 0.35;
+      if(f.vy > 0 && f.y > H + 8){ f.y = -8; f.x = Math.random() * W; }
+      if(f.vy < 0 && f.y < -8){ f.y = H + 8; f.x = Math.random() * W; }
+      if(f.x > W + 8) f.x = -8; else if(f.x < -8) f.x = W + 8;
+    }
+    if(burstsLeft > 0 && elapsed > nextLaunch){
+      launch(); burstsLeft--;
+      nextLaunch = elapsed + 380 + Math.random() * 650;
+    }
+    for(j = rockets.length - 1; j >= 0; j--){
+      var r = rockets[j]; r.y += r.vy;
+      if(r.y <= r.targetY){ burst(r.x, r.y); rockets.splice(j, 1); }
+    }
+    for(j = sparks.length - 1; j >= 0; j--){
+      var sp = sparks[j];
+      sp.px = sp.x; sp.py = sp.y;
+      sp.x += sp.vx; sp.y += sp.vy;
+      sp.vy += 0.045; sp.vx *= 0.985; sp.vy *= 0.99;
+      sp.life -= sp.decay;
+      if(sp.life <= 0) sparks.splice(j, 1);
+    }
+    draw(t);
+    raf = requestAnimationFrame(tick);
+  }
+  size();
+  if(reduced){ draw(0); }
+  else { raf = requestAnimationFrame(tick); }
+  window.addEventListener("resize", function(){ size(); if(reduced) draw(0); });
+  document.addEventListener("visibilitychange", function(){
+    if(reduced) return;
+    if(document.hidden){ if(raf) cancelAnimationFrame(raf); raf = null; }
+    else if(!raf){ raf = requestAnimationFrame(tick); }
+  });
+})();
+</script>
 <div class="wrap">
   <header>
     <div class="brand">RAHMANÉ</div>
