@@ -14,19 +14,28 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 /* ===== FESTIVE LAYER: a greeting for each main festival =====
    Switches on by itself around each festival and off after it.
    ONLY THREE festivals get illusion visuals (Abdul): Christmas
-   (December 1-25: snow falling clearly from above across the whole
-   page, loading up in the left and right bottom corners, and a small
-   Santa in a deer sleigh crossing the top — repeating in a gentle
-   seamless loop; no crackers, no New Year text), New Year (from
+   (December 1-25: WHITE snow only — small, few, gentle flakes falling
+   from above, small snow piles loading up in the left and right bottom
+   corners, and a small Santa in a deer sleigh crossing the top —
+   repeating in a gentle seamless loop; no garland, no crackers, no
+   blue or cool-grey tint anywhere, products always very clear), New Year (from
    January 1 at 12:00 AM local time through January 10: crackers
    bursting on opening, gold sparkles; no Christmas text) and
    Deepavali (crackers bursting on opening and a row of lit diyas in
    both corners, as a general celebration reference only).
    December 26-31 stays quiet with no festive layer.
-   EVERY OTHER festival — Pongal, Republic Day, Ramzan, Eid, Holi,
-   Tamil New Year, Bakrid, Raksha Bandhan, Independence Day and Onam —
-   gets NO visuals at all: no particles, no corner scene, no garland,
-   no crackers, nothing animated or decorative. For those, only the
+   ONE EXCEPTION (Abdul): Republic Day (January 26 only) and
+   Independence Day (August 15 only) get the Indian flag tricolour as
+   the page background with the wishing note — soft saffron (orange)
+   at the top, white in the middle, soft green at the bottom, like
+   the flag, behind the whole page and the welcome note, plus gentle
+   tricolour sparkles. The tints stay light and the cards stay white,
+   so products, text, search and buttons stay clearly readable; no
+   crackers, no corner scene; it switches off by itself after the day.
+   EVERY OTHER festival — Pongal, Ramzan, Eid, Holi, Tamil New Year,
+   Bakrid, Raksha Bandhan and Onam — gets NO visuals at all: no
+   particles, no corner scene, no garland, no crackers, nothing
+   animated or decorative. For those, only the
    friendly wish: a welcome screen with a simple, short note from
    RAHMANÉ wishing the customer like a friend ("Happy Pongal, my
    friend"), a greeting line in its own script, plus the greeting
@@ -56,22 +65,22 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   var FESTIVALS = [
     { id:"christmas", illusion:true, greeting:"Merry Christmas, my friend",
       note:"Thank you for visiting. May your Christmas be warm, peaceful and full of love \u2014 RAHMAN\u00c9 stays close to you, like a true friend.",
-      colors:["#B03A2E","#2E6B4F","#C9A24D"], tint:"#fdf8ec", particle:"snow", fireworks:false, ornament:"\u2726\u2726\u2726" },
+      colors:["#B03A2E","#3F6B35","#C9A24D"], tint:"#fdf8ec", particle:"snow", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"newyear", illusion:true, greeting:"Happy New Year, my friend", yearSuffix:true,
       note:"Thank you for visiting. May your new year bring happiness, health and peace \u2014 RAHMAN\u00c9 will stay close to you, like a true friend.",
       colors:["#C9A24D","#E8B93E","#8A6D1F"], tint:"#fdf8ec", particle:"sparkle", fireworks:true, bursts:7, ornament:"\u2726\u2726\u2726" },
     { id:"pongal", greeting:"Happy Pongal, my friend", script:"இனிய பொங்கல் வாழ்த்துகள்",
       note:"Thank you for visiting. May your home overflow with happiness and sweetness, like the pongal pot \u2014 RAHMAN\u00c9 walks with you, like a friend.",
       colors:["#D4820A","#2E7D4F","#C9A24D"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
-    { id:"republic", greeting:"Happy Republic Day, my friend",
+    { id:"republic", tricolour:true, greeting:"Happy Republic Day, my friend",
       note:"Thank you for visiting. With pride in our hearts, we wish you and your family happiness \u2014 RAHMAN\u00c9 stands with you, like family.",
-      colors:["#E07B24","#2E7D4F","#1B3A6B"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
+      colors:["#F07D1A","#138808","#1B3A6B"], tint:"#fffaf0", particle:"tricolour", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"ramadan", greeting:"Ramzan Mubarak, my friend", script:"رمضان مبارک",
       note:"Thank you for visiting. May these days bring you peace, kindness and time with loved ones \u2014 RAHMAN\u00c9 is beside you, like a friend.",
-      colors:["#C9A24D","#2E6B4F","#8A6D1F"], tint:"#fdf8ec", particle:"none", fireworks:false, ornament:"" },
+      colors:["#C9A24D","#3F6B35","#8A6D1F"], tint:"#fdf8ec", particle:"none", fireworks:false, ornament:"" },
     { id:"eid", greeting:"Eid Mubarak, my friend", script:"عید مبارک",
       note:"Thank you for visiting. May your Eid be full of happiness, sweets and time with loved ones \u2014 RAHMAN\u00c9 celebrates with you, like family.",
-      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"none", fireworks:false, ornament:"" },
+      colors:["#C9A24D","#3F6B35","#1A7A6D"], tint:"#f2f8f3", particle:"none", fireworks:false, ornament:"" },
     { id:"holi", greeting:"Happy Holi, my friend", script:"होली की शुभकामनाएँ",
       note:"Thank you for visiting. May your life fill with colours of joy and laughter \u2014 RAHMAN\u00c9 celebrates with you, like a friend.",
       colors:["#D6336C","#E8A00C","#1A7A6D"], tint:"#fdf3ec", particle:"none", fireworks:false, ornament:"" },
@@ -80,13 +89,13 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       colors:["#C0392B","#E8A00C","#2E7D4F"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
     { id:"bakrid", greeting:"Bakrid Mubarak, my friend", script:"بقر عید مبارک",
       note:"Thank you for visiting. May your Bakrid be full of sharing, gratitude and peace at home \u2014 RAHMAN\u00c9 celebrates with you, like family.",
-      colors:["#C9A24D","#2E6B4F","#1A7A6D"], tint:"#f2f8f3", particle:"none", fireworks:false, ornament:"" },
+      colors:["#C9A24D","#3F6B35","#1A7A6D"], tint:"#f2f8f3", particle:"none", fireworks:false, ornament:"" },
     { id:"rakhi", greeting:"Happy Raksha Bandhan, my friend", script:"रक्षा बंधन की शुभकामनाएँ",
       note:"Thank you for visiting. May your bond with your siblings stay strong and full of love, always \u2014 RAHMAN\u00c9 stays close, like a friend.",
       colors:["#C0395E","#C9A24D","#E58AA5"], tint:"#fdf1f4", particle:"none", fireworks:false, ornament:"" },
-    { id:"independence", greeting:"Happy Independence Day, my friend",
+    { id:"independence", tricolour:true, greeting:"Happy Independence Day, my friend",
       note:"Thank you for visiting. With pride in our hearts, we wish you and your family happiness \u2014 RAHMAN\u00c9 stands with you, like family.",
-      colors:["#E07B24","#2E6B4F","#1B3A6B"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
+      colors:["#F07D1A","#138808","#1B3A6B"], tint:"#fffaf0", particle:"tricolour", fireworks:false, ornament:"\u2726\u2726\u2726" },
     { id:"onam", greeting:"Happy Onam, my friend", script:"ഓണാശംസകൾ",
       note:"Thank you for visiting. May your home fill with colour, abundance and togetherness \u2014 RAHMAN\u00c9 wishes you joy, like a friend.",
       colors:["#E07B24","#2E7D4F","#D6336C"], tint:"#fdf6ec", particle:"none", fireworks:false, ornament:"" },
@@ -136,12 +145,14 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   if(m === 12 && d <= 25) active = "christmas";
   else if(m === 1 && d <= 10) active = "newyear";
   else if(m === 1 && d >= 13 && d <= 17) active = "pongal";
-  else if(m === 8 && d >= 13 && d <= 16) active = "independence";
+  /* tricolour runs on its specific ONE day only (Jan 26 / Aug 15);
+     the next day active is null again and the page is back to normal */
+  else if(m === 1 && d === 26) active = "republic";
+  else if(m === 8 && d === 15) active = "independence";
   var quiet = (m === 12 && d >= 26);
   if(!active && !quiet){
     if(near(DATES.eidFitr, 2, 3)) active = "eid";
     else if(near(DATES.eidAdha, 2, 3)) active = "bakrid";
-    else if(m === 1 && d >= 24 && d <= 27) active = "republic";
     /* mid-April: Tamil New Year */
     else if(m === 4 && d >= 13 && d <= 14) active = "tamil";
     else if(near(DATES.holi, 3, 2)) active = "holi";
@@ -174,8 +185,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   root.classList.add("festive-on");
   root.classList.add("festive-" + fest.id);
   /* only Christmas, New Year and Deepavali get illusion visuals;
+     Republic Day and Independence Day get the light tricolour;
      every other festival is a friendly wish note only */
   root.classList.add(fest.illusion ? "festive-illusion" : "festive-wishonly");
+  if(fest.tricolour) root.classList.add("festive-tricolour");
   root.style.setProperty("--f1", fest.colors[0]);
   root.style.setProperty("--f2", fest.colors[1]);
   root.style.setProperty("--f3", fest.colors[2]);
@@ -376,12 +389,27 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   #festiveSnow,#festiveGarland,#festiveWelcome,.festive-ribbon,.festive-foot{display:none}
   /* particles drift over the cards but under the sticky search bar
      (z-index:20) and the welcome, so search and products stay clear */
-  html.festive-illusion #festiveSnow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+  html.festive-illusion #festiveSnow,html.festive-tricolour #festiveSnow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+  /* Republic Day / Independence Day only: the Indian flag tricolour as
+     the page background — saffron (orange) top, white middle, green
+     bottom, like the flag. Soft, light tints fixed behind the whole
+     page so the flag is clearly visible while the white cards, text,
+     search and buttons stay clearly readable. */
+  html.festive-tricolour #festiveGarland{display:block;position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:linear-gradient(to bottom,
+      #ff9e45 0%,#ffc98a 24%,#ffe3c2 31%,
+      #ffffff 37%,#ffffff 63%,
+      #ddf0d8 69%,#bfe3b8 78%,#93cf87 100%)}
+  /* secondary text sits directly on the saffron/green tints: darken it
+     a touch so it stays clearly readable there */
+  html.festive-tricolour .sec-sub,html.festive-tricolour .note,
+  html.festive-tricolour footer{color:#3d3d3d}
+  html.festive-tricolour .festive-ribbon,html.festive-tricolour .festive-foot{color:#6d5516}
   html.festive-illusion #festiveGarland{display:block;position:fixed;top:0;left:0;right:0;height:16px;pointer-events:none;z-index:105;
     background-image:
       radial-gradient(circle at 7px 9px,var(--f1,#C9A24D) 2.6px,transparent 5.5px),
       radial-gradient(circle at 7px 9px,var(--f2,#B03A2E) 2.6px,transparent 5.5px),
-      radial-gradient(circle at 7px 9px,var(--f3,#2E6B4F) 2.6px,transparent 5.5px),
+      radial-gradient(circle at 7px 9px,var(--f3,#3F6B35) 2.6px,transparent 5.5px),
       linear-gradient(to bottom,transparent 3px,rgba(17,17,17,.35) 3px,rgba(17,17,17,.35) 4px,transparent 4px);
     background-size:72px 16px,72px 16px,72px 16px,100% 16px;
     background-position:0 0,24px 0,48px 0,0 0;background-repeat:repeat-x;
@@ -394,14 +422,17 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      Santa in a sleigh pulled by two deer crosses the top of the page,
      then goes off and comes again next cycle. Decorative only — it never
      blocks tapping or scrolling. */
+  /* Christmas: no garland lights at all — white snow only, small and
+     gentle, so the products stay very clear and nothing distracts */
+  html.festive-christmas #festiveGarland{display:none}
   #festiveChristmasScene{display:none}
   html.festive-christmas #festiveChristmasScene{display:block;position:fixed;left:0;right:0;
     bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));height:0;
     pointer-events:none;z-index:109}
-  #festiveChristmasScene svg{position:absolute;bottom:0;display:block;height:auto;
-    filter:drop-shadow(0 -1px 3px rgba(95,141,181,.28))}
-  #festiveChristmasScene .snow-corner-left{left:0;width:168px}
-  #festiveChristmasScene .snow-corner-right{right:0;width:204px}
+  #festiveChristmasScene svg{position:absolute;bottom:0;display:block;height:auto}
+  #festiveChristmasScene .snow-corner-left{left:0;width:96px}
+  #festiveChristmasScene .snow-corner-right{right:0;width:116px}
+  html.festive-christmas .wrap{padding-bottom:84px}
   /* the loading mound: fresh snow piling up over the settled corner snow */
   #festiveChristmasScene .snow-load{transform-box:fill-box;transform-origin:50% 100%;
     animation:snowLoad 18s ease-in-out infinite}
@@ -414,14 +445,13 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      rest of the cycle off-screen, so the repeat is seamless */
   #festiveSleigh{display:none}
   html.festive-christmas #festiveSleigh{display:block;position:fixed;top:34px;left:0;
-    width:208px;pointer-events:none;z-index:111;will-change:transform;
+    width:128px;pointer-events:none;z-index:111;will-change:transform;
     animation:sleighGo 18s linear infinite}
-  #festiveSleigh svg{display:block;width:100%;height:auto;
-    filter:drop-shadow(0 3px 5px rgba(95,141,181,.30))}
+  #festiveSleigh svg{display:block;width:100%;height:auto}
   @keyframes sleighGo{
-    0%{transform:translate(-290px,14px)}
+    0%{transform:translate(-180px,14px)}
     6%{transform:translate(-120px,6px)}
-    26%{transform:translate(calc(50vw - 104px),-4px)}
+    26%{transform:translate(calc(50vw - 64px),-4px)}
     52%,100%{transform:translate(calc(100vw + 40px),10px)}}
   #festiveSleigh .sleigh-bob{animation:sleighBob 2.6s ease-in-out infinite}
   @keyframes sleighBob{0%,100%{transform:translateY(0) rotate(-.6deg)}
@@ -433,9 +463,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   #festiveSleigh .sleigh-spark{animation:festiveTwinkle 1.8s ease-in-out infinite alternate}
   #festiveSleigh .sleigh-spark-late{animation-delay:-.9s}
   @media (max-width:760px){
-    #festiveChristmasScene .snow-corner-left{width:104px}
-    #festiveChristmasScene .snow-corner-right{width:134px}
-    html.festive-christmas #festiveSleigh{width:150px;top:30px}
+    #festiveChristmasScene .snow-corner-left{width:64px}
+    #festiveChristmasScene .snow-corner-right{width:80px}
+    html.festive-christmas .wrap{padding-bottom:64px}
+    html.festive-christmas #festiveSleigh{width:92px;top:30px}
   }
   /* ===== FESTIVE SCENES: bottom-corner scenes for New Year and
      Deepavali only (Christmas keeps its own scene above). Every other
@@ -480,6 +511,28 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   /* note-only festivals: nothing animated or decorative, just the wish */
   html.festive-wishonly .festive-orn{display:none}
   html.festive-wishonly .festive-card{animation:none}
+  /* tricolour days keep the wish note, with a small tricolour ribbon
+     on the welcome card: saffron, white with a navy chakra, green */
+  .festive-tricolour-bar{display:none}
+  html.festive-tricolour .festive-orn{display:block;color:#F07D1A}
+  html.festive-tricolour .festive-card{animation:festiveRise .9s ease both}
+  html.festive-tricolour .festive-tricolour-bar{display:block;position:relative;width:196px;height:21px;margin:20px auto 2px;
+    border:1px solid #e3e0d8;border-radius:999px;overflow:hidden;
+    background:linear-gradient(to bottom,#F07D1A 0 7px,#ffffff 7px 14px,#138808 14px 21px)}
+  html.festive-tricolour .festive-tricolour-bar::after{content:"";position:absolute;left:50%;top:50%;
+    width:11px;height:11px;margin:-6.5px 0 0 -6.5px;border:1.6px solid #1B3A6B;border-radius:50%;
+    background:radial-gradient(circle,#1B3A6B 0 1.6px,transparent 1.7px)}
+  html.festive-tricolour .festive-ribbon .fstar:first-child{color:#F07D1A}
+  html.festive-tricolour .festive-ribbon .fstar:last-child{color:#138808}
+  /* the welcome note sits on the same tricolour page background, with
+     the wish on a soft white panel so it stays clearly readable */
+  html.festive-tricolour #festiveWelcome{background:linear-gradient(to bottom,
+      #ff9e45 0%,#ffc98a 24%,#ffe3c2 31%,
+      #ffffff 37%,#ffffff 63%,
+      #ddf0d8 69%,#bfe3b8 78%,#93cf87 100%)}
+  html.festive-tricolour .festive-card{background:rgba(255,255,255,.86);
+    border:1px solid rgba(17,17,17,.08);border-radius:24px;
+    padding:34px 30px 30px;box-shadow:0 18px 50px rgba(17,17,17,.14)}
   @keyframes festiveRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .festive-orn{color:#C9A24D;font-size:16px;letter-spacing:14px;margin:0 0 18px;text-indent:14px}
   .festive-welcome-to{font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#8A6D1F;margin:0 0 10px;text-indent:.32em}
@@ -508,7 +561,9 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 </head>
 <body>
 <!-- FESTIVE LAYER: welcome wish note for every festival; garland, snow / crackers
-     and corner scenes only for Christmas, New Year and Deepavali (see calendar in <head>) -->
+     and corner scenes only for Christmas, New Year and Deepavali; the Indian
+     flag tricolour (saffron / white / green) as page background + sparkles
+     only on Republic Day and Independence Day (see calendar in <head>) -->
 <div id="festiveGarland" aria-hidden="true"></div>
 <div id="festiveWelcome" role="dialog" aria-label="Welcome to RAHMANÉ">
   <div class="festive-card">
@@ -516,6 +571,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <p class="festive-welcome-to">Welcome to</p>
     <p class="festive-brand">RAHMAN&Eacute;</p>
     <hr class="festive-rule">
+    <div class="festive-tricolour-bar" aria-hidden="true"></div>
     <p class="festive-greet"><span class="festive-greet-text"></span></p>
     <p class="festive-script"></p>
     <p class="festive-note"></p>
@@ -530,32 +586,32 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   <svg class="snow-corner-left" viewBox="0 0 200 66" focusable="false">
     <defs>
       <linearGradient id="snowGradL" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9eaf6"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f3ea"/>
       </linearGradient>
     </defs>
     <g>
       <rect x="35" y="40" width="5" height="9" rx="1.5" fill="#6b4a2f"/>
-      <path d="M37.5 6 L50 30 L25 30 Z" fill="#2E6B4F"/>
-      <path d="M37.5 16 L54 42 L21 42 Z" fill="#26573f"/>
+      <path d="M37.5 6 L50 30 L25 30 Z" fill="#3F6B35"/>
+      <path d="M37.5 16 L54 42 L21 42 Z" fill="#355E2E"/>
       <path d="M37.5 6 L43 16 L32 16 Z" fill="#ffffff" opacity=".9"/>
       <circle cx="33" cy="27" r="1.8" fill="#C9A24D"/><circle cx="43" cy="35" r="1.8" fill="#B03A2E"/>
       <rect x="68" y="44" width="4" height="7" rx="1.5" fill="#6b4a2f"/>
-      <path d="M70 20 L80 38 L60 38 Z" fill="#35765a"/>
-      <path d="M70 29 L83 48 L57 48 Z" fill="#2E6B4F"/>
+      <path d="M70 20 L80 38 L60 38 Z" fill="#4A7A3F"/>
+      <path d="M70 29 L83 48 L57 48 Z" fill="#3F6B35"/>
       <path d="M70 20 L74.5 28 L65.5 28 Z" fill="#ffffff" opacity=".9"/>
       <circle cx="70" cy="40" r="1.6" fill="#C9A24D"/>
     </g>
     <path d="M0 66 L0 50 Q26 36 60 43 Q96 29 132 40 Q168 48 200 58 L200 66 Z"
-      fill="url(#snowGradL)" stroke="#b7d2e7" stroke-width="1.4"/>
-    <path d="M14 55 Q48 45 84 50" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
-    <path d="M104 48 Q140 42 172 52" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
-    <g fill="#8fb6d6"><circle cx="30" cy="52" r="1.7"/><circle cx="96" cy="45" r="1.7"/>
+      fill="url(#snowGradL)" stroke="#ddd6c6" stroke-width="1.4"/>
+    <path d="M14 55 Q48 45 84 50" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
+    <path d="M104 48 Q140 42 172 52" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#d8d0be"><circle cx="30" cy="52" r="1.7"/><circle cx="96" cy="45" r="1.7"/>
       <circle cx="150" cy="50" r="1.7"/><circle cx="182" cy="58" r="1.5"/></g>
     <!-- fresh snow loading up in the left corner, then melting back -->
     <g class="snow-load">
       <path d="M0 66 L0 57 Q34 41 78 47 Q124 35 164 46 Q188 52 200 60 L200 66 Z"
-        fill="url(#snowGradL)" stroke="#a9cbe4" stroke-width="1.6"/>
-      <path d="M22 56 Q58 46 96 50" fill="none" stroke="#b7d2e7" stroke-width="2" stroke-linecap="round"/>
+        fill="url(#snowGradL)" stroke="#d5cdb8" stroke-width="1.6"/>
+      <path d="M22 56 Q58 46 96 50" fill="none" stroke="#ddd6c6" stroke-width="2" stroke-linecap="round"/>
       <g fill="#ffffff"><circle cx="52" cy="49" r="2"/><circle cx="122" cy="44" r="2.2"/>
         <circle cx="168" cy="51" r="1.8"/></g>
     </g>
@@ -563,19 +619,19 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   <svg class="snow-corner-right" viewBox="0 0 240 104" focusable="false">
     <defs>
       <linearGradient id="snowGradR" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9eaf6"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f3ea"/>
       </linearGradient>
     </defs>
     <path d="M0 104 L0 90 Q42 74 88 84 Q132 70 178 80 Q216 86 240 93 L240 104 Z"
-      fill="url(#snowGradR)" stroke="#b7d2e7" stroke-width="1.4"/>
-    <path d="M16 94 Q54 84 94 90" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
-    <path d="M150 88 Q196 82 228 92" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
-    <g fill="#8fb6d6"><circle cx="34" cy="92" r="1.7"/><circle cx="84" cy="88" r="1.6"/>
+      fill="url(#snowGradR)" stroke="#ddd6c6" stroke-width="1.4"/>
+    <path d="M16 94 Q54 84 94 90" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
+    <path d="M150 88 Q196 82 228 92" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#d8d0be"><circle cx="34" cy="92" r="1.7"/><circle cx="84" cy="88" r="1.6"/>
       <circle cx="216" cy="92" r="1.7"/></g>
     <g>
       <rect x="203" y="72" width="5" height="12" rx="1.5" fill="#6b4a2f"/>
-      <path d="M205.5 30 L220 58 L191 58 Z" fill="#2E6B4F"/>
-      <path d="M205.5 43 L224 74 L187 74 Z" fill="#26573f"/>
+      <path d="M205.5 30 L220 58 L191 58 Z" fill="#3F6B35"/>
+      <path d="M205.5 43 L224 74 L187 74 Z" fill="#355E2E"/>
       <path d="M205.5 30 L211.5 41 L199.5 41 Z" fill="#ffffff" opacity=".9"/>
       <circle cx="200" cy="56" r="1.9" fill="#C9A24D"/><circle cx="212" cy="65" r="1.9" fill="#B03A2E"/>
       <circle cx="205" cy="72" r="1.7" fill="#E8B93E"/>
@@ -583,8 +639,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <!-- fresh snow loading up in the right corner, then melting back -->
     <g class="snow-load">
       <path d="M0 104 L0 96 Q44 80 92 87 Q140 73 186 83 Q220 88 240 95 L240 104 Z"
-        fill="url(#snowGradR)" stroke="#a9cbe4" stroke-width="1.6"/>
-      <path d="M28 94 Q66 85 104 90" fill="none" stroke="#b7d2e7" stroke-width="2" stroke-linecap="round"/>
+        fill="url(#snowGradR)" stroke="#d5cdb8" stroke-width="1.6"/>
+      <path d="M28 94 Q66 85 104 90" fill="none" stroke="#ddd6c6" stroke-width="2" stroke-linecap="round"/>
       <g fill="#ffffff"><circle cx="60" cy="88" r="2"/><circle cx="150" cy="82" r="2.2"/>
         <circle cx="208" cy="89" r="1.8"/></g>
     </g>
@@ -592,8 +648,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <g>
       <rect x="119" y="43" width="19" height="15" rx="2" fill="#C9A24D"/>
       <path d="M128.5 43 L128.5 58 M119 50.5 L138 50.5" stroke="#B03A2E" stroke-width="2.4"/>
-      <path d="M116 92 Q103 76 113 61 Q121 50 134 55 Q147 61 143 78 Q141 91 130 93 Z" fill="#2E6B4F"/>
-      <path d="M116 64 Q128 58 141 64" fill="none" stroke="#24573f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M116 92 Q103 76 113 61 Q121 50 134 55 Q147 61 143 78 Q141 91 130 93 Z" fill="#3F6B35"/>
+      <path d="M116 64 Q128 58 141 64" fill="none" stroke="#2F5529" stroke-width="3" stroke-linecap="round"/>
       <circle cx="128" cy="76" r="2" fill="#C9A24D"/><circle cx="120" cy="85" r="1.7" fill="#E8B93E"/>
     </g>
   </svg>
@@ -640,16 +696,16 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <!-- gift sack behind Santa -->
       <rect x="13" y="17" width="18" height="14" rx="2" fill="#C9A24D" transform="rotate(-8 22 24)"/>
       <path d="M22 16 L22 32 M12 24 L32 24" stroke="#B03A2E" stroke-width="2.2"/>
-      <path d="M17 56 Q5 42 15 30 Q24 20 36 27 Q45 36 38 52 Q30 60 17 56 Z" fill="#2E6B4F"/>
-      <path d="M14 34 Q25 28 37 34" fill="none" stroke="#24573f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M17 56 Q5 42 15 30 Q24 20 36 27 Q45 36 38 52 Q30 60 17 56 Z" fill="#3F6B35"/>
+      <path d="M14 34 Q25 28 37 34" fill="none" stroke="#2F5529" stroke-width="3" stroke-linecap="round"/>
       <!-- small Santa riding in the sleigh, holding the reins -->
       <path d="M42 60 Q38 40 52 33 L67 35 Q75 45 73 60 Z" fill="#B03A2E"/>
       <rect x="41" y="50" width="33" height="6" fill="#222222"/>
       <rect x="53" y="51" width="9" height="4.2" rx="1" fill="none" stroke="#E8B93E" stroke-width="1.6"/>
       <path d="M67 41 Q79 46 88 41" fill="none" stroke="#B03A2E" stroke-width="7.5" stroke-linecap="round"/>
-      <circle cx="89" cy="41" r="4.4" fill="#ffffff" stroke="#d7e5ef"/>
+      <circle cx="89" cy="41" r="4.4" fill="#ffffff" stroke="#dedede"/>
       <circle cx="59" cy="24" r="10.5" fill="#F2C49B"/>
-      <path d="M49 23 Q48 39 59 45 Q70 39 69 23 Q66 31 59 31 Q52 31 49 23 Z" fill="#ffffff" stroke="#d7e5ef"/>
+      <path d="M49 23 Q48 39 59 45 Q70 39 69 23 Q66 31 59 31 Q52 31 49 23 Z" fill="#ffffff" stroke="#dedede"/>
       <ellipse cx="59" cy="32" rx="6.4" ry="2.8" fill="#ffffff"/>
       <circle cx="59" cy="29.5" r="2.1" fill="#E8A87C"/>
       <circle cx="54.5" cy="23" r="1.2" fill="#222222"/>
@@ -657,8 +713,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <circle cx="51.5" cy="27" r="2" fill="#E58AA5" opacity=".55"/>
       <circle cx="66.5" cy="27" r="2" fill="#E58AA5" opacity=".55"/>
       <path d="M48 18 Q51 4 66 3 Q78 4 79 14 Q83 19 78 22 Q76 15 69 14 L50 15 Q47 15.5 48 18 Z" fill="#B03A2E"/>
-      <rect x="45.5" y="14.5" width="29" height="6.4" rx="3.2" fill="#ffffff" stroke="#d7e5ef"/>
-      <circle cx="78.5" cy="22.5" r="4.2" fill="#ffffff" stroke="#d7e5ef"/>
+      <rect x="45.5" y="14.5" width="29" height="6.4" rx="3.2" fill="#ffffff" stroke="#dedede"/>
+      <circle cx="78.5" cy="22.5" r="4.2" fill="#ffffff" stroke="#dedede"/>
       <!-- sleigh body and golden runner -->
       <path d="M8 58 Q10 75 31 77 L79 77 Q94 75 98 57 L89 55 Q85 66 74 66 L29 66 Q16 66 14 55 Z" fill="#B03A2E"/>
       <path d="M14 60 Q52 68 92 59" fill="none" stroke="#E8B93E" stroke-width="2.4" stroke-linecap="round"/>
@@ -807,44 +863,51 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   });
 
   /* Note-only festivals stop here: welcome wish, ribbon and footer
-     only — no particles, no crackers, nothing animated. */
-  if(!F.illusion) return;
+     only — no particles, no crackers, nothing animated. Republic Day
+     and Independence Day continue below for their light tricolour
+     sparkles only (no crackers: fireworks stays false for them). */
+  if(!F.illusion && !F.tricolour) return;
 
-  /* Illusion festivals only (Christmas, New Year, Deepavali):
-     falling snow / sparkles + opening crackers (fireworks) */
+  /* Illusion festivals (Christmas, New Year, Deepavali): falling snow /
+     sparkles + opening crackers. Tricolour days: gentle saffron, white
+     and green sparkles drifting down, kept sparse and light. */
   var canvas = document.getElementById("festiveSnow"), ctx = canvas.getContext("2d");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var W = 0, H = 0, flakes = [], sparks = [], rockets = [], raf = null, startT = null;
-  var PALETTE = F.colors.concat(["#C9A24D"]);
+  /* white sparkles get a pale tint so they still read on the white page */
+  var PALETTE = F.tricolour ? ["#F07D1A","#138808","#D9D9D9","#F07D1A","#138808"]
+                            : F.colors.concat(["#C9A24D"]);
   function size(){
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var isSnow = F.particle === "snow";
-    /* Christmas snow stays clearly visible on the white page — small
-       blue-grey ice flakes with a few larger crystals and a light dusting
-       of gold — but sparse enough that the perfume cards stay clear.
+    /* Christmas snow is WHITE snow only — pure white flakes and crystals
+       with just a very soft light-grey outline/shadow so they stay clearly
+       visible on the white page (no blue anywhere in the snow), and sparse
+       enough that the perfume cards stay clear.
        New Year and Deepavali get an even lighter drift. */
-    var n = isSnow ? Math.max(72, Math.min(150, Math.round(W / 7)))
+    var n = isSnow ? Math.max(26, Math.min(48, Math.round(W / 22)))
+            : F.tricolour ? Math.max(16, Math.min(34, Math.round(W / 32)))
                    : Math.max(18, Math.min(52, Math.round(W / 20)));
     flakes = [];
     for(var j = 0; j < n; j++){
-      var kind = F.particle, gold = Math.random() < (isSnow ? 0.07 : 0.18);
-      var crystal = isSnow && !gold && Math.random() < 0.3;
+      var kind = F.particle, gold = !isSnow && Math.random() < 0.18;
+      var crystal = isSnow && !gold && Math.random() < 0.18;
       flakes.push({ x: Math.random() * W, y: Math.random() * H,
         r: kind === "colors" ? 2.6 + Math.random() * 3.4
            : kind === "petals" ? 2.2 + Math.random() * 2.6
-           : crystal ? 3.2 + Math.random() * 2.2
-           : isSnow && !gold ? 1.7 + Math.random() * 2.2
+           : crystal ? 1.7 + Math.random() * 1.1
+           : isSnow && !gold ? 0.9 + Math.random() * 1.1
            : gold ? 0.8 + Math.random() * 1.1 : 1 + Math.random() * 2.1,
         vy: (kind === "glow" ? -1 : 1) *
-            (isSnow ? 0.65 + Math.random() * 0.95 : 0.35 + Math.random() * 0.85),
+            (isSnow ? 0.32 + Math.random() * 0.45 : 0.35 + Math.random() * 0.85),
         sway: kind === "petals" ? 1.2 + Math.random() : 0.4 + Math.random() * 0.9,
         phase: Math.random() * Math.PI * 2, gold: gold, crystal: crystal,
         spin: Math.random() * Math.PI,
         color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        a: isSnow && !gold ? 0.62 + Math.random() * 0.33
+        a: isSnow && !gold ? 0.5 + Math.random() * 0.3
                            : 0.28 + Math.random() * 0.36 });
     }
   }
@@ -876,36 +939,33 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     for(j = 0; j < flakes.length; j++){
       f = flakes[j];
       var tw = (F.particle === "snow" && !f.gold) ? 1 : 0.6 + 0.4 * Math.sin(t / 480 + f.phase * 3);
-      if(F.particle === "snow" && !f.gold){
-        /* soft blue-grey shadow under each flake so the snow reads
-           clearly against the white background */
-        ctx.beginPath();
-        ctx.arc(f.x + 0.9, f.y + 1.1, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(74,124,168," + (f.a * 0.34).toFixed(3) + ")";
-        ctx.fill();
+      if(F.particle === "snow"){
+        /* WHITE snow only: small pure-white flakes with just a faint
+           warm-neutral outline so they read on the white page — no
+           shadow, no blue or cool-grey tint anywhere */
         if(f.crystal){
-          /* small six-point ice crystal */
+          /* small six-point snow crystal, light-grey arms, white centre */
           ctx.beginPath();
           for(var k = 0; k < 6; k++){
             var ang = f.spin + k * Math.PI / 3;
             ctx.moveTo(f.x, f.y);
             ctx.lineTo(f.x + Math.cos(ang) * f.r, f.y + Math.sin(ang) * f.r);
           }
-          ctx.strokeStyle = "rgba(74,124,168," + f.a.toFixed(3) + ")";
-          ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.stroke();
+          ctx.strokeStyle = "rgba(196,188,170," + f.a.toFixed(3) + ")";
+          ctx.lineWidth = 0.9; ctx.lineCap = "round"; ctx.stroke();
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r * 0.34, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(168,198,222," + f.a.toFixed(3) + ")";
+          ctx.fillStyle = "rgba(255,255,255," + f.a.toFixed(3) + ")";
           ctx.fill();
+          ctx.strokeStyle = "rgba(205,197,180," + f.a.toFixed(3) + ")";
+          ctx.lineWidth = 0.8; ctx.stroke();
         } else {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(96,143,184," + f.a.toFixed(3) + ")";
+          ctx.fillStyle = "rgba(255,255,255," + f.a.toFixed(3) + ")";
           ctx.fill();
-          ctx.beginPath();
-          ctx.arc(f.x - f.r * 0.3, f.y - f.r * 0.3, f.r * 0.42, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255,255,255," + (f.a * 0.85).toFixed(3) + ")";
-          ctx.fill();
+          ctx.strokeStyle = "rgba(200,192,175," + (f.a * 0.9).toFixed(3) + ")";
+          ctx.lineWidth = 0.9; ctx.stroke();
         }
         continue;
       }
