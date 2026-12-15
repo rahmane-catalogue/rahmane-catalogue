@@ -14,8 +14,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 /* ===== FESTIVE LAYER: a greeting for each main festival =====
    Switches on by itself around each festival and off after it.
    Christmas and New Year are separate, never combined: December 1-25 shows
-   Christmas only (snow, garland, Merry Christmas — no crackers, no New Year
-   text); December 26-31 stays quiet with no festive layer; from January 1
+   Christmas only (clearly visible falling snow, settled snow in the bottom
+   corners with a small Santa visiting, garland, Merry Christmas — no
+   crackers, no New Year text); December 26-31 stays quiet with no festive
+   layer; from January 1
    at 12:00 AM local time it shows New Year only (crackers on opening,
    Happy New Year — no Christmas text), through January 10.
    Preview any festival anytime: ?festive=christmas | newyear | pongal |
@@ -122,6 +124,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   window.__festive = fest;
   var root = document.documentElement;
   root.classList.add("festive-on");
+  if(fest.id === "christmas") root.classList.add("festive-christmas");
   root.style.setProperty("--f1", fest.colors[0]);
   root.style.setProperty("--f2", fest.colors[1]);
   root.style.setProperty("--f3", fest.colors[2]);
@@ -331,6 +334,26 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     background-position:0 0,24px 0,48px 0,0 0;background-repeat:repeat-x;
     animation:festiveTwinkle 2.6s ease-in-out infinite alternate}
   @keyframes festiveTwinkle{from{opacity:.7}to{opacity:1}}
+  /* Christmas only (Dec 1-25): settled snow in both bottom corners with a
+     small Santa visiting on the right-hand snow. Decorative only — it never
+     blocks tapping or scrolling, and stays low in the corners. */
+  #festiveChristmasScene{display:none}
+  html.festive-christmas #festiveChristmasScene{display:block;position:fixed;left:0;right:0;
+    bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));height:0;
+    pointer-events:none;z-index:109}
+  #festiveChristmasScene svg{position:absolute;bottom:0;display:block;height:auto;
+    filter:drop-shadow(0 -1px 3px rgba(95,141,181,.28))}
+  #festiveChristmasScene .snow-corner-left{left:0;width:196px}
+  #festiveChristmasScene .snow-corner-right{right:0;width:238px}
+  #festiveChristmasScene .santa-bob{animation:santaBob 3.4s ease-in-out infinite}
+  #festiveChristmasScene .santa-wave{transform-box:fill-box;transform-origin:12% 88%;
+    animation:santaWave 2.6s ease-in-out infinite}
+  @keyframes santaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes santaWave{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(11deg)}}
+  @media (max-width:760px){
+    #festiveChristmasScene .snow-corner-left{width:126px}
+    #festiveChristmasScene .snow-corner-right{width:162px}
+  }
   html.festive-on .festive-ribbon{display:block;text-align:center;padding:14px 12px 2px;
     font-family:"Playfair Display",Georgia,serif;font-size:16.5px;font-style:italic;color:#8A6D1F;letter-spacing:.02em}
   .festive-ribbon .fstar{color:#C9A24D;font-style:normal;font-size:12px;vertical-align:2px;padding:0 8px}
@@ -358,6 +381,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .festive-enter:focus-visible{outline:2px solid #C9A24D;outline-offset:3px}
   @media (prefers-reduced-motion:reduce){
     #festiveGarland{animation:none}
+    #festiveChristmasScene .santa-bob,#festiveChristmasScene .santa-wave{animation:none}
     .festive-card{animation:none}
     html.festive-on #festiveWelcome{animation:festiveAutoHide .01s linear 7s forwards}
   }
@@ -378,6 +402,85 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   </div>
 </div>
 <canvas id="festiveSnow" aria-hidden="true"></canvas>
+<!-- Christmas only: settled snow in the bottom corners, small Santa visiting -->
+<div id="festiveChristmasScene" aria-hidden="true">
+  <svg class="snow-corner-left" viewBox="0 0 200 66" focusable="false">
+    <defs>
+      <linearGradient id="snowGradL" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9eaf6"/>
+      </linearGradient>
+    </defs>
+    <g>
+      <rect x="35" y="40" width="5" height="9" rx="1.5" fill="#6b4a2f"/>
+      <path d="M37.5 6 L50 30 L25 30 Z" fill="#2E6B4F"/>
+      <path d="M37.5 16 L54 42 L21 42 Z" fill="#26573f"/>
+      <path d="M37.5 6 L43 16 L32 16 Z" fill="#ffffff" opacity=".9"/>
+      <circle cx="33" cy="27" r="1.8" fill="#C9A24D"/><circle cx="43" cy="35" r="1.8" fill="#B03A2E"/>
+      <rect x="68" y="44" width="4" height="7" rx="1.5" fill="#6b4a2f"/>
+      <path d="M70 20 L80 38 L60 38 Z" fill="#35765a"/>
+      <path d="M70 29 L83 48 L57 48 Z" fill="#2E6B4F"/>
+      <path d="M70 20 L74.5 28 L65.5 28 Z" fill="#ffffff" opacity=".9"/>
+      <circle cx="70" cy="40" r="1.6" fill="#C9A24D"/>
+    </g>
+    <path d="M0 66 L0 50 Q26 36 60 43 Q96 29 132 40 Q168 48 200 58 L200 66 Z"
+      fill="url(#snowGradL)" stroke="#b7d2e7" stroke-width="1.4"/>
+    <path d="M14 55 Q48 45 84 50" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
+    <path d="M104 48 Q140 42 172 52" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#8fb6d6"><circle cx="30" cy="52" r="1.7"/><circle cx="96" cy="45" r="1.7"/>
+      <circle cx="150" cy="50" r="1.7"/><circle cx="182" cy="58" r="1.5"/></g>
+  </svg>
+  <svg class="snow-corner-right" viewBox="0 0 240 104" focusable="false">
+    <defs>
+      <linearGradient id="snowGradR" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9eaf6"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 104 L0 90 Q42 74 88 84 Q132 70 178 80 Q216 86 240 93 L240 104 Z"
+      fill="url(#snowGradR)" stroke="#b7d2e7" stroke-width="1.4"/>
+    <path d="M16 94 Q54 84 94 90" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
+    <path d="M150 88 Q196 82 228 92" fill="none" stroke="#c3dcee" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#8fb6d6"><circle cx="34" cy="92" r="1.7"/><circle cx="84" cy="88" r="1.6"/>
+      <circle cx="216" cy="92" r="1.7"/></g>
+    <!-- gift sack resting on the snow -->
+    <g>
+      <rect x="119" y="43" width="19" height="15" rx="2" fill="#C9A24D"/>
+      <path d="M128.5 43 L128.5 58 M119 50.5 L138 50.5" stroke="#B03A2E" stroke-width="2.4"/>
+      <path d="M116 92 Q103 76 113 61 Q121 50 134 55 Q147 61 143 78 Q141 91 130 93 Z" fill="#2E6B4F"/>
+      <path d="M116 64 Q128 58 141 64" fill="none" stroke="#24573f" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="128" cy="76" r="2" fill="#C9A24D"/><circle cx="120" cy="85" r="1.7" fill="#E8B93E"/>
+    </g>
+    <!-- small Santa, waving a welcome -->
+    <g class="santa-bob">
+      <rect x="152" y="73" width="10" height="15" rx="3" fill="#7e2a22"/>
+      <rect x="174" y="73" width="10" height="15" rx="3" fill="#7e2a22"/>
+      <rect x="148" y="86" width="17" height="7" rx="3.5" fill="#222222"/>
+      <rect x="171" y="86" width="17" height="7" rx="3.5" fill="#222222"/>
+      <path d="M150 51 Q139 58 135 68" fill="none" stroke="#B03A2E" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="134" cy="70" r="5" fill="#ffffff" stroke="#d7e5ef"/>
+      <path d="M146 81 Q143 53 156 44 L180 44 Q193 53 190 81 Q168 87 146 81 Z" fill="#B03A2E"/>
+      <path d="M146 78 Q168 84 190 78 L190 81 Q168 87 146 81 Z" fill="#ffffff"/>
+      <rect x="165.5" y="45" width="5" height="34" fill="#ffffff" opacity=".95"/>
+      <rect x="145" y="63" width="46" height="7.5" fill="#222222"/>
+      <rect x="162.5" y="64.2" width="11" height="5.1" rx="1" fill="none" stroke="#E8B93E" stroke-width="1.8"/>
+      <g class="santa-wave">
+        <path d="M187 51 Q199 45 203 33" fill="none" stroke="#B03A2E" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="204" cy="30" r="5.5" fill="#ffffff" stroke="#d7e5ef"/>
+      </g>
+      <circle cx="168" cy="34" r="13" fill="#F2C49B"/>
+      <path d="M155 33 Q153 52 168 59 Q183 52 181 33 Q177 43 168 43 Q159 43 155 33 Z"
+        fill="#ffffff" stroke="#d7e5ef"/>
+      <ellipse cx="168" cy="42" rx="8" ry="3.4" fill="#ffffff"/>
+      <circle cx="168" cy="39" r="2.6" fill="#E8A87C"/>
+      <circle cx="162.5" cy="33" r="1.4" fill="#222222"/>
+      <circle cx="173.5" cy="33" r="1.4" fill="#222222"/>
+      <circle cx="159" cy="37.5" r="2.4" fill="#E58AA5" opacity=".55"/>
+      <circle cx="177" cy="37.5" r="2.4" fill="#E58AA5" opacity=".55"/>
+      <path d="M154 27 Q157 11 175 9 Q189 10 191 22 Q195 28 189 31 Q187 23 179 21 L157 23 Q153 24 154 27 Z" fill="#B03A2E"/>
+      <rect x="151" y="23" width="35" height="7.5" rx="3.75" fill="#ffffff" stroke="#d7e5ef"/>
+      <circle cx="190" cy="32" r="5" fill="#ffffff" stroke="#d7e5ef"/>
+    </g>
+  </svg>
+</div>
 <script>
 (function(){
   var F = window.__festive;
@@ -427,18 +530,29 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.max(26, Math.min(85, Math.round(W / 15)));
+    var isSnow = F.particle === "snow";
+    /* Christmas snow is plentiful and clearly visible on the white page:
+       many small blue-grey ice flakes, a few larger crystal flakes, and
+       only a light dusting of gold sparkle */
+    var n = isSnow ? Math.max(110, Math.min(190, Math.round(W / 7)))
+                   : Math.max(26, Math.min(85, Math.round(W / 15)));
     flakes = [];
     for(var j = 0; j < n; j++){
-      var kind = F.particle, gold = Math.random() < 0.18;
+      var kind = F.particle, gold = Math.random() < (isSnow ? 0.07 : 0.18);
+      var crystal = isSnow && !gold && Math.random() < 0.3;
       flakes.push({ x: Math.random() * W, y: Math.random() * H,
         r: kind === "petals" ? 2.2 + Math.random() * 2.6
+           : crystal ? 2.6 + Math.random() * 1.8
+           : isSnow && !gold ? 1.3 + Math.random() * 1.9
            : gold ? 0.8 + Math.random() * 1.1 : 1 + Math.random() * 2.1,
-        vy: (kind === "glow" ? -1 : 1) * (0.35 + Math.random() * 0.85),
+        vy: (kind === "glow" ? -1 : 1) *
+            (isSnow ? 0.45 + Math.random() * 0.75 : 0.35 + Math.random() * 0.85),
         sway: kind === "petals" ? 1.2 + Math.random() : 0.4 + Math.random() * 0.9,
-        phase: Math.random() * Math.PI * 2, gold: gold,
+        phase: Math.random() * Math.PI * 2, gold: gold, crystal: crystal,
+        spin: Math.random() * Math.PI,
         color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        a: 0.35 + Math.random() * 0.45 });
+        a: isSnow && !gold ? 0.6 + Math.random() * 0.38
+                           : 0.35 + Math.random() * 0.45 });
     }
   }
   function hexA(hex, a){
@@ -469,6 +583,39 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     for(j = 0; j < flakes.length; j++){
       f = flakes[j];
       var tw = (F.particle === "snow" && !f.gold) ? 1 : 0.6 + 0.4 * Math.sin(t / 480 + f.phase * 3);
+      if(F.particle === "snow" && !f.gold){
+        /* soft blue-grey shadow under each flake so the snow reads
+           clearly against the white background */
+        ctx.beginPath();
+        ctx.arc(f.x + 0.9, f.y + 1.1, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(95,141,181," + (f.a * 0.32).toFixed(3) + ")";
+        ctx.fill();
+        if(f.crystal){
+          /* small six-point ice crystal */
+          ctx.beginPath();
+          for(var k = 0; k < 6; k++){
+            var ang = f.spin + k * Math.PI / 3;
+            ctx.moveTo(f.x, f.y);
+            ctx.lineTo(f.x + Math.cos(ang) * f.r, f.y + Math.sin(ang) * f.r);
+          }
+          ctx.strokeStyle = "rgba(95,141,181," + f.a.toFixed(3) + ")";
+          ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(168,198,222," + f.a.toFixed(3) + ")";
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(127,168,201," + f.a.toFixed(3) + ")";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(f.x - f.r * 0.3, f.y - f.r * 0.3, f.r * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (f.a * 0.85).toFixed(3) + ")";
+          ctx.fill();
+        }
+        continue;
+      }
       ctx.beginPath();
       if(F.particle === "petals"){
         ctx.ellipse(f.x, f.y, f.r, f.r * 0.62, Math.sin(t / 900 + f.phase), 0, Math.PI * 2);
@@ -476,8 +623,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       }
       ctx.fillStyle = F.particle === "snow"
-        ? (f.gold ? "rgba(201,162,77," + (f.a * tw).toFixed(3) + ")"
-                  : "rgba(122,158,196," + f.a.toFixed(3) + ")")
+        ? "rgba(201,162,77," + (f.a * tw).toFixed(3) + ")"
         : hexA(f.color, f.a * tw);
       ctx.fill();
     }
