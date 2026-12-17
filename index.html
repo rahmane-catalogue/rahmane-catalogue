@@ -253,12 +253,15 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   #userReviews{scroll-margin-top:84px;margin-top:44px}
   /* grid */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-  .card{border:1px solid #e0ddd4;border-radius:18px;padding:20px 18px 16px;display:flex;flex-direction:column;background:#fff}
+  .card{border:1px solid #e0ddd4;border-radius:18px;padding:20px 18px 16px;display:flex;flex-direction:column;background:#fff;transition:box-shadow .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    .card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(17,17,17,.10)}
+  }
   .bottle{display:flex;justify-content:center;padding:4px 0 10px;background:#fff;border-radius:12px}
   .bottle-btn{border:0;width:100%;cursor:pointer}
   .pname-btn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;min-height:0}
   .card-charges{font-size:12.5px;line-height:1.5;color:#666;text-align:center;margin:0 0 10px}
-  .bottle img{height:238px;width:auto;max-width:100%;object-fit:contain;display:block}
+  .bottle img{height:238px;width:auto;max-width:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
   .pname{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:600;line-height:1.15;margin:4px 0 3px;text-align:center;letter-spacing:.02em}
   .inspired{font-size:13.5px;line-height:1.45;color:#666;text-align:center;margin:0 0 10px}
   .inspired b{color:#333;font-weight:600}
@@ -378,6 +381,37 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     html.anim .card .bottle img{transition:none}
     .pd.open .pd-panel,.pd.open .pd-panel::before,.pd.open .pd-panel img,.pd.open .pd-rise,
     .pd.open .pd-name,.pd.open .pd-chip,.pd.open .pd-acc-fill,.pd.open .pd-foot{animation:none}
+  }
+  /* ===== Interested blast: tapping Interested (card, detail or quiz)
+     celebrates first — an elegant soft perfume mist cloud expands
+     around the bottle in its liquid colour and gold, a thin gold ring
+     opens out, and a shine sweeps across the glass — then WhatsApp
+     opens (~1.1s). No particles, no dots, nothing insect-like. The
+     canvas never blocks taps; reduced motion gets a short fade. */
+  #blastCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300}
+  @keyframes blastPop{
+    0%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(232,185,62,0))}
+    35%{transform:scale(1.05) translateY(-5px);filter:drop-shadow(0 0 22px rgba(232,185,62,.7))}
+    70%{transform:scale(1.025) translateY(-2px);filter:drop-shadow(0 0 13px rgba(201,162,77,.45))}
+    100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(232,185,62,0))}
+  }
+  .blast-pop{animation:blastPop 1.05s cubic-bezier(.22,1,.36,1) both !important}
+  @keyframes blastBtn{
+    0%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,185,62,.55)}
+    40%{transform:scale(1.035);box-shadow:0 0 0 14px rgba(232,185,62,0)}
+    100%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,185,62,0)}
+  }
+  .blast-btn{animation:blastBtn .9s cubic-bezier(.22,1,.36,1) both}
+  @keyframes blastFade{from{opacity:1}50%{opacity:.55}to{opacity:1}}
+  .blast-fade{animation:blastFade .2s ease both}
+  /* shine sweep across the bottle glass */
+  .blast-shine{position:fixed;z-index:301;pointer-events:none;overflow:hidden;border-radius:18px}
+  .blast-shine-bar{position:absolute;top:-25%;bottom:-25%;left:-70%;width:55%;
+    background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.16) 32%,rgba(255,255,255,.62) 50%,rgba(243,210,122,.38) 60%,transparent 100%);
+    transform:skewX(-14deg);animation:blastShine 1.05s cubic-bezier(.4,0,.2,1) both}
+  @keyframes blastShine{from{left:-70%}to{left:125%}}
+  @media (prefers-reduced-motion:reduce){
+    .blast-pop,.blast-btn,.blast-shine-bar{animation:none !important}
   }
   /* user reviews (front page only) */
   .reviews{border:1px solid #111;border-radius:14px;background:#fff;padding:20px;margin:14px 0 18px}
@@ -1305,7 +1339,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 
   <footer>
     <span class="fbrand">RAHMANÉ</span>
-    <span>Same bottle on every perfume — only the liquid colour changes, so each one is easy to recognise.</span>
+    <span>The same original RAHMANÉ bottle on every perfume — only the liquid colour and the name printed on the label change, so each one is easy to recognise.</span>
   </footer>
 </div>
 
@@ -1597,8 +1631,13 @@ function catName(id){
 }
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 
+/* Everywhere — cards and detail — the bottle is the original RAHMANÉ
+   bottle (exact shape, cap and label); only the liquid colour changes
+   and the perfume's name is printed cleanly on the label below
+   RAHMANÉ (assets/bottles-detail/). No other brand's bottle, ever. */
 function bottle(p){
-  return '<img src="'+p[8]+'" alt="RAHMANÉ bottle — '+esc(p[0])+', with its coloured liquid" loading="lazy" width="340" height="749">';
+  return '<img src="'+p[8].replace("assets/bottles/","assets/bottles-detail/")
+    +'" alt="RAHMANÉ bottle — '+esc(p[0])+' printed on the label, with its coloured liquid" loading="lazy" width="340" height="749">';
 }
 
 function scrollToId(id){
@@ -1684,7 +1723,7 @@ function cardHTML(p, showCharges){
     var bestfor = p[7].filter(function(id){return id!=="goat"}).map(catName).join(" · ");
     var badge = p[7].indexOf("goat")>-1 ? '<span class="badge">★ G.O.A.T</span>' : "";
     return '<article class="card">'
-      + '<button type="button" class="bottle bottle-btn" data-open="'+idx+'" aria-label="View '+esc(p[0])+' — bottle, notes and accords">'+bottle(p)+'</button>'
+      + '<button type="button" class="bottle bottle-btn" data-open="'+idx+'" aria-label="View '+esc(p[0])+' — bottle, notes and accords" style="background:radial-gradient(ellipse at 50% 42%,'+tintOf(p[1],0.22)+' 0%,'+tintOf(p[1],0.07)+' 55%,#fff 80%)">'+bottle(p)+'</button>'
       + badge
       + '<h2 class="pname"><button type="button" class="pname-btn" data-open="'+idx+'">'+esc(p[0])+'</button></h2>'
       + '<p class="inspired">inspired by <b>'+esc(p[10])+'</b></p>'
@@ -1694,7 +1733,7 @@ function cardHTML(p, showCharges){
       + '<p class="preview"><b>Top:</b> '+esc(p[3])+'</p>'
       + (showCharges ? '<p class="card-charges">Note: Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>' : '')
       + '<button type="button" class="toggle" data-open="'+idx+'"><span>Notes &amp; accords</span><span aria-hidden="true">→</span></button>'
-      + '<a class="interested" href="https://wa.me/919364852049?text='+encodeURIComponent("Hi, I'm interested in "+p[0]+" (inspired by "+p[10]+"). What's the price?")+'" target="_blank" rel="noopener" aria-label="Interested in '+esc(p[0])+' — ask the price on WhatsApp">'
+      + '<a class="interested" data-color="'+p[1]+'" href="https://wa.me/919364852049?text='+encodeURIComponent("Hi, I'm interested in "+p[0]+" (inspired by "+p[10]+"). What's the price?")+'" target="_blank" rel="noopener" aria-label="Interested in '+esc(p[0])+' — ask the price on WhatsApp">'
       +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
       +   '<span>Interested — WhatsApp for price</span></a>'
       + '</article>';
@@ -1890,7 +1929,7 @@ function renderDetail(p){
   document.querySelector(".pd-foot").style.setProperty("--d",
     Math.min(bestAt + 320, 2100) + "ms");
   document.getElementById("pdFoot").innerHTML =
-      '<a class="pd-wa" href="https://wa.me/919364852049?text='
+      '<a class="pd-wa" data-color="' + p[1] + '" href="https://wa.me/919364852049?text='
     + encodeURIComponent("Hi, I'm interested in " + p[0] + " (inspired by " + p[10] + "). What's the price?")
     + '" target="_blank" rel="noopener" aria-label="Interested in ' + esc(p[0]) + ' — ask the price on WhatsApp">'
     + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
@@ -2426,6 +2465,186 @@ if(IS_CYP){
   renderSections();
   loadApprovedReviews();
 }
+/* ===== Interested blast =====
+   Tapping Interested anywhere (front card, Choose Your Perfume card,
+   quiz match, quiz WhatsApp button, detail page) celebrates first:
+   an elegant soft perfume mist cloud expands around the bottle in
+   its liquid colour and gold, a thin gold ring opens out, and a
+   shine sweeps across the glass — about 1.1 seconds — then WhatsApp
+   opens with the perfume's message. No particles or dots. If
+   anything in the animation fails, WhatsApp opens immediately;
+   reduced motion gets a short fade instead. The blast never blocks
+   the customer. */
+(function(){
+  var blasting = false;
+
+  function goWhatsApp(url){
+    try{
+      var w = window.open(url, "_blank");
+      if(w){ try{ w.opener = null; }catch(err){} }
+      else window.location.href = url; /* popup blocked: same tab */
+    }catch(err){
+      window.location.href = url;
+    }
+  }
+
+  function centreOf(el){
+    if(!el) return null;
+    var r = el.getBoundingClientRect();
+    if(!r.width || !r.height) return null;
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function bottleImgFor(link){
+    if(link.classList.contains("pd-wa"))
+      return document.querySelector(".pd-panel img");
+    var card = link.closest ? link.closest(".card") : null;
+    return card ? card.querySelector(".bottle img") : null;
+  }
+
+  function blast(link, url){
+    var reduce = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduce){
+      link.classList.add("blast-fade");
+      setTimeout(function(){
+        link.classList.remove("blast-fade");
+        blasting = false;
+        goWhatsApp(url);
+      }, 200);
+      return;
+    }
+
+    var liquid = link.getAttribute("data-color") || "#C9A24D";
+    var img = bottleImgFor(link);
+    var bottleAt = centreOf(img);
+    var buttonAt = centreOf(link);
+    var origin = bottleAt || buttonAt ||
+      { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+    if(img) img.classList.add("blast-pop");
+    link.classList.add("blast-btn");
+
+    var canvas = document.createElement("canvas");
+    canvas.id = "blastCanvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    /* shine sweep across the bottle glass */
+    var shine = null;
+    if(img){
+      var ir = img.getBoundingClientRect();
+      if(ir.width && ir.height){
+        shine = document.createElement("div");
+        shine.className = "blast-shine";
+        shine.setAttribute("aria-hidden", "true");
+        shine.style.left = ir.left + "px";
+        shine.style.top = ir.top + "px";
+        shine.style.width = ir.width + "px";
+        shine.style.height = ir.height + "px";
+        shine.innerHTML = '<div class="blast-shine-bar"></div>';
+        document.body.appendChild(shine);
+      }
+    }
+
+    /* the mist cloud: a few large, soft, overlapping veils of colour
+       that expand and dissolve — one cloud, never separate dots */
+    var veils = [
+      { dx: 0,    dy: -18, r0: 70,  r1: 300, hex: liquid,    a: 0.34, delay: 0 },
+      { dx: -52,  dy: 26,  r0: 56,  r1: 250, hex: "#E8B93E", a: 0.30, delay: 0.06 },
+      { dx: 56,   dy: 14,  r0: 60,  r1: 265, hex: liquid,    a: 0.26, delay: 0.12 },
+      { dx: -18,  dy: -64, r0: 48,  r1: 215, hex: "#F3D27A", a: 0.30, delay: 0.18 },
+      { dx: 30,   dy: 58,  r0: 52,  r1: 230, hex: "#C9A24D", a: 0.22, delay: 0.24 }
+    ];
+    if(buttonAt && bottleAt){
+      veils.push({ dx: buttonAt.x - origin.x, dy: buttonAt.y - origin.y,
+                   r0: 40, r1: 170, hex: "#E8B93E", a: 0.24, delay: 0.1 });
+    }
+
+    var DUR = 1100, start = null, navigated = false;
+    function finish(){
+      if(navigated) return;
+      navigated = true;
+      goWhatsApp(url);
+      setTimeout(function(){
+        if(canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        if(shine && shine.parentNode) shine.parentNode.removeChild(shine);
+        if(img) img.classList.remove("blast-pop");
+        link.classList.remove("blast-btn");
+        blasting = false;
+      }, 160);
+    }
+    /* failsafe: WhatsApp opens on time even if a frame never paints */
+    setTimeout(finish, DUR + 120);
+
+    function frame(now){
+      if(navigated) return;
+      if(start === null) start = now;
+      var t = Math.min((now - start) / DUR, 1);
+      var ease = 1 - Math.pow(1 - t, 3);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      /* expanding soft mist cloud around the bottle */
+      for(var j = 0; j < veils.length; j++){
+        var v = veils[j];
+        var lt = Math.max(0, Math.min(1, (t - v.delay) / (1 - v.delay)));
+        if(lt <= 0) continue;
+        var ve = 1 - Math.pow(1 - lt, 3);
+        var cx = origin.x + v.dx * ve;
+        var cy = origin.y + v.dy * ve - lt * 26; /* cloud lifts gently */
+        var r = v.r0 + (v.r1 - v.r0) * ve;
+        var alpha = v.a * Math.sin(lt * Math.PI);
+        var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, tintOf(v.hex, alpha));
+        grad.addColorStop(0.55, tintOf(v.hex, alpha * 0.45));
+        grad.addColorStop(1, tintOf(v.hex, 0));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* thin gold rings opening out from the bottle */
+      for(var k = 0; k < 2; k++){
+        var rt = Math.max(0, Math.min(1, t * 1.2 - k * 0.2));
+        if(rt <= 0) continue;
+        var re = 1 - Math.pow(1 - rt, 3);
+        ctx.strokeStyle = "rgba(201,162,77," + ((k ? 0.28 : 0.5) * (1 - rt)) + ")";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(origin.x, origin.y, 34 + re * 250, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if(t < 1) requestAnimationFrame(frame);
+      else finish();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  document.addEventListener("click", function(e){
+    if(e.defaultPrevented || e.button !== 0 ||
+       e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target && e.target.closest ?
+      e.target.closest("a.interested, a.pd-wa, a.quiz-wa") : null;
+    if(!link) return;
+    e.preventDefault();
+    if(blasting) return; /* one celebration at a time */
+    blasting = true;
+    try{
+      blast(link, link.href);
+    }catch(err){
+      blasting = false;
+      goWhatsApp(link.href); /* animation failed: never block WhatsApp */
+    }
+  });
+})();
+
 /* A shared #perfume=<name> link opens that perfume's detail page. */
 var hashPerfume = detailFromHash();
 if(hashPerfume) openDetail(hashPerfume, null, false);
