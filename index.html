@@ -308,6 +308,39 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .interested:hover{background:#2a2a2a}
   .interested svg{flex:none}
 
+  /* homepage showcase: Fragrance of the Week (G.O.A.T), New Arrivals,
+     and the seasonal suggestion banner, between Explore and the
+     full catalogue below */
+  .showcase{margin-top:40px;scroll-margin-top:84px}
+  .showcase .sec{margin-top:0}
+  .showcase-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  .showcase-count{flex:none;font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#8A6D1F;padding-bottom:14px}
+  .rail{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .rail .card{flex:0 0 min(258px,80vw);scroll-snap-align:start}
+  .rail .bottle img{height:212px}
+  .seasonal{margin-top:34px;border-radius:22px;padding:28px 26px 14px;color:#fff;background:linear-gradient(135deg,#2A1408 0%,#4A1E10 55%,#6E1423 100%);scroll-margin-top:84px}
+  .seasonal.summer{background:linear-gradient(135deg,#073B4C 0%,#0B5563 55%,#2E9BC6 100%)}
+  .seasonal h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 10px;max-width:18ch}
+  .seasonal-note{font-size:15.5px;line-height:1.6;color:#F6E8D8;margin:0 0 18px;max-width:60ch}
+  .seasonal.summer .seasonal-note{color:#E2F2F8}
+  .seasonal-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  #seasonChips{display:contents}
+  .season-tab{border:1px solid #E8B93E;border-radius:999px;background:#E8B93E;color:#111;font-size:15px;font-weight:800;padding:12px 22px;min-height:48px}
+  .season-tab:hover{background:#F2C95C}
+  .season-chip{border:1px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-size:13.5px;font-weight:700;padding:9px 16px;min-height:44px}
+  .season-chip:hover{background:rgba(255,255,255,.14)}
+  .season-chip[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+  .season-tab:focus-visible,.season-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .season-status{font-size:14.5px;color:#F6E8D8;margin:14px 0 2px}
+  .seasonal.summer .season-status{color:#E2F2F8}
+  .season-status strong{color:#fff}
+  #seasonResults[hidden]{display:none}
+  @media (max-width:640px){
+    .showcase-head{align-items:flex-start}
+    .seasonal{padding:22px 16px 8px}
+    .season-tab{width:100%}
+  }
+
   /* perfume detail page (opens over the catalogue; back returns to the
      same place, with search and filters untouched) */
   .pd{position:fixed;inset:0;z-index:90;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
@@ -1602,6 +1635,41 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   <p class="sec-sub">Tap one to go straight to that section.</p>
   <nav class="cats" id="cats" aria-label="Perfume categories by scent and user reviews"></nav>
 
+  <section class="showcase" id="fragranceWeek" aria-labelledby="fragranceWeekH">
+    <div class="showcase-head">
+      <div>
+        <h2 class="sec" id="fragranceWeekH">Fragrance of the Week</h2>
+        <p class="sec-sub">Our G.O.A.T perfumes — Greatest Of All Time, the ones customers choose most. Swipe to see them all, tap any perfume for its notes.</p>
+      </div>
+      <span class="showcase-count" id="goatCount"></span>
+    </div>
+    <div class="rail" id="goatRail" aria-label="G.O.A.T perfumes"></div>
+  </section>
+
+  <section class="showcase" id="newArrivals" aria-labelledby="newArrivalsH">
+    <div class="showcase-head">
+      <div>
+        <h2 class="sec" id="newArrivalsH">New Arrivals</h2>
+        <p class="sec-sub">Just added to the collection — fresh, sweet and creamy new scents to try.</p>
+      </div>
+      <span class="showcase-count" id="newCount"></span>
+    </div>
+    <div class="rail" id="newRail" aria-label="New arrival perfumes"></div>
+  </section>
+
+  <section class="seasonal" id="seasonal" aria-labelledby="seasonTitle">
+    <h2 id="seasonTitle">Winter, Wrapped in Fragrance.</h2>
+    <p class="seasonal-note" id="seasonNote">A small suggestion for winter: choose a sweet, warm perfume — vanilla, amber, oud and musk feel cosy in the cold. Tap below and pick your winter scent.</p>
+    <div class="seasonal-actions">
+      <button type="button" class="season-tab" id="seasonTab" aria-expanded="false" aria-controls="seasonResults">Show winter sweet perfumes</button>
+      <span id="seasonChips" role="group" aria-label="Winter fragrance categories"></span>
+    </div>
+    <div id="seasonResults" hidden>
+      <p class="season-status" id="seasonStatus" aria-live="polite"></p>
+      <div class="rail" id="seasonRail" aria-label="Seasonal perfume suggestions"></div>
+    </div>
+  </section>
+
   <div class="bar">
     <div class="bar-inner">
       <label class="search"><span class="sr" hidden>Search perfumes</span><input id="q" type="search" placeholder="Search a name or note…" autocomplete="off"></label>
@@ -2097,6 +2165,114 @@ function bindCards(container, inChoose){
   }
 }
 
+
+/* ===== Homepage showcase: Fragrance of the Week (always the G.O.A.T
+   perfumes, in Abdul's order), New Arrivals (the 11 perfumes added
+   2026-12-18), and the seasonal suggestion. Season follows the
+   calendar: March–June shows summer fresh perfumes, the rest of the
+   year shows winter sweet & warm perfumes. Cards are the same cards
+   as the catalogue — tap opens the detail page, Interested shines
+   then opens WhatsApp; G.O.A.T perfumes from the Choose Your Perfume
+   list keep their additional-charges note. ===== */
+var NEW_ARRIVALS = ["RASPBERRY PETAL","ALMOND PETAL","BERRY HER","HIDDEN MUSK","PINK CANDY","NOIR VANILLA","COCONUT VANILLA","CARAMEL MILK","ORCHID CREAM","STRAWBERRY CANDY","BLUSH GARDEN"];
+function perfumeByName(name){
+  for(var i=0;i<P.length;i++) if(P[i][0]===name) return P[i];
+  return null;
+}
+function showcaseRail(id, list){
+  var rail = document.getElementById(id);
+  rail.innerHTML = list.map(function(p){ return cardHTML(p, !p[9]); }).join("");
+  bindCards(rail, false);
+}
+function seasonHay(p){ return (p[3]+" "+p[4]+" "+p[5]+" "+p[6]).toLowerCase(); }
+function seasonHas(p, words){
+  var hay = seasonHay(p);
+  for(var i=0;i<words.length;i++) if(hay.indexOf(words[i])>-1) return true;
+  return false;
+}
+var SEASON_MONTH = new Date().getMonth() + 1;
+var IS_SUMMER = SEASON_MONTH >= 3 && SEASON_MONTH <= 6;
+var SEASON_GROUPS = IS_SUMMER ? [
+  {id:"fresh-citrus", label:"Fresh & Citrus", test:function(p){ return p[2].indexOf("fresh")>-1; }},
+  {id:"aquatic", label:"Aquatic & Marine", test:function(p){ return seasonHas(p,["marine","aquatic","sea ","ocean","salt"]); }},
+  {id:"green-clean", label:"Green & Clean", test:function(p){ return seasonHas(p,["green","mint","vetiver","lavender"]); }},
+  {id:"floral-fresh", label:"Floral Fresh", test:function(p){ return p[2].indexOf("floral")>-1 && p[2].indexOf("fresh")>-1; }},
+  {id:"musky-fresh", label:"Clean Musk", test:function(p){ return p[2].indexOf("musk")>-1 && p[2].indexOf("fresh")>-1; }}
+] : [
+  {id:"vanilla-sweet", label:"Vanilla & Sweet", test:function(p){ return p[2].indexOf("sweet")>-1 || seasonHas(p,["vanilla"]); }},
+  {id:"amber-spicy", label:"Amber & Spicy", test:function(p){ return seasonHas(p,["amber","warm spicy","cinnamon"]); }},
+  {id:"oud-woody", label:"Oud & Woody", test:function(p){ return p[2].indexOf("oud")>-1 || seasonHas(p,["woody","agarwood"]); }},
+  {id:"warm-musky", label:"Warm & Musky", test:function(p){ return p[2].indexOf("musk")>-1 || seasonHas(p,["musky"]); }},
+  {id:"gourmand", label:"Gourmand", test:function(p){ return seasonHas(p,["gourmand","caramel","coffee","chocolate","praline","toffee","honey","marshmallow","candy","milk"]); }}
+];
+var seasonOpen = false, seasonFilter = "all";
+function seasonList(group){
+  var list = FRONT.filter(group ? group.test : function(p){
+    return IS_SUMMER ? p[2].indexOf("fresh")>-1 : p[2].indexOf("sweet")>-1;
+  });
+  list.sort(function(a,b){
+    var ga = a[7].indexOf("goat")>-1 ? 0 : 1, gb = b[7].indexOf("goat")>-1 ? 0 : 1;
+    return ga - gb;
+  });
+  return list.slice(0, 12);
+}
+function showSeason(group){
+  seasonOpen = true;
+  seasonFilter = group ? group.id : "all";
+  var list = seasonList(group);
+  var label = group ? group.label : (IS_SUMMER ? "Summer fresh perfumes" : "Winter sweet perfumes");
+  document.getElementById("seasonStatus").innerHTML =
+    "<strong>"+esc(label)+"</strong> &nbsp;·&nbsp; "+list.length+(list.length===1?" pick":" picks")+" for you — tap any perfume for its notes. More in the full catalogue below.";
+  showcaseRail("seasonRail", list);
+  document.getElementById("seasonRail").scrollLeft = 0;
+  document.getElementById("seasonResults").hidden = false;
+  var tab = document.getElementById("seasonTab");
+  tab.setAttribute("aria-expanded","true");
+  tab.textContent = IS_SUMMER ? "Hide summer fresh perfumes" : "Hide winter sweet perfumes";
+  var chips = document.querySelectorAll(".season-chip");
+  for(var i=0;i<chips.length;i++)
+    chips[i].setAttribute("aria-pressed", chips[i].dataset.seasonGroup===seasonFilter ? "true" : "false");
+}
+function hideSeason(){
+  seasonOpen = false;
+  document.getElementById("seasonResults").hidden = true;
+  var tab = document.getElementById("seasonTab");
+  tab.setAttribute("aria-expanded","false");
+  tab.textContent = IS_SUMMER ? "Show summer fresh perfumes" : "Show winter sweet perfumes";
+  var chips = document.querySelectorAll(".season-chip");
+  for(var i=0;i<chips.length;i++) chips[i].setAttribute("aria-pressed","false");
+}
+function renderShowcase(){
+  var goat = GOAT_ORDER.map(perfumeByName).filter(function(p){ return !!p; });
+  document.getElementById("goatCount").textContent = goat.length + " G.O.A.T perfumes";
+  showcaseRail("goatRail", goat);
+  var fresh = NEW_ARRIVALS.map(perfumeByName).filter(function(p){ return !!p; });
+  document.getElementById("newCount").textContent = fresh.length + " new perfumes";
+  showcaseRail("newRail", fresh);
+  if(IS_SUMMER){
+    document.getElementById("seasonal").classList.add("summer");
+    document.getElementById("seasonTitle").textContent = "Summer, Fresh & Light.";
+    document.getElementById("seasonNote").textContent =
+      "A small suggestion for summer: choose a fresh perfume — citrus, marine and green scents feel clean and light in the heat. Tap below and pick your summer scent.";
+    document.getElementById("seasonTab").textContent = "Show summer fresh perfumes";
+    document.getElementById("seasonChips").setAttribute("aria-label","Summer fragrance categories");
+  }
+  document.getElementById("seasonChips").innerHTML = SEASON_GROUPS.map(function(g){
+    return '<button type="button" class="season-chip" data-season-group="'+g.id+'" aria-pressed="false">'+esc(g.label)+'</button>';
+  }).join(" ");
+  var chips = document.querySelectorAll(".season-chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click", function(){
+      var id = this.dataset.seasonGroup;
+      for(var j=0;j<SEASON_GROUPS.length;j++)
+        if(SEASON_GROUPS[j].id===id) showSeason(SEASON_GROUPS[j]);
+    });
+  }
+  document.getElementById("seasonTab").addEventListener("click", function(){
+    if(seasonOpen && seasonFilter==="all") hideSeason();
+    else showSeason(null);
+  });
+}
 
 /* ===== Perfume detail page: tapping any perfume (front stock, Choose
    Your Perfume, search results or quiz matches) opens its own page over
@@ -2782,6 +2958,7 @@ if(IS_CYP){
   renderChoose();
   renderCypSearch();
 } else {
+  renderShowcase();
   renderTiles();
   renderSections();
   loadApprovedReviews();
