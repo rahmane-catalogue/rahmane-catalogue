@@ -486,18 +486,21 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     .pd-acc-fill{transition:none}
     .pd{scroll-snap-type:none}
   }
-  /* ===== Interested blast: tapping Interested (card, detail or quiz)
-     celebrates first — an elegant soft perfume mist cloud expands
-     around the bottle in its liquid colour and gold, a thin gold ring
-     opens out, and a shine sweeps across the glass — then WhatsApp
-     opens (~1.1s). No particles, no dots, nothing insect-like. The
-     canvas never blocks taps; reduced motion gets a short fade. */
-  #blastCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300}
+  /* ===== Interested shine: tapping Interested (card, detail or quiz)
+     makes the bottle itself shine first, then WhatsApp opens (~1.1s).
+     The shine, mist and glow are clipped to the bottle's own
+     silhouette — cap, neck, collar, shoulders and body, traced from
+     the bottle photo (every bottle shares this one template) — so
+     nothing rectangular, circular or coloured ever spills onto the
+     pure-white background around the bottle. No particles, no dots,
+     nothing insect-like; reduced motion gets a short fade. */
+  /* the bottle itself brightens as it pops — its background is pure
+     white, so brightening can never draw a rectangle around it */
   @keyframes blastPop{
-    0%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(232,185,62,0))}
-    35%{transform:scale(1.05) translateY(-5px);filter:drop-shadow(0 0 22px rgba(232,185,62,.7))}
-    70%{transform:scale(1.025) translateY(-2px);filter:drop-shadow(0 0 13px rgba(201,162,77,.45))}
-    100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(232,185,62,0))}
+    0%{transform:scale(1);filter:brightness(1) saturate(1)}
+    35%{transform:scale(1.05) translateY(-5px);filter:brightness(1.14) saturate(1.18)}
+    70%{transform:scale(1.025) translateY(-2px);filter:brightness(1.07) saturate(1.09)}
+    100%{transform:scale(1);filter:brightness(1) saturate(1)}
   }
   .blast-pop{animation:blastPop 1.05s cubic-bezier(.22,1,.36,1) both !important}
   @keyframes blastBtn{
@@ -508,14 +511,36 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .blast-btn{animation:blastBtn .9s cubic-bezier(.22,1,.36,1) both}
   @keyframes blastFade{from{opacity:1}50%{opacity:.55}to{opacity:1}}
   .blast-fade{animation:blastFade .2s ease both}
-  /* shine sweep across the bottle glass */
-  .blast-shine{position:fixed;z-index:301;pointer-events:none;overflow:hidden;border-radius:18px}
+  /* bottle-shaped shine: the overlay box matches the bottle photo,
+     but clip-path cuts it to the bottle outline only */
+  .blast-shine{position:fixed;z-index:301;pointer-events:none;overflow:hidden;
+    clip-path:polygon(
+      24% 3.4%,76% 3.4%,80.5% 4.4%,82% 6%,82% 9.2%,80% 10.4%,
+      71% 10.9%,71% 15.1%,
+      79.5% 15.7%,82% 17%,82% 20%,79.5% 21.1%,
+      75% 21.7%,75% 33%,
+      81% 35.2%,86.5% 37.4%,89.5% 39.6%,90.6% 41.6%,
+      90.6% 94%,89% 96.8%,84.5% 98.1%,
+      15.5% 98.1%,11% 96.8%,9.4% 94%,
+      9.4% 41.6%,10.5% 39.6%,13.5% 37.4%,19% 35.2%,25% 33%,
+      25% 21.7%,20.5% 21.1%,18% 20%,18% 17%,20.5% 15.7%,
+      29% 15.1%,29% 10.9%,20% 10.4%,18% 9.2%,18% 6%,19.5% 4.4%)}
+  /* soft mist of the liquid colour + gold, glowing inside the glass */
+  .blast-mist{position:absolute;inset:0;opacity:0;
+    animation:blastMist 1.05s cubic-bezier(.22,1,.36,1) both}
+  @keyframes blastMist{
+    0%{opacity:0;transform:scale(.94)}
+    35%{opacity:1;transform:scale(1.04)}
+    70%{opacity:.75;transform:scale(1.01)}
+    100%{opacity:0;transform:scale(1)}
+  }
+  /* shine sweep across the bottle glass, inside the silhouette */
   .blast-shine-bar{position:absolute;top:-25%;bottom:-25%;left:-70%;width:55%;
-    background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.16) 32%,rgba(255,255,255,.62) 50%,rgba(243,210,122,.38) 60%,transparent 100%);
+    background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.28) 30%,rgba(255,255,255,.88) 50%,rgba(243,210,122,.55) 60%,transparent 100%);
     transform:skewX(-14deg);animation:blastShine 1.05s cubic-bezier(.4,0,.2,1) both}
   @keyframes blastShine{from{left:-70%}to{left:125%}}
   @media (prefers-reduced-motion:reduce){
-    .blast-pop,.blast-btn,.blast-shine-bar{animation:none !important}
+    .blast-pop,.blast-btn,.blast-mist,.blast-shine-bar{animation:none !important}
   }
   /* user reviews (front page only) */
   .reviews{border:1px solid #111;border-radius:14px;background:#fff;padding:20px;margin:14px 0 18px}
@@ -3039,16 +3064,17 @@ if(IS_CYP){
   renderFrontList();
   loadApprovedReviews();
 }
-/* ===== Interested blast =====
+/* ===== Interested shine =====
    Tapping Interested anywhere (front card, Choose Your Perfume card,
-   quiz match, quiz WhatsApp button, detail page) celebrates first:
-   an elegant soft perfume mist cloud expands around the bottle in
-   its liquid colour and gold, a thin gold ring opens out, and a
-   shine sweeps across the glass — about 1.1 seconds — then WhatsApp
-   opens with the perfume's message. No particles or dots. If
-   anything in the animation fails, WhatsApp opens immediately;
-   reduced motion gets a short fade instead. The blast never blocks
-   the customer. */
+   quiz match, quiz WhatsApp button, detail page) makes the bottle
+   shine first: a soft mist of its liquid colour and gold glows inside
+   the glass and a shine sweeps across it — about 1.1 seconds — then
+   WhatsApp opens with the perfume's message. The shine overlay is
+   clipped in CSS to the bottle's silhouette (cap, neck, collar,
+   shoulders, body), never a rectangle, and nothing coloured spills
+   onto the pure-white background. No particles or dots. If anything
+   in the animation fails, WhatsApp opens immediately; reduced motion
+   gets a short fade instead. The shine never blocks the customer. */
 (function(){
   var blasting = false;
 
@@ -3060,13 +3086,6 @@ if(IS_CYP){
     }catch(err){
       window.location.href = url;
     }
-  }
-
-  function centreOf(el){
-    if(!el) return null;
-    var r = el.getBoundingClientRect();
-    if(!r.width || !r.height) return null;
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
   function bottleImgFor(link){
@@ -3091,114 +3110,53 @@ if(IS_CYP){
 
     var liquid = link.getAttribute("data-color") || "#C9A24D";
     var img = bottleImgFor(link);
-    var bottleAt = centreOf(img);
-    var buttonAt = centreOf(link);
-    var origin = bottleAt || buttonAt ||
-      { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
     if(img) img.classList.add("blast-pop");
     link.classList.add("blast-btn");
 
-    var canvas = document.createElement("canvas");
-    canvas.id = "blastCanvas";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(canvas);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    var ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
-
-    /* shine sweep across the bottle glass */
+    /* bottle-shaped shine + mist, clipped to the bottle outline in
+       CSS and moving with the bottle's pop so the two stay aligned */
     var shine = null;
     if(img){
       var ir = img.getBoundingClientRect();
       if(ir.width && ir.height){
         shine = document.createElement("div");
-        shine.className = "blast-shine";
+        shine.className = "blast-shine blast-pop";
         shine.setAttribute("aria-hidden", "true");
         shine.style.left = ir.left + "px";
         shine.style.top = ir.top + "px";
         shine.style.width = ir.width + "px";
         shine.style.height = ir.height + "px";
-        shine.innerHTML = '<div class="blast-shine-bar"></div>';
+        var mist = document.createElement("div");
+        mist.className = "blast-mist";
+        mist.style.background =
+          "radial-gradient(ellipse 72% 46% at 50% 58%, " +
+            tintOf(liquid, 0.5) + " 0%, " + tintOf(liquid, 0.2) +
+            " 55%, " + tintOf(liquid, 0) + " 100%)," +
+          "radial-gradient(ellipse 60% 34% at 50% 30%, " +
+            "rgba(243,210,122,.42) 0%, rgba(243,210,122,0) 100%)";
+        shine.appendChild(mist);
+        var bar = document.createElement("div");
+        bar.className = "blast-shine-bar";
+        shine.appendChild(bar);
         document.body.appendChild(shine);
       }
     }
 
-    /* the mist cloud: a few large, soft, overlapping veils of colour
-       that expand and dissolve — one cloud, never separate dots */
-    var veils = [
-      { dx: 0,    dy: -18, r0: 70,  r1: 300, hex: liquid,    a: 0.34, delay: 0 },
-      { dx: -52,  dy: 26,  r0: 56,  r1: 250, hex: "#E8B93E", a: 0.30, delay: 0.06 },
-      { dx: 56,   dy: 14,  r0: 60,  r1: 265, hex: liquid,    a: 0.26, delay: 0.12 },
-      { dx: -18,  dy: -64, r0: 48,  r1: 215, hex: "#F3D27A", a: 0.30, delay: 0.18 },
-      { dx: 30,   dy: 58,  r0: 52,  r1: 230, hex: "#C9A24D", a: 0.22, delay: 0.24 }
-    ];
-    if(buttonAt && bottleAt){
-      veils.push({ dx: buttonAt.x - origin.x, dy: buttonAt.y - origin.y,
-                   r0: 40, r1: 170, hex: "#E8B93E", a: 0.24, delay: 0.1 });
-    }
-
-    var DUR = 1100, start = null, navigated = false;
+    var navigated = false;
     function finish(){
       if(navigated) return;
       navigated = true;
       goWhatsApp(url);
       setTimeout(function(){
-        if(canvas.parentNode) canvas.parentNode.removeChild(canvas);
         if(shine && shine.parentNode) shine.parentNode.removeChild(shine);
         if(img) img.classList.remove("blast-pop");
         link.classList.remove("blast-btn");
         blasting = false;
       }, 160);
     }
-    /* failsafe: WhatsApp opens on time even if a frame never paints */
-    setTimeout(finish, DUR + 120);
-
-    function frame(now){
-      if(navigated) return;
-      if(start === null) start = now;
-      var t = Math.min((now - start) / DUR, 1);
-      var ease = 1 - Math.pow(1 - t, 3);
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-      /* expanding soft mist cloud around the bottle */
-      for(var j = 0; j < veils.length; j++){
-        var v = veils[j];
-        var lt = Math.max(0, Math.min(1, (t - v.delay) / (1 - v.delay)));
-        if(lt <= 0) continue;
-        var ve = 1 - Math.pow(1 - lt, 3);
-        var cx = origin.x + v.dx * ve;
-        var cy = origin.y + v.dy * ve - lt * 26; /* cloud lifts gently */
-        var r = v.r0 + (v.r1 - v.r0) * ve;
-        var alpha = v.a * Math.sin(lt * Math.PI);
-        var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        grad.addColorStop(0, tintOf(v.hex, alpha));
-        grad.addColorStop(0.55, tintOf(v.hex, alpha * 0.45));
-        grad.addColorStop(1, tintOf(v.hex, 0));
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      /* thin gold rings opening out from the bottle */
-      for(var k = 0; k < 2; k++){
-        var rt = Math.max(0, Math.min(1, t * 1.2 - k * 0.2));
-        if(rt <= 0) continue;
-        var re = 1 - Math.pow(1 - rt, 3);
-        ctx.strokeStyle = "rgba(201,162,77," + ((k ? 0.28 : 0.5) * (1 - rt)) + ")";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(origin.x, origin.y, 34 + re * 250, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      if(t < 1) requestAnimationFrame(frame);
-      else finish();
-    }
-    requestAnimationFrame(frame);
+    /* WhatsApp opens once the bottle has shone (~1.1s) */
+    setTimeout(finish, 1120);
   }
 
   document.addEventListener("click", function(e){
