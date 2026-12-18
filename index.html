@@ -320,11 +320,11 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   @media (hover:hover) and (prefers-reduced-motion:no-preference){
     .card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(17,17,17,.10)}
   }
-  .bottle{display:flex;justify-content:center;padding:4px 0 10px;background:#fff;border-radius:12px}
+  .bottle{display:flex;justify-content:center;padding:4px 0 10px;background:#ffffff;border-radius:12px;box-shadow:none}
   .bottle-btn{border:0;width:100%;cursor:pointer}
   .pname-btn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;min-height:0}
   .card-charges{font-size:12.5px;line-height:1.5;color:#666;text-align:center;margin:0 0 10px}
-  .bottle img{height:238px;width:auto;max-width:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
+  .bottle img{height:238px;width:auto;max-width:100%;object-fit:contain;display:block;background:#ffffff}
   .pname{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:600;line-height:1.15;margin:4px 0 3px;text-align:center;letter-spacing:.02em}
   .inspired{font-size:13.5px;line-height:1.45;color:#666;text-align:center;margin:0 0 10px}
   .inspired b{color:#333;font-weight:600}
@@ -360,10 +360,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd-brand{font-family:"Playfair Display",Georgia,serif;font-size:19px;letter-spacing:.14em;font-weight:600}
   .pd-in{max-width:980px;margin:0 auto;padding:22px 20px 28px}
   .pd-hero{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:34px;align-items:center}
-  .pd-panel{position:relative;overflow:hidden;border:1px solid #e8e2d4;border-radius:28px;padding:26px 18px 18px;display:flex;justify-content:center}
-  .pd-panel::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 50% 42%,var(--glow,rgba(201,162,77,.28)),transparent 55%);pointer-events:none}
+  .pd-panel{position:relative;overflow:hidden;border:1px solid #eeeeee;border-radius:28px;padding:26px 18px 18px;display:flex;justify-content:center;background:#ffffff;box-shadow:none}
+  .pd-panel::before{content:none}
   .pd-panel img{position:relative}
-  .pd-panel img{height:460px;width:auto;max-width:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
+  .pd-panel img{height:460px;width:auto;max-width:100%;object-fit:contain;display:block;background:#ffffff}
   .pd-eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8A6D1F;margin:0 0 8px}
   .pd-name{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(36px,6vw,54px);line-height:1.05;margin:0}
   .pd-inspired{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:19px;color:#555;margin:10px 0 16px}
@@ -444,12 +444,12 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      accord bars fill one by one, Best for, WhatsApp. All of it is
      switched off for prefers-reduced-motion. */
   @keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-  /* each bottle pops up gently as its card scrolls into view, with a
-     soft glow in that perfume's own liquid colour, then settles */
+  /* each bottle pops up gently as its card scrolls into view on a
+     complete pure-white background — no colour tint, glow or shadow */
   @keyframes bottleIn{
-    0%{opacity:0;transform:translateY(20px) scale(.9) rotateY(-8deg);filter:drop-shadow(0 14px 22px rgba(201,162,77,.45));filter:drop-shadow(0 14px 22px color-mix(in srgb,var(--liquid,#C9A24D) 50%,transparent))}
-    60%{opacity:1;transform:translateY(-3px) scale(1.03) rotateY(2deg);filter:drop-shadow(0 10px 18px rgba(201,162,77,.35));filter:drop-shadow(0 10px 18px color-mix(in srgb,var(--liquid,#C9A24D) 40%,transparent))}
-    100%{opacity:1;transform:none;filter:drop-shadow(0 0 0 rgba(201,162,77,0))}
+    0%{opacity:0;transform:translateY(20px) scale(.9) rotateY(-8deg)}
+    60%{opacity:1;transform:translateY(-3px) scale(1.03) rotateY(2deg)}
+    100%{opacity:1;transform:none}
   }
   @media (prefers-reduced-motion:reduce){
     html.anim .card.in,html.anim .card.in .bottle img{animation:none}
@@ -461,7 +461,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   @media (hover:hover){
     html.anim .card.in:hover .bottle img{transform:rotateY(5deg) translateY(-3px)}
   }
-  .pd-panel{perspective:900px;box-shadow:0 18px 44px rgba(17,17,17,.10)}
+  .pd-panel{perspective:900px;background:#ffffff;box-shadow:none}
   @keyframes pdBottle{from{opacity:0;transform:translateY(26px) scale(.93) rotateY(-16deg)}to{opacity:1;transform:none}}
   @keyframes pdRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
   @keyframes pdChip{0%{opacity:0;transform:translateY(12px) scale(.6)}70%{opacity:1;transform:translateY(-2px) scale(1.07)}100%{opacity:1;transform:none}}
@@ -470,7 +470,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   @keyframes pdName{from{opacity:0;transform:translateY(18px);letter-spacing:.04em}to{opacity:1;transform:none;letter-spacing:0}}
   @keyframes pdFill{from{width:0}to{width:var(--w)}}
   .pd.open .pd-panel{animation:pdRise .7s cubic-bezier(.22,1,.36,1) both}
-  .pd.open .pd-panel::before{animation:pdGlow 4.5s ease-in-out .4s infinite alternate}
   .pd.open .pd-panel img{animation:pdBottle .95s cubic-bezier(.22,1,.36,1) both,pdFloat 4.2s ease-in-out 1.15s infinite alternate}
   .pd.open h2.pd-name{animation:pdName .8s cubic-bezier(.22,1,.36,1) both;animation-delay:380ms}
   .pd.open .pd-rise{animation:pdRise .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
@@ -635,10 +634,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     animation:none}
   @keyframes introFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
   .intro-in{position:relative;padding:12px 0;transform:translateY(-30px)}
-  .intro-in::before{content:"";position:absolute;left:50%;top:46%;width:min(72vw,430px);aspect-ratio:1;
-    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle,rgba(232,185,62,.16) 0%,rgba(201,162,77,.07) 42%,transparent 68%);
-    animation:introGlow 1.9s ease both}
+  .intro-in::before{content:none}
   @keyframes introGlow{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}
     to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
   .intro-brand{position:relative;font-family:"Playfair Display",Georgia,serif;font-weight:600;
@@ -2138,8 +2134,8 @@ function cardHTML(p, showCharges){
     }).join("");
     var bestfor = p[7].filter(function(id){return id!=="goat"}).map(catName).join(" · ");
     var badge = p[7].indexOf("goat")>-1 ? '<span class="badge">★ G.O.A.T</span>' : "";
-    return '<article class="card" style="--liquid:'+p[1]+'">'
-      + '<button type="button" class="bottle bottle-btn" data-open="'+idx+'" aria-label="View '+esc(p[0])+' — bottle, notes and accords" style="background:radial-gradient(ellipse at 50% 42%,'+tintOf(p[1],0.22)+' 0%,'+tintOf(p[1],0.07)+' 55%,#fff 80%)">'+bottle(p)+'</button>'
+    return '<article class="card">'
+      + '<button type="button" class="bottle bottle-btn" data-open="'+idx+'" aria-label="View '+esc(p[0])+' — bottle, notes and accords">'+bottle(p)+'</button>'
       + badge
       + '<h2 class="pname"><button type="button" class="pname-btn" data-open="'+idx+'">'+esc(p[0])+'</button></h2>'
       + '<p class="inspired">inspired by <b>'+esc(p[10])+'</b></p>'
@@ -2557,7 +2553,7 @@ function renderDetail(p){
   }).join("");
   document.getElementById("pdBody").innerHTML = dotsHtml
     + '<div class="pd-page" data-pd-page><div class="pd-hero">'
-    +   '<div class="pd-panel" style="--glow:' + tintOf(p[1], 0.34) + ';box-shadow:0 22px 50px ' + tintOf(p[1], 0.28) + ';background:linear-gradient(180deg,' + tintOf(p[1], 0.16) + ',' + tintOf(p[1], 0.07) + ')">'
+    +   '<div class="pd-panel">'
     +     '<img src="' + p[8].replace("assets/bottles/", "assets/bottles-detail/")
     +       '" alt="RAHMANÉ bottle — ' + esc(p[0]) + ' printed on the label, with its coloured liquid" width="340" height="749">'
     +   '</div>'
