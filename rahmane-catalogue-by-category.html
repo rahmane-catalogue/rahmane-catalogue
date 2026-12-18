@@ -385,7 +385,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 
   /* perfume detail page (opens over the catalogue; back returns to the
      same place, with search and filters untouched) */
-  .pd{position:fixed;inset:0;z-index:90;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+  .pd{position:fixed;inset:0;z-index:90;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;scroll-snap-type:y proximity;scroll-padding-top:66px}
   .pd.open{display:block}
   .pd-top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8}
   .pd-top-in{max-width:980px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -410,17 +410,34 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd-sec{margin-top:38px}
   .pd-sec>h3{font-family:"Playfair Display",Georgia,serif;font-size:26px;font-weight:600;margin:0 0 4px}
   .pd-sec-sub{font-size:14px;color:#666;margin:0 0 16px}
-  .pd-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .pd-note{padding:2px 0}
-  .pd-note h4{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;margin:0 0 2px;color:#111}
-  .pd-note .pd-when{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:14px;color:#888;margin:0 0 13px}
-  .pd-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .pd-chip{background:#fff;border:1px solid #e8e0cc;border-radius:999px;padding:7px 14px;font-size:14px;color:#222;box-shadow:0 3px 10px rgba(17,17,17,.06)}
+  /* swipe/scroll pages: Page 1 bottle, Page 2 Top notes, Page 3 Heart
+     notes, Page 4 Base notes — each one screen, snapping gently as the
+     customer swipes or scrolls; accords + Best for normal below */
+  .pd-page{min-height:calc(100dvh - 152px);display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start;padding:14px 0 26px}
+  .pd-scroll-hint{margin:22px 0 0;text-align:center;font-size:13.5px;font-weight:700;letter-spacing:.06em;color:#8A6D1F}
+  .pd-scroll-hint span{display:inline-block;animation:pdHint 1.8s ease-in-out infinite}
+  @keyframes pdHint{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  .pd-note-page{text-align:center;align-items:center}
+  .pd-note-page .pd-page-eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#8A6D1F;margin:0 0 6px}
+  .pd-note-page h3{font-family:"Playfair Display",Georgia,serif;font-size:clamp(32px,6vw,44px);font-weight:600;margin:0;color:#111}
+  .pd-note-page .pd-when{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:17px;color:#888;margin:6px 0 30px}
+  .pd-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,150px));justify-content:center;gap:14px;width:100%;max-width:680px}
+  .pd-chip{display:flex;flex-direction:column;align-items:center;gap:11px;background:#fff;border:1px solid #e8e0cc;border-radius:24px;padding:18px 10px 15px;font-size:15px;font-weight:600;color:#222;box-shadow:0 6px 18px rgba(17,17,17,.07);text-align:center}
+  .pd-chip img{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #f3ead2;background:#faf7ef}
+  .pd-chip-fallback{width:88px;height:88px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-family:"Playfair Display",Georgia,serif;font-size:36px;font-weight:600;color:#8A6D1F;border:2px solid #f3ead2}
+  .pd-dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
+  .pd-dot{width:26px;height:26px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .pd-dot i{display:block;width:8px;height:8px;border-radius:50%;background:#d8cfb8;transition:all .3s ease}
+  .pd-dot.active i{width:10px;height:26px;border-radius:999px;background:#8A6D1F}
+  .pd-dot:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:999px}
   .pd-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:start}
   .pd-acc{display:flex;align-items:center;gap:12px;margin:0 0 11px}
   .pd-acc-name{flex:0 0 118px;font-size:14px;font-weight:600;color:#222}
   .pd-acc-track{flex:1;height:12px;background:#f1ede2;border-radius:999px;overflow:hidden}
-  .pd-acc-fill{height:100%;border-radius:999px}
+  /* accord bars stay empty until the customer scrolls down to them,
+     then fill one by one, first to last, ~0.7s each (see observer) */
+  .pd-acc-fill{height:100%;border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0ms)}
+  .pd-accords.in .pd-acc-fill{transform:scaleX(1)}
   .pd-best{display:flex;flex-wrap:wrap;gap:8px}
   .pd-best-item{display:inline-flex;align-items:center;gap:8px;border:1px solid #e8e0cc;border-radius:999px;padding:10px 17px 10px 13px;font-size:14.5px;font-weight:600;background:#fff;box-shadow:0 3px 10px rgba(17,17,17,.06)}
   .pd-best-item svg{flex:none;color:#8A6D1F}
@@ -432,11 +449,20 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd-wa svg{flex:none}
   .pd-back:focus-visible,.pd-wa:focus-visible,.bottle-btn:focus-visible,.pname-btn:focus-visible{outline:2px solid #111;outline-offset:2px}
   @media (max-width:760px){
-    .pd-in{padding:16px 16px 24px}
-    .pd-hero{grid-template-columns:1fr;gap:22px}
-    .pd-panel{padding:18px 12px 12px}
-    .pd-panel img{height:min(58vh,440px)}
-    .pd-notes{grid-template-columns:1fr}
+    .pd-in{padding:10px 16px 24px}
+    .pd-page{min-height:calc(100dvh - 148px);padding:8px 0 18px}
+    .pd-hero{grid-template-columns:1fr;gap:16px}
+    .pd-panel{padding:14px 12px 10px}
+    .pd-panel img{height:min(34dvh,320px)}
+    .pd-name{font-size:34px}
+    .pd-inspired{font-size:17px;margin:7px 0 11px}
+    .pd-pills{margin:0 0 12px}
+    .pd-desc{font-size:15px;line-height:1.55}
+    .pd-scroll-hint{margin-top:14px}
+    .pd-chips{grid-template-columns:repeat(auto-fit,minmax(96px,118px));gap:11px}
+    .pd-chip{padding:14px 7px 12px;font-size:14px;border-radius:20px}
+    .pd-chip img,.pd-chip-fallback{width:72px;height:72px}
+    .pd-dots{right:6px}
     .pd-cols{grid-template-columns:1fr;gap:8px}
     .pd-acc-name{flex-basis:104px}
     .pd-brand{font-size:16px}
@@ -479,14 +505,18 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd.open .pd-panel img{animation:pdBottle .95s cubic-bezier(.22,1,.36,1) both,pdFloat 4.2s ease-in-out 1.15s infinite alternate}
   .pd.open h2.pd-name{animation:pdName .8s cubic-bezier(.22,1,.36,1) both;animation-delay:380ms}
   .pd.open .pd-rise{animation:pdRise .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
-  .pd.open .pd-chip{animation:pdChip .45s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
-  .pd.open .pd-acc-fill{animation:pdFill .75s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+  /* note pictures pop one by one when their page is swiped/scrolled to */
+  .pd-note-page:not(.in) .pd-chip{opacity:0}
+  .pd.open .pd-note-page.in .pd-chip{animation:pdChip .5s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
   .pd.open .pd-foot{animation:pdRise .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,1900ms)}
   @media (prefers-reduced-motion:reduce){
     html.anim .card.in,html.anim .card.in .bottle img{animation:none}
     html.anim .card .bottle img{transition:none}
     .pd.open .pd-panel,.pd.open .pd-panel::before,.pd.open .pd-panel img,.pd.open .pd-rise,
-    .pd.open .pd-name,.pd.open .pd-chip,.pd.open .pd-acc-fill,.pd.open .pd-foot{animation:none}
+    .pd.open .pd-name,.pd.open .pd-chip,.pd.open .pd-foot,.pd-scroll-hint span{animation:none}
+    .pd-note-page:not(.in) .pd-chip{opacity:1}
+    .pd-acc-fill{transition:none}
+    .pd{scroll-snap-type:none}
   }
   /* ===== Interested blast: tapping Interested (card, detail or quiz)
      celebrates first — an elegant soft perfume mist cloud expands
@@ -2416,52 +2446,200 @@ function detailDescription(p){
   if(occs.length) text += " Best for " + joinAnd(occs) + ".";
   return text;
 }
+/* Real physical picture for each note, so a customer who does not know
+   the word still understands the smell: Lemon shows a real half lemon,
+   Vanilla shows vanilla pods, Rose a real rose, Oud real oud wood.
+   One small round photo per common ingredient lives in assets/notes/
+   and is reused across all 191 perfumes (only the few pictures on the
+   open perfume load). Rare or synthetic notes with no honest real
+   picture get an elegant initial instead. Rules run most-specific
+   first: Orange Blossom before Orange, Rosewood is wood, not rose. */
+var NOTE_IMAGES = [
+  [/vanilla|vanille/, "vanilla"],
+  [/orange blossom|orange flower|neroli/, "orange-blossom"],
+  [/pink pepper/, "pink-pepper"],
+  [/rosewood|palisander|amberwood|georgywood/, "woody"],
+  [/cotton flower/, "musk"],
+  [/fig leaf|violet leaf/, "green-leaves"],
+  [/coconut/, "coconut"],
+  [/water lily/, "lotus"],
+  [/lily-of-the-valley/, "lily-valley"],
+  [/black ?currant|cassis/, "blackcurrant"],
+  [/agarwood|\boud\b/, "oud"],
+  [/sandalwood/, "sandalwood"],
+  [/cedar/, "cedar"],
+  [/patchouli/, "patchouli"],
+  [/bergamot/, "bergamot"],
+  [/lemon|cedrat|citron|yuzu/, "lemon"],
+  [/grapefruit/, "grapefruit"],
+  [/\blime\b/, "lime"],
+  [/mandarin|orange|tangerine|clementine|citrus/, "orange"],
+  [/apple/, "apple"],
+  [/\bpear\b/, "pear"],
+  [/apricot/, "apricot"],
+  [/peach/, "peach"],
+  [/plum/, "plum"],
+  [/pineapple/, "pineapple"],
+  [/mango/, "mango"],
+  [/strawberry/, "strawberry"],
+  [/blackberry/, "blackberry"],
+  [/red currant/, "red-currant"],
+  [/cherry/, "cherry"],
+  [/pomegranate/, "pomegranate"],
+  [/raspberry|red berries/, "raspberry"],
+  [/\bfig\b/, "fig"],
+  [/litchi|lychee/, "lychee"],
+  [/melon/, "melon"],
+  [/tropical|passionfruit|fruity|dried fruits|\bfruits\b/, "fruity"],
+  [/\brose\b|rose petal/, "rose"],
+  [/jasmine/, "jasmine"],
+  [/lavender/, "lavender"],
+  [/violet/, "violet"],
+  [/iris|orris/, "iris"],
+  [/tuberose/, "tuberose"],
+  [/ylang/, "ylang"],
+  [/geranium|pelargonium/, "geranium"],
+  [/peony/, "peony"],
+  [/gardenia/, "gardenia"],
+  [/freesia/, "freesia"],
+  [/magnolia/, "magnolia"],
+  [/hibiscus/, "hibiscus"],
+  [/orchid/, "orchid"],
+  [/lotus/, "lotus"],
+  [/lily/, "lily"],
+  [/tonka|coumarin/, "tonka"],
+  [/caramel|toffee|praline/, "caramel"],
+  [/coffee/, "coffee"],
+  [/cacao|cocoa|chocolate/, "cacao"],
+  [/hazelnut/, "hazelnut"],
+  [/pistachio/, "pistachio"],
+  [/chestnut/, "chestnut"],
+  [/sesame/, "sesame"],
+  [/almond/, "almond"],
+  [/honey|beeswax/, "honey"],
+  [/sugar|cotton candy|candy|loukhoum/, "sugar"],
+  [/marshmallow/, "marshmallow"],
+  [/whipped cream|\bcream\b|\bmilk\b|ice cream|lactonic/, "cream"],
+  [/cardamom/, "cardamom"],
+  [/cinnamon/, "cinnamon"],
+  [/ginger/, "ginger"],
+  [/saffron/, "saffron"],
+  [/nutmeg/, "nutmeg"],
+  [/clove/, "clove"],
+  [/mint/, "mint"],
+  [/sage/, "sage"],
+  [/vetiver/, "vetiver"],
+  [/oakmoss|oak moss|\bmoss\b|evernyl/, "oakmoss"],
+  [/ambergris|ambroxan|ambrofix/, "ambergris"],
+  [/incense|frankincense|olibanum/, "incense"],
+  [/labdanum|benzoin|myrrh|elemi|styrax|opoponax|balsam|resin|cistus|galbanum/, "resin"],
+  [/amber/, "amber"],
+  [/musk|ambrette|cashmeran/, "musk"],
+  [/leather|suede/, "leather"],
+  [/tobacco/, "tobacco"],
+  [/\brum\b|cognac|whiskey|boozy/, "rum"],
+  [/sea|marine|aquatic|calone|salt|ozonic|watery|water notes/, "sea"],
+  [/pepper/, "black-pepper"],
+  [/coriander|cumin|anise|caraway|pimento|allspice|chili|spic/, "spices"],
+  [/rosemary|basil|thyme|tarragon|oregano|bay leaf|artemisia|absinthe|vervain|buchu|mate|\btea\b|davana|juniper|petitgrain|myrtle|angelica/, "green-leaves"],
+  [/wood|woody|birch|guaiac|akigalawood|cashmere|palo santo|driftwood|\boak\b|pine|fir|cypress/, "woody"],
+  [/floral|flower|blossom|heliotrope|mimosa|carnation|narcissus|honeysuckle|wisteria|champaca|tiare|cyclamen|hyacinth|marigold|immortelle|osmanthus|hawthorn|chamomile|broom/, "floral"],
+  [/green|leaf|leaves|grass|\bivy\b|papyrus/, "green-leaves"]
+];
+function noteImage(name){
+  var n = name.toLowerCase();
+  for(var i = 0; i < NOTE_IMAGES.length; i++)
+    if(NOTE_IMAGES[i][0].test(n)) return "assets/notes/" + NOTE_IMAGES[i][1] + ".jpg";
+  return null;
+}
 var detailOpen = false, detailScrollY = 0, detailTrigger = null, detailPushed = false;
+var detailObserver = null;
+/* Pages + accords reveal only when the customer reaches them: note
+   pictures pop one by one on their page, accord bars fill first to
+   last (~0.7s each) once the accords section is scrolled into view.
+   Dots show the current page and tap to jump to a page. */
+function setupDetailPages(){
+  var pd = document.getElementById("perfumeDetail");
+  var pages = Array.prototype.slice.call(pd.querySelectorAll("[data-pd-page]"));
+  var dots = Array.prototype.slice.call(pd.querySelectorAll("[data-pd-dot]"));
+  var accords = pd.querySelector(".pd-accords");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  dots.forEach(function(dot, i){
+    dot.addEventListener("click", function(){
+      if(pages[i]) pages[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
+  });
+  if(detailObserver) detailObserver.disconnect();
+  if(!("IntersectionObserver" in window)){
+    pages.forEach(function(pg){ pg.classList.add("in"); });
+    if(accords) accords.classList.add("in");
+    return;
+  }
+  detailObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting) return;
+      if(entry.target === accords){ accords.classList.add("in"); return; }
+      entry.target.classList.add("in");
+      var idx = pages.indexOf(entry.target);
+      dots.forEach(function(dot, i){ dot.classList.toggle("active", i === idx); });
+    });
+  }, { root: pd, threshold: 0.35 });
+  pages.forEach(function(pg){ detailObserver.observe(pg); });
+  if(accords) detailObserver.observe(accords);
+}
 function renderDetail(p){
   var isGoat = p[7].indexOf("goat") > -1;
   var pills = (isGoat ? '<span class="pd-pill goat">★ G.O.A.T</span>' : "")
     + '<span class="pd-pill">' + genderLabel(p) + '</span>'
     + p[2].map(function(id){ return '<span class="pd-pill">' + catName(id) + '</span>'; }).join("");
-  /* Entrance timing: bottle first, words from ~250ms, notes one by one
-     from ~780ms (stagger shrinks when a perfume has many notes, so the
-     whole reveal stays around 2-3 seconds), accord bars fill after the
-     notes, Best for last. The WhatsApp button is usable from the start;
-     it only fades/rises in. */
-  var allNotes = noteList(p[3]).concat(noteList(p[4]), noteList(p[5]));
-  var chipStep = Math.max(70, Math.min(140, Math.round(1050 / Math.max(1, allNotes.length))));
-  var chipAt = 780;
+  /* Swipe/scroll pages: Page 1 bottle + name + inspired by +
+     description, Page 2 Top notes, Page 3 Heart notes, Page 4 Base
+     notes — each note with its real picture, popping one by one when
+     its page is reached. Below the pages, accords + Best for as
+     normal; accord bars fill only when scrolled to, first to last,
+     ~0.7s per bar. WhatsApp button sticky throughout. */
+  var notePages = [
+    ["Top notes", "First smell — what you smell as soon as you spray", noteList(p[3])],
+    ["Heart notes", "After 30 minutes — the middle of the perfume", noteList(p[4])],
+    ["Base notes", "Stays for hours — what remains on your skin", noteList(p[5])]
+  ].filter(function(s){ return s[2].length; });
   var noteSection = function(title, when, notes){
-    if(!notes.length) return "";
-    var sectionAt = Math.max(700, chipAt - 120);
-    var chips = notes.map(function(n){
-      var d = chipAt; chipAt += chipStep;
-      return '<span class="pd-chip" style="--d:' + d + 'ms">' + esc(n) + '</span>';
+    var chips = notes.map(function(n, i){
+      var img = noteImage(n);
+      var pic = img
+        ? '<img src="' + img + '" alt="Real ' + esc(n.toLowerCase()) + '" width="88" height="88" loading="lazy" decoding="async">'
+        : '<span class="pd-chip-fallback" style="background:' + tintOf(p[1], 0.16)
+          + '" aria-hidden="true">' + esc(n.charAt(0)) + '</span>';
+      return '<span class="pd-chip" style="--d:' + (i * 160) + 'ms">' + pic
+        + '<span>' + esc(n) + '</span></span>';
     }).join("");
-    return '<div class="pd-note pd-rise" style="--d:' + sectionAt + 'ms"><h4>' + title
-      + '</h4><p class="pd-when">' + when + '</p>'
-      + '<div class="pd-chips">' + chips + '</div></div>';
+    return '<section class="pd-page pd-note-page" data-pd-page aria-label="' + title + '">'
+      + '<p class="pd-page-eyebrow">Notes</p><h3>' + title + '</h3>'
+      + '<p class="pd-when">' + when + '</p>'
+      + '<div class="pd-chips">' + chips + '</div></section>';
   };
-  var notesHtml = noteSection("Top notes", "First smell", noteList(p[3]))
-    + noteSection("Heart notes", "After 30 minutes", noteList(p[4]))
-    + noteSection("Base notes", "Stays for hours", noteList(p[5]));
-  var accordAt = chipAt + 160;
+  var notesHtml = notePages.map(function(s){ return noteSection(s[0], s[1], s[2]); }).join("");
+  var dotsHtml = '<nav class="pd-dots" aria-label="Perfume pages">'
+    + ["Bottle"].concat(notePages.map(function(s){ return s[0]; })).map(function(label, i){
+        return '<button type="button" class="pd-dot' + (i === 0 ? ' active' : '')
+          + '" data-pd-dot="' + i + '" aria-label="Go to ' + label + ' page"><i></i></button>';
+      }).join("") + '</nav>';
   var accords = p[6].split(" · ");
   var accordBars = accords.map(function(a, i){
     var w = Math.max(38, 100 - i * 13);
-    return '<div class="pd-acc pd-rise" style="--d:' + (accordAt + i * 140) + 'ms">'
+    return '<div class="pd-acc">'
       + '<span class="pd-acc-name">' + esc(a) + '</span>'
       + '<span class="pd-acc-track"><span class="pd-acc-fill" style="display:block;width:' + w
-      + '%;--w:' + w + '%;--d:' + (accordAt + i * 140)
+      + '%;--d:' + (i * 700)
       + 'ms;background:' + (ACCORD_COLORS[a] || p[1]) + '"></span></span></div>';
   }).join("");
-  var bestAt = accordAt + accords.length * 140 + 180;
   var best = p[7].filter(function(id){ return id !== "goat"; }).map(function(id, i){
-    return '<span class="pd-best-item pd-rise" style="--d:' + (bestAt + i * 120) + 'ms">'
+    return '<span class="pd-best-item">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + (OCC_ICONS[id] || OCC_ICONS.casual) + '</svg>' + catName(id) + '</span>';
   }).join("");
-  document.getElementById("pdBody").innerHTML =
-      '<div class="pd-hero">'
+  document.getElementById("pdBody").innerHTML = dotsHtml
+    + '<div class="pd-page" data-pd-page><div class="pd-hero">'
     +   '<div class="pd-panel" style="--glow:' + tintOf(p[1], 0.34) + ';box-shadow:0 22px 50px ' + tintOf(p[1], 0.28) + ';background:linear-gradient(180deg,' + tintOf(p[1], 0.16) + ',' + tintOf(p[1], 0.07) + ')">'
     +     '<img src="' + p[8].replace("assets/bottles/", "assets/bottles-detail/")
     +       '" alt="RAHMANÉ bottle — ' + esc(p[0]) + ' printed on the label, with its coloured liquid" width="340" height="749">'
@@ -2475,18 +2653,17 @@ function renderDetail(p){
     +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>' : '')
     +   '</div>'
     + '</div>'
-    + '<section class="pd-sec"><h3 class="pd-rise" style="--d:660ms">Notes</h3>'
-    +   '<p class="pd-sec-sub pd-rise" style="--d:660ms">What you smell first, then what stays with you.</p>'
-    +   '<div class="pd-notes">' + notesHtml + '</div></section>'
+    + '<p class="pd-scroll-hint pd-rise" style="--d:950ms">Swipe / scroll down for notes <span aria-hidden="true">↓</span></p></div>'
+    + notesHtml
     + '<div class="pd-cols">'
-    +   '<section class="pd-sec"><h3 class="pd-rise" style="--d:' + (accordAt - 120) + 'ms">Main accords</h3>'
-    +     '<p class="pd-sec-sub pd-rise" style="--d:' + (accordAt - 120) + 'ms">The strongest character of this perfume, first.</p>'
+    +   '<section class="pd-sec pd-accords"><h3>Main accords</h3>'
+    +     '<p class="pd-sec-sub">The strongest character of this perfume, first.</p>'
     +     accordBars + '</section>'
-    +   '<section class="pd-sec"><h3 class="pd-rise" style="--d:' + (bestAt - 120) + 'ms">Best for</h3>'
-    +     '<p class="pd-sec-sub pd-rise" style="--d:' + (bestAt - 120) + 'ms">When this perfume feels most at home.</p>'
+    +   '<section class="pd-sec"><h3>Best for</h3>'
+    +     '<p class="pd-sec-sub">When this perfume feels most at home.</p>'
     +     '<div class="pd-best">' + best + '</div></section>'
     + '</div>'
-    + '<div class="social-row pd-social pd-rise" style="--d:' + (bestAt + 260) + 'ms">'
+    + '<div class="social-row pd-social">'
     +   '<a class="social-link" href="https://instagram.com/MAISONRAHMANE" target="_blank" rel="noopener" aria-label="RAHMANÉ on Instagram — @MAISONRAHMANE">'
     +     '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGradPd" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".65" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#igGradPd)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1.25" fill="#fff"/></svg>'
     +     '<span>Instagram</span></a>'
@@ -2494,8 +2671,8 @@ function renderDetail(p){
     +     '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M12 4.6a7.4 7.4 0 0 0-6.35 11.16L4.7 19.4l3.72-.93A7.4 7.4 0 1 0 12 4.6z" fill="#fff"/><path transform="translate(7.1 7.1) scale(.41)" fill="#25D366" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
     +     '<span>WhatsApp</span></a>'
     + '</div>';
-  document.querySelector(".pd-foot").style.setProperty("--d",
-    Math.min(bestAt + 320, 2100) + "ms");
+  document.querySelector(".pd-foot").style.setProperty("--d", "900ms");
+  setupDetailPages();
   document.getElementById("pdFoot").innerHTML =
       '<a class="pd-wa" data-color="' + p[1] + '" href="https://wa.me/919364852049?text='
     + encodeURIComponent("Hi, I'm interested in " + p[0] + " (inspired by " + p[10] + "). What's the price?")
