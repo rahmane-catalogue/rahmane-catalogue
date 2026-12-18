@@ -11,6 +11,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script>
 if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.classList.add("cyp-view");
+/* Seasonal ambience (Abdul): a soft winter feel December–February and a
+   fresh light feel in summer (March–June, matching the seasonal
+   suggestion banner); plain white the rest of the year. Preview:
+   ?season=winter | summer | 0. Light layer only — products stay very
+   clear, and snow stays PURE WHITE (Christmas layer below; no blue or
+   grey tint anywhere). */
+(function(){
+  var m = new Date().getMonth() + 1;
+  var forced = /[?&]season=(winter|summer|0)(&|$)/.exec(window.location.search);
+  var season = forced ? (forced[1] === "0" ? null : forced[1])
+    : (m === 12 || m <= 2) ? "winter"
+    : (m >= 3 && m <= 6) ? "summer" : null;
+  if(season) document.documentElement.classList.add("season-" + season);
+})();
 /* ===== OPENING LOADER: blank white RAHMANÉ screen with a loading
    percentage, once on first open per session only — returning from a
    perfume detail, browser back, or the Choose Your Perfume tab (which
@@ -80,7 +94,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
    greeting, and Christmas / quiet days / New Year / Pongal keep their
    exact dates even when Ramzan overlaps them (as in Jan 2030/2031).
    KEEP IT LIGHT (Abdul): never overcrowd the page — the customer must
-   clearly see the perfume cards, search, quiz, category tiles and
+   clearly see the perfume cards, search, quiz, option chips and
    Interested buttons at all times; nothing festive blocks taps or
    scrolling, and the welcome fades quickly or on tap. */
 (function(){
@@ -225,6 +239,23 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .interested:visited,.quiz-wa:visited{color:#fff}
   html{scroll-behavior:smooth}
   body{margin:0;background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  /* seasonal ambience: pale icy-white winter with a gentle frost glow
+     (warm white and soft gold only — never blue/grey), fresh light
+     summer; fixed behind everything, cards stay white and clear.
+     The Republic/Independence Day tricolour paints over this. */
+  html.season-winter body::before,html.season-summer body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+  html.season-winter body::before{background:
+    radial-gradient(ellipse 65% 320px at 0% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 62%),
+    radial-gradient(ellipse 65% 320px at 100% 0%,rgba(243,229,195,.5),rgba(243,229,195,0) 62%),
+    radial-gradient(ellipse 80% 420px at 50% 108%,rgba(248,243,232,.9),rgba(248,243,232,0) 65%),
+    linear-gradient(180deg,#ffffff 0%,#fbf7ee 36%,#ffffff 68%,#f8f3e8 100%)}
+  html.season-summer body::before{background:
+    radial-gradient(ellipse 65% 320px at 0% 0%,rgba(214,242,220,.55),rgba(214,242,220,0) 62%),
+    radial-gradient(ellipse 65% 320px at 100% 0%,rgba(253,240,190,.55),rgba(253,240,190,0) 62%),
+    linear-gradient(180deg,#ffffff 0%,#f3fbf2 40%,#ffffff 72%,#f6fbf0 100%)}
+  html.season-winter .option-bar{background:rgba(255,253,248,.96)}
+  html.season-summer .option-bar{background:rgba(248,255,248,.96)}
   button,input,textarea{font:inherit}
   button{min-height:44px;cursor:pointer}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
@@ -233,7 +264,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   h1{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(38px,7vw,68px);line-height:1.02;margin:26px 0 12px;max-width:12ch}
   .lede{font-size:17px;line-height:1.55;color:#333;max-width:62ch;margin:0 0 22px}
   .lede strong{color:#111}
-  /* category tiles */
+  /* single perfume list: one row of options at the top */
   .sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;font-weight:600;margin:32px 0 4px}
   .sec-sub{font-size:14.5px;color:#555;margin:0 0 12px;line-height:1.5}
   .cyp-count{font-size:15px;line-height:1.5;color:#111;font-weight:600;margin:0 0 6px}
@@ -245,19 +276,31 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .visit-cyp{display:inline-block;font-size:16.5px;line-height:1.45;font-weight:600;color:#111;text-decoration:underline;text-underline-offset:3px;padding:6px 0;margin:0 0 14px}
   .back-link{display:inline-block;font-size:13.5px;font-weight:600;color:#555;text-decoration:underline;text-underline-offset:3px;padding:4px 0;margin:0 0 12px}
   .visit-cyp:hover,.back-link:hover{color:#111}
-  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 8px}
-  .cat{text-align:left;background:#fff;border:1px solid #111;border-radius:14px;padding:16px 14px 14px;min-height:118px;display:flex;flex-direction:column;gap:6px;transition:background .15s,color .15s}
-  .cat:hover{background:#f4f1ea}
-  .cat[aria-pressed="true"]{background:#111;color:#fff}
-  .cat .dot{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
-  .cat[aria-pressed="true"] .dot{border-color:rgba(255,255,255,.5)}
-  .cat .cname{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:600;line-height:1}
-  .cat .cdesc{font-size:12.5px;line-height:1.4;color:#555}
-  .cat[aria-pressed="true"] .cdesc{color:#ddd}
-  .cat .ccount{margin-top:auto;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-  /* sticky filter bar */
-  .bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:12px 0;margin-top:18px}
-  .bar-inner{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  /* one simple list per page: search + who it is for, then the options.
+     The options bar sticks to the top so the customer can switch
+     G.O.A.T / Night / Day / Sweet … any time; nothing repeats below. */
+  .catalogue{margin-top:42px;scroll-margin-top:16px}
+  #cypCatalogue{margin-top:18px}
+  .catalogue .sec{margin-top:0}
+  .list-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .gender-label-text{font-size:13.5px;font-weight:700;color:#555}
+  .option-bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 0;margin-top:12px}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .option-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #111;border-radius:999px;background:#fff;color:#111;padding:9px 15px;font-size:14.5px;font-weight:700;min-height:44px;transition:background .15s ease,color .15s ease,transform .15s ease}
+  .option-chip:hover{background:#f4f1ea}
+  .option-chip:active{transform:scale(.97)}
+  .option-chip[aria-pressed="true"]{background:#111;color:#fff}
+  .option-chip[data-option="goat"][aria-pressed="true"]{color:#E8B93E;border-color:#C9A24D}
+  .option-chip .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+  .option-chip[aria-pressed="true"] .dot{border-color:rgba(255,255,255,.55)}
+  .option-chip .option-count{opacity:.6;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .option-chip:focus-visible{outline:2px solid #111;outline-offset:2px}
+  @media (max-width:640px){
+    .options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .option-chip{justify-content:center;padding:9px 4px;font-size:13.5px;gap:5px}
+    .option-chip .dot{width:10px;height:10px}
+    .option-chip .option-count{font-size:11.5px}
+  }
   .search{flex:1 1 220px}
   .search input{width:100%;min-height:44px;border:1px solid #bbb;border-radius:999px;padding:9px 16px;font-size:15px;background:#fff;color:#111}
   .search input:focus{outline:2px solid #111;outline-offset:1px}
@@ -267,11 +310,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .gender-chip[aria-pressed="true"]{background:#111;color:#fff}
   .gender-chip:focus-visible{outline:2px solid #111;outline-offset:2px}
   .gender-chip .gender-count{opacity:.6;font-weight:700;margin-left:2px;font-variant-numeric:tabular-nums}
-  .status{font-size:15px;color:#333;margin:22px 0 4px}
+  .status{font-size:15px;color:#333;margin:22px 0 16px;scroll-margin-top:76px}
+  @media (max-width:640px){.status{scroll-margin-top:168px}}
   .status strong{font-family:"Playfair Display",Georgia,serif;font-size:22px;color:#111}
   .note{font-size:13.5px;color:#666;margin:0 0 18px;line-height:1.5}
-  .scent-sec{scroll-margin-top:84px;margin-top:40px}
-  .scent-sec .sec{margin-top:0}
   #userReviews{scroll-margin-top:84px;margin-top:44px}
   /* grid */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
@@ -343,7 +385,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 
   /* perfume detail page (opens over the catalogue; back returns to the
      same place, with search and filters untouched) */
-  .pd{position:fixed;inset:0;z-index:90;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+  .pd{position:fixed;inset:0;z-index:90;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;scroll-snap-type:y proximity;scroll-padding-top:66px}
   .pd.open{display:block}
   .pd-top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8}
   .pd-top-in{max-width:980px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -368,17 +410,34 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd-sec{margin-top:38px}
   .pd-sec>h3{font-family:"Playfair Display",Georgia,serif;font-size:26px;font-weight:600;margin:0 0 4px}
   .pd-sec-sub{font-size:14px;color:#666;margin:0 0 16px}
-  .pd-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .pd-note{padding:2px 0}
-  .pd-note h4{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;margin:0 0 2px;color:#111}
-  .pd-note .pd-when{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:14px;color:#888;margin:0 0 13px}
-  .pd-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .pd-chip{background:#fff;border:1px solid #e8e0cc;border-radius:999px;padding:7px 14px;font-size:14px;color:#222;box-shadow:0 3px 10px rgba(17,17,17,.06)}
+  /* swipe/scroll pages: Page 1 bottle, Page 2 Top notes, Page 3 Heart
+     notes, Page 4 Base notes — each one screen, snapping gently as the
+     customer swipes or scrolls; accords + Best for normal below */
+  .pd-page{min-height:calc(100dvh - 152px);display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start;padding:14px 0 26px}
+  .pd-scroll-hint{margin:22px 0 0;text-align:center;font-size:13.5px;font-weight:700;letter-spacing:.06em;color:#8A6D1F}
+  .pd-scroll-hint span{display:inline-block;animation:pdHint 1.8s ease-in-out infinite}
+  @keyframes pdHint{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  .pd-note-page{text-align:center;align-items:center}
+  .pd-note-page .pd-page-eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#8A6D1F;margin:0 0 6px}
+  .pd-note-page h3{font-family:"Playfair Display",Georgia,serif;font-size:clamp(32px,6vw,44px);font-weight:600;margin:0;color:#111}
+  .pd-note-page .pd-when{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:17px;color:#888;margin:6px 0 30px}
+  .pd-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,150px));justify-content:center;gap:14px;width:100%;max-width:680px}
+  .pd-chip{display:flex;flex-direction:column;align-items:center;gap:11px;background:#fff;border:1px solid #e8e0cc;border-radius:24px;padding:18px 10px 15px;font-size:15px;font-weight:600;color:#222;box-shadow:0 6px 18px rgba(17,17,17,.07);text-align:center}
+  .pd-chip img{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #f3ead2;background:#faf7ef}
+  .pd-chip-fallback{width:88px;height:88px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-family:"Playfair Display",Georgia,serif;font-size:36px;font-weight:600;color:#8A6D1F;border:2px solid #f3ead2}
+  .pd-dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
+  .pd-dot{width:26px;height:26px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .pd-dot i{display:block;width:8px;height:8px;border-radius:50%;background:#d8cfb8;transition:all .3s ease}
+  .pd-dot.active i{width:10px;height:26px;border-radius:999px;background:#8A6D1F}
+  .pd-dot:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:999px}
   .pd-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:start}
   .pd-acc{display:flex;align-items:center;gap:12px;margin:0 0 11px}
   .pd-acc-name{flex:0 0 118px;font-size:14px;font-weight:600;color:#222}
   .pd-acc-track{flex:1;height:12px;background:#f1ede2;border-radius:999px;overflow:hidden}
-  .pd-acc-fill{height:100%;border-radius:999px}
+  /* accord bars stay empty until the customer scrolls down to them,
+     then fill one by one, first to last, ~0.7s each (see observer) */
+  .pd-acc-fill{height:100%;border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0ms)}
+  .pd-accords.in .pd-acc-fill{transform:scaleX(1)}
   .pd-best{display:flex;flex-wrap:wrap;gap:8px}
   .pd-best-item{display:inline-flex;align-items:center;gap:8px;border:1px solid #e8e0cc;border-radius:999px;padding:10px 17px 10px 13px;font-size:14.5px;font-weight:600;background:#fff;box-shadow:0 3px 10px rgba(17,17,17,.06)}
   .pd-best-item svg{flex:none;color:#8A6D1F}
@@ -390,11 +449,20 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd-wa svg{flex:none}
   .pd-back:focus-visible,.pd-wa:focus-visible,.bottle-btn:focus-visible,.pname-btn:focus-visible{outline:2px solid #111;outline-offset:2px}
   @media (max-width:760px){
-    .pd-in{padding:16px 16px 24px}
-    .pd-hero{grid-template-columns:1fr;gap:22px}
-    .pd-panel{padding:18px 12px 12px}
-    .pd-panel img{height:min(58vh,440px)}
-    .pd-notes{grid-template-columns:1fr}
+    .pd-in{padding:10px 16px 24px}
+    .pd-page{min-height:calc(100dvh - 148px);padding:8px 0 18px}
+    .pd-hero{grid-template-columns:1fr;gap:16px}
+    .pd-panel{padding:14px 12px 10px}
+    .pd-panel img{height:min(34dvh,320px)}
+    .pd-name{font-size:34px}
+    .pd-inspired{font-size:17px;margin:7px 0 11px}
+    .pd-pills{margin:0 0 12px}
+    .pd-desc{font-size:15px;line-height:1.55}
+    .pd-scroll-hint{margin-top:14px}
+    .pd-chips{grid-template-columns:repeat(auto-fit,minmax(96px,118px));gap:11px}
+    .pd-chip{padding:14px 7px 12px;font-size:14px;border-radius:20px}
+    .pd-chip img,.pd-chip-fallback{width:72px;height:72px}
+    .pd-dots{right:6px}
     .pd-cols{grid-template-columns:1fr;gap:8px}
     .pd-acc-name{flex-basis:104px}
     .pd-brand{font-size:16px}
@@ -407,11 +475,20 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      accord bars fill one by one, Best for, WhatsApp. All of it is
      switched off for prefers-reduced-motion. */
   @keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-  @keyframes bottleIn{from{transform:rotateY(-10deg) scale(.96)}to{transform:none}}
+  /* each bottle pops up gently as its card scrolls into view, with a
+     soft glow in that perfume's own liquid colour, then settles */
+  @keyframes bottleIn{
+    0%{opacity:0;transform:translateY(20px) scale(.9) rotateY(-8deg);filter:drop-shadow(0 14px 22px rgba(201,162,77,.45));filter:drop-shadow(0 14px 22px color-mix(in srgb,var(--liquid,#C9A24D) 50%,transparent))}
+    60%{opacity:1;transform:translateY(-3px) scale(1.03) rotateY(2deg);filter:drop-shadow(0 10px 18px rgba(201,162,77,.35));filter:drop-shadow(0 10px 18px color-mix(in srgb,var(--liquid,#C9A24D) 40%,transparent))}
+    100%{opacity:1;transform:none;filter:drop-shadow(0 0 0 rgba(201,162,77,0))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html.anim .card.in,html.anim .card.in .bottle img{animation:none}
+  }
   html.anim .card.in{animation:cardIn .65s cubic-bezier(.22,1,.36,1) backwards}
   html.anim .card .bottle{perspective:700px}
   html.anim .card .bottle img{transition:transform .45s cubic-bezier(.22,1,.36,1)}
-  html.anim .card.in .bottle img{animation:bottleIn .8s cubic-bezier(.22,1,.36,1) backwards}
+  html.anim .card.in .bottle img{animation:bottleIn .75s cubic-bezier(.22,1,.36,1) backwards}
   @media (hover:hover){
     html.anim .card.in:hover .bottle img{transform:rotateY(5deg) translateY(-3px)}
   }
@@ -428,14 +505,18 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd.open .pd-panel img{animation:pdBottle .95s cubic-bezier(.22,1,.36,1) both,pdFloat 4.2s ease-in-out 1.15s infinite alternate}
   .pd.open h2.pd-name{animation:pdName .8s cubic-bezier(.22,1,.36,1) both;animation-delay:380ms}
   .pd.open .pd-rise{animation:pdRise .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
-  .pd.open .pd-chip{animation:pdChip .45s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
-  .pd.open .pd-acc-fill{animation:pdFill .75s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+  /* note pictures pop one by one when their page is swiped/scrolled to */
+  .pd-note-page:not(.in) .pd-chip{opacity:0}
+  .pd.open .pd-note-page.in .pd-chip{animation:pdChip .5s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
   .pd.open .pd-foot{animation:pdRise .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,1900ms)}
   @media (prefers-reduced-motion:reduce){
     html.anim .card.in,html.anim .card.in .bottle img{animation:none}
     html.anim .card .bottle img{transition:none}
     .pd.open .pd-panel,.pd.open .pd-panel::before,.pd.open .pd-panel img,.pd.open .pd-rise,
-    .pd.open .pd-name,.pd.open .pd-chip,.pd.open .pd-acc-fill,.pd.open .pd-foot{animation:none}
+    .pd.open .pd-name,.pd.open .pd-chip,.pd.open .pd-foot,.pd-scroll-hint span{animation:none}
+    .pd-note-page:not(.in) .pd-chip{opacity:1}
+    .pd-acc-fill{transition:none}
+    .pd{scroll-snap-type:none}
   }
   /* ===== Interested blast: tapping Interested (card, detail or quiz)
      celebrates first — an elegant soft perfume mist cloud expands
@@ -539,21 +620,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     .quiz-grid{grid-template-columns:repeat(2,1fr);gap:12px}
   }
   @media (prefers-reduced-motion:reduce){.quiz-entry .quiz-chev{transition:none}}
-  /* choose your perfume */
-  .choose{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
-  .choose-item{border:1px solid #111;border-radius:14px;background:#fff;overflow:hidden}
-  .choose-item.goat{border-color:#C9A24D}
-  .choose-head{width:100%;display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:0;padding:16px;text-align:left}
-  .choose-item.goat .choose-head{background:#111;color:#fff}
-  .choose-item.open .choose-head{background:#111;color:#fff}
-  .choose-head .cdot{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
-  .choose-item.open .choose-head .cdot,.choose-item.goat .choose-head .cdot{border-color:rgba(255,255,255,.5)}
-  .choose-name{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:600;line-height:1.1}
-  .choose-count{margin-left:auto;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;white-space:nowrap}
-  .choose-chev{font-size:22px;line-height:1;flex:none}
-  .choose-panel{display:none;padding:16px;border-top:1px solid #e3e0d8}
-  .choose-item.open .choose-panel{display:block}
-  #cypResults{margin-top:14px}
   #cypEmpty{margin-top:14px}
   .empty{display:none;text-align:center;padding:56px 20px;border:1px dashed #bbb;border-radius:18px;color:#444}
   .empty.show{display:block}
@@ -561,22 +627,18 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   footer{margin-top:48px;border-top:1px solid #111;padding-top:16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#555}
   footer .fbrand{font-family:"Playfair Display",Georgia,serif;letter-spacing:.14em;color:#111;font-size:15px}
   @media (max-width:760px){
-    .cats{grid-template-columns:repeat(2,1fr)}
-    .cat{min-height:104px}
     .search{max-width:none;margin-left:0;flex-basis:100%}
     .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
     .card{padding:16px 12px 12px}
     .bottle img{height:186px}
     .pname{font-size:19px}
-    .choose-panel{padding:12px}
-    .choose-name{font-size:20px}
     .reviews{padding:16px}
     .review-grid{grid-template-columns:1fr;gap:18px}
     .review-send{align-self:stretch}
     .brand{font-size:16px;top:20px}
     h1{margin-top:34px}
   }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cat{transition:none}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.option-chip{transition:none}}
 
   /* ===== OPENING LOADER: blank pure-white screen — RAHMANÉ large serif
      letterspaced fading in at the centre, then "Welcome", a thin gold
@@ -585,7 +647,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      percentage counts 0–100% (~1.5s, shorter for a shared perfume
      link), and "Luxury not just in name" italic at the bottom centre.
      The loader then fades/slides away while the catalogue rises in:
-     header first, then the quiz tile and category tiles one by one,
+     header first, then the quiz tile and option chips one by one,
      cards revealing as before. Shows once per session (see <head>);
      a festival welcome, if one is running, appears right after the
      loader and still leaves on its usual timing, so the two together
@@ -688,22 +750,17 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   html.intro-reveal header .sec-sub{animation:introHead .75s cubic-bezier(.22,1,.36,1) .29s both}
   html.intro-reveal header .back-link{animation:introHead .75s cubic-bezier(.22,1,.36,1) .35s both}
   html.intro-reveal .quiz-entry{animation:introHead .75s cubic-bezier(.22,1,.36,1) .34s both}
-  html.intro-reveal .bar{animation:introHead .7s cubic-bezier(.22,1,.36,1) .3s both}
-  html.intro-reveal .cat{animation:introHead .7s cubic-bezier(.22,1,.36,1) both}
-  html.intro-reveal .cat:nth-child(1){animation-delay:.42s}
-  html.intro-reveal .cat:nth-child(2){animation-delay:.5s}
-  html.intro-reveal .cat:nth-child(3){animation-delay:.58s}
-  html.intro-reveal .cat:nth-child(4){animation-delay:.66s}
-  html.intro-reveal .cat:nth-child(5){animation-delay:.74s}
-  html.intro-reveal .cat:nth-child(6){animation-delay:.82s}
-  html.intro-reveal .choose-item{animation:introHead .7s cubic-bezier(.22,1,.36,1) both}
-  html.intro-reveal .choose-item:nth-child(1){animation-delay:.4s}
-  html.intro-reveal .choose-item:nth-child(2){animation-delay:.48s}
-  html.intro-reveal .choose-item:nth-child(3){animation-delay:.56s}
-  html.intro-reveal .choose-item:nth-child(4){animation-delay:.64s}
-  html.intro-reveal .choose-item:nth-child(5){animation-delay:.72s}
-  html.intro-reveal .choose-item:nth-child(6){animation-delay:.8s}
-  html.intro-reveal .choose-item:nth-child(n+7){animation-delay:.88s}
+  html.intro-reveal .option-bar{animation:introHead .7s cubic-bezier(.22,1,.36,1) .3s both}
+  html.intro-reveal .option-chip{animation:introHead .7s cubic-bezier(.22,1,.36,1) both}
+  html.intro-reveal .option-chip:nth-child(1){animation-delay:.4s}
+  html.intro-reveal .option-chip:nth-child(2){animation-delay:.46s}
+  html.intro-reveal .option-chip:nth-child(3){animation-delay:.52s}
+  html.intro-reveal .option-chip:nth-child(4){animation-delay:.58s}
+  html.intro-reveal .option-chip:nth-child(5){animation-delay:.64s}
+  html.intro-reveal .option-chip:nth-child(6){animation-delay:.7s}
+  html.intro-reveal .option-chip:nth-child(7){animation-delay:.76s}
+  html.intro-reveal .option-chip:nth-child(8){animation-delay:.82s}
+  html.intro-reveal .option-chip:nth-child(9){animation-delay:.88s}
   @media (prefers-reduced-motion:reduce){
     .intro-in::before,.intro-brand,.intro-welcome,.intro-slogan,.intro-rule,.intro-pct,.intro-bottle,
     html.intro-brand-only .intro-brand{animation:none}
@@ -712,8 +769,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     html.intro-reveal header .brand,html.intro-reveal header h1,html.intro-reveal header .lede,
     html.intro-reveal header .cyp-count,html.intro-reveal header .visit-cyp,
     html.intro-reveal header .cyp-note,html.intro-reveal header .sec-sub,
-    html.intro-reveal header .back-link,html.intro-reveal .quiz-entry,html.intro-reveal .bar,
-    html.intro-reveal .cat,html.intro-reveal .choose-item{animation:none}
+    html.intro-reveal header .back-link,html.intro-reveal .quiz-entry,html.intro-reveal .option-bar,
+    html.intro-reveal .option-chip{animation:none}
   }
 
   /* ===== SMOOTH & EASY NAVIGATION: premium motion, never blocking.
@@ -729,12 +786,12 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .toggle{min-height:48px;padding-bottom:8px}
   .search input,.review-form textarea,.review-form input[type="text"],
   .quiz-panel textarea{font-size:16px}
-  .cat:active,.quiz-entry:active,.choose-head:active,.gender-chip:active,
+  .option-chip:active,.quiz-entry:active,.gender-chip:active,
   .tag:active,.toggle:active,.pd-back:active{background:#f4f1ea}
   .interested:active,.quiz-show:active,.review-send:active,
   .festive-enter:active{background:#2a2a2a}
   .bottle-btn:active img,.pname-btn:active{opacity:.82}
-  .quiz-entry,.choose-head,.gender-chip,.tag,.toggle,.interested{
+  .quiz-entry,.gender-chip,.tag,.toggle,.interested{
     transition:background .15s ease,opacity .15s ease}
   #toTop{position:fixed;right:16px;z-index:60;min-height:48px;
     bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -749,7 +806,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   #toTop:focus-visible{outline:2px solid #C9A24D;outline-offset:2px}
   @media (prefers-reduced-motion:reduce){
     #toTop{transform:none;transition:opacity .15s ease,visibility .15s}
-    .quiz-entry,.choose-head,.gender-chip,.tag,.toggle,.interested{transition:none}
+    .quiz-entry,.gender-chip,.tag,.toggle,.interested{transition:none}
   }
 
   /* footer / detail-bottom social: Instagram profile + WhatsApp chat
@@ -1524,37 +1581,40 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <div class="brand">RAHMANÉ</div>
     <div id="mainHead">
       <h1>Find your scent</h1>
-      <p class="lede">Tap <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> to go straight to those perfumes, or search by name or note. Tap any perfume to see its bottle, notes and accords.</p>
+      <p class="lede">One simple list below — tap <strong>G.O.A.T</strong>, <strong>Night</strong>, <strong>Day</strong>, <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> and only those perfumes will show. Tap any perfume to see its bottle, notes and accords.</p>
       <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Choose Your Perfume here — 129 more perfumes</a>
     </div>
     <div id="cypHead">
       <h1>Choose Your Perfume</h1>
       <p class="cyp-count">129 new perfumes</p>
       <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
-      <p class="sec-sub">Search by name or note, or tap a category to expand it and see only those perfumes — choose and order category-wise.</p>
+      <p class="sec-sub">One simple list — tap an option below and only those perfumes will show. Tap any perfume for its details, then Interested on WhatsApp.</p>
       <a class="back-link" href="?">← Back</a>
     </div>
   </header>
 
   <div id="cypView">
-    <div class="bar">
-      <div class="bar-inner">
+    <section class="catalogue" id="cypCatalogue" aria-label="Choose Your Perfume — one simple list">
+      <div class="list-tools">
         <label class="search"><span class="sr" hidden>Search perfumes</span><input id="qCyp" type="search" placeholder="Search a name or note…" autocomplete="off"></label>
         <div class="gender-filter" role="group" aria-label="Filter by who it is for">
-          <button type="button" class="gender-chip" data-gender-filter-cyp="all" aria-pressed="true">All <span class="gender-count">129</span></button>
+          <span class="gender-label-text" aria-hidden="true">For:</span>
+          <button type="button" class="gender-chip" data-gender-filter-cyp="all" aria-pressed="true">Anyone <span class="gender-count">129</span></button>
           <button type="button" class="gender-chip" data-gender-filter-cyp="men" aria-pressed="false">Men <span class="gender-count">115</span></button>
           <button type="button" class="gender-chip" data-gender-filter-cyp="women" aria-pressed="false">Women <span class="gender-count">72</span></button>
           <button type="button" class="gender-chip" data-gender-filter-cyp="unisex" aria-pressed="false">Unisex <span class="gender-count">58</span></button>
         </div>
       </div>
-    </div>
-    <p class="status" id="cypStatus" aria-live="polite" style="display:none"></p>
-    <div id="cypResults"></div>
-    <div class="empty" id="cypEmpty">
-      <p id="cypEmptyMsg">No perfume matches that search.</p>
-      <button type="button" id="clearCyp">Clear search</button>
-    </div>
-    <div class="choose" id="choose"></div>
+      <div class="option-bar">
+        <div class="options" id="cypOptions" role="group" aria-label="Show only these perfumes"></div>
+      </div>
+      <p class="status" id="cypStatus" aria-live="polite"></p>
+      <div id="cypResults"></div>
+      <div class="empty" id="cypEmpty">
+        <p id="cypEmptyMsg">No perfume matches that search.</p>
+        <button type="button" id="clearCyp">Show all perfumes</button>
+      </div>
+    </section>
   </div>
 
   <div id="mainView">
@@ -1631,10 +1691,6 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <div class="quiz-results" id="quizResults" hidden></div>
   </section>
 
-  <h2 class="sec">By scent</h2>
-  <p class="sec-sub">Tap one to go straight to that section.</p>
-  <nav class="cats" id="cats" aria-label="Perfume categories by scent and user reviews"></nav>
-
   <section class="showcase" id="fragranceWeek" aria-labelledby="fragranceWeekH">
     <div class="showcase-head">
       <div>
@@ -1670,24 +1726,29 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     </div>
   </section>
 
-  <div class="bar">
-    <div class="bar-inner">
+  <section class="catalogue" id="available" aria-labelledby="availableH">
+    <h2 class="sec" id="availableH">Available perfumes</h2>
+    <p class="sec-sub">One simple list. Tap an option — only those perfumes will show.</p>
+    <div class="list-tools">
       <label class="search"><span class="sr" hidden>Search perfumes</span><input id="q" type="search" placeholder="Search a name or note…" autocomplete="off"></label>
-        <div class="gender-filter" role="group" aria-label="Filter by who it is for">
-          <button type="button" class="gender-chip" data-gender-filter-front="all" aria-pressed="true">All <span class="gender-count">62</span></button>
-          <button type="button" class="gender-chip" data-gender-filter-front="men" aria-pressed="false">Men <span class="gender-count">38</span></button>
-          <button type="button" class="gender-chip" data-gender-filter-front="women" aria-pressed="false">Women <span class="gender-count">48</span></button>
-          <button type="button" class="gender-chip" data-gender-filter-front="unisex" aria-pressed="false">Unisex <span class="gender-count">24</span></button>
-        </div>
+      <div class="gender-filter" role="group" aria-label="Filter by who it is for">
+        <span class="gender-label-text" aria-hidden="true">For:</span>
+        <button type="button" class="gender-chip" data-gender-filter-front="all" aria-pressed="true">Anyone <span class="gender-count">62</span></button>
+        <button type="button" class="gender-chip" data-gender-filter-front="men" aria-pressed="false">Men <span class="gender-count">38</span></button>
+        <button type="button" class="gender-chip" data-gender-filter-front="women" aria-pressed="false">Women <span class="gender-count">48</span></button>
+        <button type="button" class="gender-chip" data-gender-filter-front="unisex" aria-pressed="false">Unisex <span class="gender-count">24</span></button>
+      </div>
     </div>
-  </div>
-
-  <p class="status" id="status" aria-live="polite"></p>
-  <div id="sections"></div>
-  <div class="empty" id="empty">
-    <p id="emptyMsg">No perfume matches that search.</p>
-    <button type="button" id="clear">Clear search</button>
-  </div>
+    <div class="option-bar">
+      <div class="options" id="frontOptions" role="group" aria-label="Show only these perfumes"></div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div id="frontResults"></div>
+    <div class="empty" id="empty">
+      <p id="emptyMsg">No perfume matches that search.</p>
+      <button type="button" id="clear">Show all perfumes</button>
+    </div>
+  </section>
 
     <section class="reviews" id="userReviews" aria-labelledby="reviewsHeading">
       <div class="review-grid">
@@ -1743,6 +1804,21 @@ var CATS = [
 ];
 var PICKS = [
   {id:"goat", name:"G.O.A.T", desc:"Greatest Of All Time — the perfumes customers choose most.", cls:"goat"}
+];
+/* The one row of options at the top of each list (Abdul): tap one and
+   only those perfumes show — no category sections below, no second
+   filter. Day = office / casual / outings perfumes; Night = night
+   perfumes (a versatile perfume can be both). */
+var OPTIONS = [
+  {id:"all",    name:"All",     color:"#111111"},
+  {id:"goat",   name:"G.O.A.T", color:"#C9A24D"},
+  {id:"night",  name:"Night",   color:"#1E3A5F"},
+  {id:"day",    name:"Day",     color:"#E9B44C"},
+  {id:"sweet",  name:"Sweet",   color:"#E0A526"},
+  {id:"floral", name:"Floral",  color:"#D77A92"},
+  {id:"fresh",  name:"Fresh",   color:"#2E9BC6"},
+  {id:"oud",    name:"Oud",     color:"#6E1423"},
+  {id:"musk",   name:"Musk",    color:"#C9A876"}
 ];
 /* G.O.A.T perfumes, in the order Abdul listed them (RAHMANÉ names). */
 var GOAT_ORDER = ["TROPICAL FIG","PRO LEAGUE","GOLDEN BOUQUET","AZURE ABYSS","CRIMSON AMBER","CUIR NOIR","SACRED EMBER","ROSE NOCTURNE","VELVET HIBISCUS","MIDNIGHT COFFEE","OCEAN VICTORY","TOFFEE EMBER","WHITE VEIL","TIGER EYE","CUPID ARROW","SHADOW PLAY","SMOKED OUD","PARISIAN CHIC","GOLD BAR","ARABIAN DATE","WILD STRAWBERRY","PISTACHIO CREAM","PEAR NOIR","MARACUJA"];
@@ -1958,6 +2034,9 @@ var query = "";
    gender field (p[11]). */
 var frontGender = "all";
 var cypGender = "all";
+/* Selected option per list: one of OPTIONS ("all" shows everything). */
+var frontOption = "all";
+var cypOption = "all";
 function genderMatches(p, filter){
   if(filter === "all") return true;
   if(filter === "unisex") return p[11] === "unisex";
@@ -2002,11 +2081,13 @@ paintGenderCounts("data-gender-filter-cyp", CYP_LIST);
 var IS_CYP = document.documentElement.classList.contains("cyp-view");
 function matches(p,id){
   if(id==="all") return true;
+  if(id==="day")
+    return p[7].indexOf("office")>-1 || p[7].indexOf("casual")>-1 || p[7].indexOf("outings")>-1;
   return p[2].indexOf(id)>-1 || p[7].indexOf(id)>-1;
 }
 function count(id, list){ return list.filter(function(p){return matches(p,id)}).length; }
 function catName(id){
-  var all = CATS.concat(PICKS).concat(OCCS);
+  var all = OPTIONS.concat(CATS).concat(PICKS).concat(OCCS);
   for(var i=0;i<all.length;i++) if(all[i].id===id) return all[i].name;
   return "All";
 }
@@ -2030,30 +2111,62 @@ function scrollToId(id){
 function clearSearch(){
   query = "";
   document.getElementById("q").value = "";
-  renderSections();
+  renderFrontList();
 }
-function renderTiles(){
-  var tiles = CATS.map(function(c){
-    return '<button type="button" class="cat" data-scroll="sec-'+c.id+'">'
-      + '<span class="dot" style="background:'+c.color+'"></span>'
-      + '<span class="cname">'+c.name+'</span>'
-      + '<span class="cdesc">'+c.desc+'</span>'
-      + '<span class="ccount">'+count(c.id, FRONT)+' perfumes</span></button>';
-  });
-  tiles.push('<button type="button" class="cat" data-scroll="userReviews">'
-    + '<span class="dot" style="background:#C9A24D"></span>'
-    + '<span class="cname">User Reviews</span>'
-    + '<span class="cdesc">Read reviews or write your own</span>'
-    + '<span class="ccount">Read &amp; write</span></button>');
-  document.getElementById("cats").innerHTML = tiles.join("");
-  var btns = document.querySelectorAll("[data-scroll]");
+/* The options row, built once per list. Counts follow the For:
+   (Anyone/Men/Women/Unisex) choice, so a count always matches what
+   tapping that option shows. */
+function buildOptions(containerId, isCyp){
+  var box = document.getElementById(containerId);
+  box.innerHTML = OPTIONS.map(function(o){
+    return '<button type="button" class="option-chip" data-option="'+o.id+'" aria-pressed="'
+      + ((isCyp ? cypOption : frontOption) === o.id ? "true" : "false") + '">'
+      + '<span class="dot" style="background:'+o.color+'"></span>' + o.name
+      + ' <span class="option-count"></span></button>';
+  }).join("");
+  var btns = box.querySelectorAll("[data-option]");
   for(var i=0;i<btns.length;i++){
     btns[i].addEventListener("click", function(){
-      var id = this.dataset.scroll;
-      if(id !== "userReviews" && query) clearSearch();
-      scrollToId(id);
+      selectOption(isCyp, this.dataset.option, true);
     });
   }
+  paintOptions(containerId, isCyp);
+}
+function paintOptions(containerId, isCyp){
+  var list = isCyp ? CYP_LIST : FRONT;
+  var gender = isCyp ? cypGender : frontGender;
+  var selected = isCyp ? cypOption : frontOption;
+  var btns = document.getElementById(containerId).querySelectorAll("[data-option]");
+  for(var i=0;i<btns.length;i++){
+    var id = btns[i].dataset.option;
+    btns[i].setAttribute("aria-pressed", id === selected ? "true" : "false");
+    btns[i].querySelector(".option-count").textContent =
+      list.filter(function(p){ return matches(p,id) && genderMatches(p,gender); }).length;
+  }
+}
+function selectOption(isCyp, id, scroll){
+  if(isCyp){ cypOption = id; paintOptions("cypOptions", true); renderCypList(); }
+  else { frontOption = id; paintOptions("frontOptions", false); renderFrontList(); }
+  if(scroll) scrollToId(isCyp ? "cypStatus" : "status");
+}
+function optionList(list, option, gender){
+  var matched = list.filter(function(p){
+    return matches(p, option) && genderMatches(p, gender) && perfumeMatchesQuery(p);
+  });
+  if(option === "goat")
+    matched = matched.slice().sort(function(a,b){
+      return GOAT_ORDER.indexOf(a[0]) - GOAT_ORDER.indexOf(b[0]);
+    });
+  return matched;
+}
+function listStatusHTML(option, matched, gender){
+  var name = option === "all" ? "All perfumes" : catName(option) + " perfumes";
+  var html = "<strong>" + name + "</strong> &nbsp;·&nbsp; "
+    + matched.length + (matched.length === 1 ? " perfume" : " perfumes");
+  if(query) html += ' matching \u201c' + esc(query) + '\u201d';
+  if(gender !== "all") html += " &nbsp;·&nbsp; " + genderFilterDesc(gender);
+  html += " — tap any perfume for its notes.";
+  return html;
 }
 function normalizeSearch(s){
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['\u2019]/g,"");
@@ -2062,37 +2175,25 @@ function perfumeMatchesQuery(p){
   if(!query) return true;
   /* p[10] is the original ("inspired by") name, so searching e.g.
      "Baccarat Rouge 540" or "CR7" finds the RAHMANÉ perfume too. */
-  var hay = normalizeSearch(p[0]+" "+p[10]+" "+(p[7].indexOf("goat")>-1 ? "goat greatest of all time " : "")+p[3]+" "+p[4]+" "+p[5]+" "+p[6]+" "+p[2].join(" ")+" "+p[7].map(catName).join(" "));
+  var hay = normalizeSearch(p[0]+" "+p[10]+" "+(p[7].indexOf("goat")>-1 ? "goat greatest of all time " : "")+(matches(p,"day") ? "day daytime " : "")+(matches(p,"night") ? "night nighttime " : "")+p[3]+" "+p[4]+" "+p[5]+" "+p[6]+" "+p[2].join(" ")+" "+p[7].map(catName).join(" "));
   return hay.indexOf(normalizeSearch(query))>-1;
 }
-function renderSections(){
-  var matched = FRONT.filter(function(p){
-    return perfumeMatchesQuery(p) && genderMatches(p, frontGender);
-  });
-  document.getElementById("status").innerHTML = query
-    ? "<strong>Search</strong> &nbsp;·&nbsp; "+matched.length+(matched.length===1?" perfume":" perfumes")+' match \u201c'+esc(query)+'\u201d'
-      + (frontGender === "all" ? "" : " &nbsp;·&nbsp; "+genderFilterDesc(frontGender))
-    : frontGender === "all"
-      ? "<strong>"+FRONT.length+" perfumes</strong> &nbsp;·&nbsp; grouped by scent — a perfume can appear in more than one section."
-      : "<strong>"+matched.length+(matched.length===1?" perfume":" perfumes")+"</strong> &nbsp;·&nbsp; "+genderFilterDesc(frontGender)+" — grouped by scent.";
+/* Available perfumes: ONE single list. The selected option decides
+   which perfumes show — each perfume appears once, no repeated
+   category sections below. */
+function renderFrontList(){
+  var matched = optionList(FRONT, frontOption, frontGender);
+  document.getElementById("status").innerHTML =
+    listStatusHTML(frontOption, matched, frontGender);
   document.getElementById("emptyMsg").textContent = query
     ? "No perfume matches that search."
-    : "No perfumes match this filter.";
-  document.getElementById("clear").textContent = query ? "Clear search" : "Clear filter";
-  var html = "";
-  CATS.forEach(function(c){
-    var list = matched.filter(function(p){ return p[2].indexOf(c.id)>-1; });
-    if(!list.length) return;
-    html += '<section class="scent-sec" id="sec-'+c.id+'" aria-labelledby="sec-'+c.id+'-h">'
-      + '<h2 class="sec" id="sec-'+c.id+'-h">'+c.name+'</h2>'
-      + '<p class="sec-sub">'+c.desc+' — '+list.length+(list.length===1?" perfume":" perfumes")+'.</p>'
-      + '<div class="grid">'+list.map(function(p){ return cardHTML(p,false); }).join("")+'</div>'
-      + '</section>';
-  });
-  document.getElementById("empty").className = "empty" + (html ? "" : " show");
-  var sections = document.getElementById("sections");
-  sections.innerHTML = html;
-  bindCards(sections, false);
+    : "No perfumes match this option.";
+  document.getElementById("empty").className = "empty" + (matched.length ? "" : " show");
+  var results = document.getElementById("frontResults");
+  results.innerHTML = matched.length
+    ? '<div class="grid">'+matched.map(function(p){ return cardHTML(p,false); }).join("")+'</div>'
+    : "";
+  bindCards(results, false);
 }
 
 /* showCharges: the additional-charges note appears only on Choose Your Perfume cards, never on the main list. */
@@ -2103,7 +2204,7 @@ function cardHTML(p, showCharges){
     }).join("");
     var bestfor = p[7].filter(function(id){return id!=="goat"}).map(catName).join(" · ");
     var badge = p[7].indexOf("goat")>-1 ? '<span class="badge">★ G.O.A.T</span>' : "";
-    return '<article class="card">'
+    return '<article class="card" style="--liquid:'+p[1]+'">'
       + '<button type="button" class="bottle bottle-btn" data-open="'+idx+'" aria-label="View '+esc(p[0])+' — bottle, notes and accords" style="background:radial-gradient(ellipse at 50% 42%,'+tintOf(p[1],0.22)+' 0%,'+tintOf(p[1],0.07)+' 55%,#fff 80%)">'+bottle(p)+'</button>'
       + badge
       + '<h2 class="pname"><button type="button" class="pname-btn" data-open="'+idx+'">'+esc(p[0])+'</button></h2>'
@@ -2159,8 +2260,8 @@ function bindCards(container, inChoose){
   var tags = container.querySelectorAll("[data-tag]");
   for(var j=0;j<tags.length;j++){
     tags[j].addEventListener("click", function(){
-      if(inChoose){ if(query) clearCypSearch(); openChoose(this.dataset.tag, true); }
-      else { if(query) clearSearch(); scrollToId("sec-"+this.dataset.tag); }
+      if(inChoose){ if(query) clearCypSearch(); selectOption(true, this.dataset.tag, true); }
+      else { if(query) clearSearch(); selectOption(false, this.dataset.tag, true); }
     });
   }
 }
@@ -2345,52 +2446,200 @@ function detailDescription(p){
   if(occs.length) text += " Best for " + joinAnd(occs) + ".";
   return text;
 }
+/* Real physical picture for each note, so a customer who does not know
+   the word still understands the smell: Lemon shows a real half lemon,
+   Vanilla shows vanilla pods, Rose a real rose, Oud real oud wood.
+   One small round photo per common ingredient lives in assets/notes/
+   and is reused across all 191 perfumes (only the few pictures on the
+   open perfume load). Rare or synthetic notes with no honest real
+   picture get an elegant initial instead. Rules run most-specific
+   first: Orange Blossom before Orange, Rosewood is wood, not rose. */
+var NOTE_IMAGES = [
+  [/vanilla|vanille/, "vanilla"],
+  [/orange blossom|orange flower|neroli/, "orange-blossom"],
+  [/pink pepper/, "pink-pepper"],
+  [/rosewood|palisander|amberwood|georgywood/, "woody"],
+  [/cotton flower/, "musk"],
+  [/fig leaf|violet leaf/, "green-leaves"],
+  [/coconut/, "coconut"],
+  [/water lily/, "lotus"],
+  [/lily-of-the-valley/, "lily-valley"],
+  [/black ?currant|cassis/, "blackcurrant"],
+  [/agarwood|\boud\b/, "oud"],
+  [/sandalwood/, "sandalwood"],
+  [/cedar/, "cedar"],
+  [/patchouli/, "patchouli"],
+  [/bergamot/, "bergamot"],
+  [/lemon|cedrat|citron|yuzu/, "lemon"],
+  [/grapefruit/, "grapefruit"],
+  [/\blime\b/, "lime"],
+  [/mandarin|orange|tangerine|clementine|citrus/, "orange"],
+  [/apple/, "apple"],
+  [/\bpear\b/, "pear"],
+  [/apricot/, "apricot"],
+  [/peach/, "peach"],
+  [/plum/, "plum"],
+  [/pineapple/, "pineapple"],
+  [/mango/, "mango"],
+  [/strawberry/, "strawberry"],
+  [/blackberry/, "blackberry"],
+  [/red currant/, "red-currant"],
+  [/cherry/, "cherry"],
+  [/pomegranate/, "pomegranate"],
+  [/raspberry|red berries/, "raspberry"],
+  [/\bfig\b/, "fig"],
+  [/litchi|lychee/, "lychee"],
+  [/melon/, "melon"],
+  [/tropical|passionfruit|fruity|dried fruits|\bfruits\b/, "fruity"],
+  [/\brose\b|rose petal/, "rose"],
+  [/jasmine/, "jasmine"],
+  [/lavender/, "lavender"],
+  [/violet/, "violet"],
+  [/iris|orris/, "iris"],
+  [/tuberose/, "tuberose"],
+  [/ylang/, "ylang"],
+  [/geranium|pelargonium/, "geranium"],
+  [/peony/, "peony"],
+  [/gardenia/, "gardenia"],
+  [/freesia/, "freesia"],
+  [/magnolia/, "magnolia"],
+  [/hibiscus/, "hibiscus"],
+  [/orchid/, "orchid"],
+  [/lotus/, "lotus"],
+  [/lily/, "lily"],
+  [/tonka|coumarin/, "tonka"],
+  [/caramel|toffee|praline/, "caramel"],
+  [/coffee/, "coffee"],
+  [/cacao|cocoa|chocolate/, "cacao"],
+  [/hazelnut/, "hazelnut"],
+  [/pistachio/, "pistachio"],
+  [/chestnut/, "chestnut"],
+  [/sesame/, "sesame"],
+  [/almond/, "almond"],
+  [/honey|beeswax/, "honey"],
+  [/sugar|cotton candy|candy|loukhoum/, "sugar"],
+  [/marshmallow/, "marshmallow"],
+  [/whipped cream|\bcream\b|\bmilk\b|ice cream|lactonic/, "cream"],
+  [/cardamom/, "cardamom"],
+  [/cinnamon/, "cinnamon"],
+  [/ginger/, "ginger"],
+  [/saffron/, "saffron"],
+  [/nutmeg/, "nutmeg"],
+  [/clove/, "clove"],
+  [/mint/, "mint"],
+  [/sage/, "sage"],
+  [/vetiver/, "vetiver"],
+  [/oakmoss|oak moss|\bmoss\b|evernyl/, "oakmoss"],
+  [/ambergris|ambroxan|ambrofix/, "ambergris"],
+  [/incense|frankincense|olibanum/, "incense"],
+  [/labdanum|benzoin|myrrh|elemi|styrax|opoponax|balsam|resin|cistus|galbanum/, "resin"],
+  [/amber/, "amber"],
+  [/musk|ambrette|cashmeran/, "musk"],
+  [/leather|suede/, "leather"],
+  [/tobacco/, "tobacco"],
+  [/\brum\b|cognac|whiskey|boozy/, "rum"],
+  [/sea|marine|aquatic|calone|salt|ozonic|watery|water notes/, "sea"],
+  [/pepper/, "black-pepper"],
+  [/coriander|cumin|anise|caraway|pimento|allspice|chili|spic/, "spices"],
+  [/rosemary|basil|thyme|tarragon|oregano|bay leaf|artemisia|absinthe|vervain|buchu|mate|\btea\b|davana|juniper|petitgrain|myrtle|angelica/, "green-leaves"],
+  [/wood|woody|birch|guaiac|akigalawood|cashmere|palo santo|driftwood|\boak\b|pine|fir|cypress/, "woody"],
+  [/floral|flower|blossom|heliotrope|mimosa|carnation|narcissus|honeysuckle|wisteria|champaca|tiare|cyclamen|hyacinth|marigold|immortelle|osmanthus|hawthorn|chamomile|broom/, "floral"],
+  [/green|leaf|leaves|grass|\bivy\b|papyrus/, "green-leaves"]
+];
+function noteImage(name){
+  var n = name.toLowerCase();
+  for(var i = 0; i < NOTE_IMAGES.length; i++)
+    if(NOTE_IMAGES[i][0].test(n)) return "assets/notes/" + NOTE_IMAGES[i][1] + ".jpg";
+  return null;
+}
 var detailOpen = false, detailScrollY = 0, detailTrigger = null, detailPushed = false;
+var detailObserver = null;
+/* Pages + accords reveal only when the customer reaches them: note
+   pictures pop one by one on their page, accord bars fill first to
+   last (~0.7s each) once the accords section is scrolled into view.
+   Dots show the current page and tap to jump to a page. */
+function setupDetailPages(){
+  var pd = document.getElementById("perfumeDetail");
+  var pages = Array.prototype.slice.call(pd.querySelectorAll("[data-pd-page]"));
+  var dots = Array.prototype.slice.call(pd.querySelectorAll("[data-pd-dot]"));
+  var accords = pd.querySelector(".pd-accords");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  dots.forEach(function(dot, i){
+    dot.addEventListener("click", function(){
+      if(pages[i]) pages[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
+  });
+  if(detailObserver) detailObserver.disconnect();
+  if(!("IntersectionObserver" in window)){
+    pages.forEach(function(pg){ pg.classList.add("in"); });
+    if(accords) accords.classList.add("in");
+    return;
+  }
+  detailObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting) return;
+      if(entry.target === accords){ accords.classList.add("in"); return; }
+      entry.target.classList.add("in");
+      var idx = pages.indexOf(entry.target);
+      dots.forEach(function(dot, i){ dot.classList.toggle("active", i === idx); });
+    });
+  }, { root: pd, threshold: 0.35 });
+  pages.forEach(function(pg){ detailObserver.observe(pg); });
+  if(accords) detailObserver.observe(accords);
+}
 function renderDetail(p){
   var isGoat = p[7].indexOf("goat") > -1;
   var pills = (isGoat ? '<span class="pd-pill goat">★ G.O.A.T</span>' : "")
     + '<span class="pd-pill">' + genderLabel(p) + '</span>'
     + p[2].map(function(id){ return '<span class="pd-pill">' + catName(id) + '</span>'; }).join("");
-  /* Entrance timing: bottle first, words from ~250ms, notes one by one
-     from ~780ms (stagger shrinks when a perfume has many notes, so the
-     whole reveal stays around 2-3 seconds), accord bars fill after the
-     notes, Best for last. The WhatsApp button is usable from the start;
-     it only fades/rises in. */
-  var allNotes = noteList(p[3]).concat(noteList(p[4]), noteList(p[5]));
-  var chipStep = Math.max(70, Math.min(140, Math.round(1050 / Math.max(1, allNotes.length))));
-  var chipAt = 780;
+  /* Swipe/scroll pages: Page 1 bottle + name + inspired by +
+     description, Page 2 Top notes, Page 3 Heart notes, Page 4 Base
+     notes — each note with its real picture, popping one by one when
+     its page is reached. Below the pages, accords + Best for as
+     normal; accord bars fill only when scrolled to, first to last,
+     ~0.7s per bar. WhatsApp button sticky throughout. */
+  var notePages = [
+    ["Top notes", "First smell — what you smell as soon as you spray", noteList(p[3])],
+    ["Heart notes", "After 30 minutes — the middle of the perfume", noteList(p[4])],
+    ["Base notes", "Stays for hours — what remains on your skin", noteList(p[5])]
+  ].filter(function(s){ return s[2].length; });
   var noteSection = function(title, when, notes){
-    if(!notes.length) return "";
-    var sectionAt = Math.max(700, chipAt - 120);
-    var chips = notes.map(function(n){
-      var d = chipAt; chipAt += chipStep;
-      return '<span class="pd-chip" style="--d:' + d + 'ms">' + esc(n) + '</span>';
+    var chips = notes.map(function(n, i){
+      var img = noteImage(n);
+      var pic = img
+        ? '<img src="' + img + '" alt="Real ' + esc(n.toLowerCase()) + '" width="88" height="88" loading="lazy" decoding="async">'
+        : '<span class="pd-chip-fallback" style="background:' + tintOf(p[1], 0.16)
+          + '" aria-hidden="true">' + esc(n.charAt(0)) + '</span>';
+      return '<span class="pd-chip" style="--d:' + (i * 160) + 'ms">' + pic
+        + '<span>' + esc(n) + '</span></span>';
     }).join("");
-    return '<div class="pd-note pd-rise" style="--d:' + sectionAt + 'ms"><h4>' + title
-      + '</h4><p class="pd-when">' + when + '</p>'
-      + '<div class="pd-chips">' + chips + '</div></div>';
+    return '<section class="pd-page pd-note-page" data-pd-page aria-label="' + title + '">'
+      + '<p class="pd-page-eyebrow">Notes</p><h3>' + title + '</h3>'
+      + '<p class="pd-when">' + when + '</p>'
+      + '<div class="pd-chips">' + chips + '</div></section>';
   };
-  var notesHtml = noteSection("Top notes", "First smell", noteList(p[3]))
-    + noteSection("Heart notes", "After 30 minutes", noteList(p[4]))
-    + noteSection("Base notes", "Stays for hours", noteList(p[5]));
-  var accordAt = chipAt + 160;
+  var notesHtml = notePages.map(function(s){ return noteSection(s[0], s[1], s[2]); }).join("");
+  var dotsHtml = '<nav class="pd-dots" aria-label="Perfume pages">'
+    + ["Bottle"].concat(notePages.map(function(s){ return s[0]; })).map(function(label, i){
+        return '<button type="button" class="pd-dot' + (i === 0 ? ' active' : '')
+          + '" data-pd-dot="' + i + '" aria-label="Go to ' + label + ' page"><i></i></button>';
+      }).join("") + '</nav>';
   var accords = p[6].split(" · ");
   var accordBars = accords.map(function(a, i){
     var w = Math.max(38, 100 - i * 13);
-    return '<div class="pd-acc pd-rise" style="--d:' + (accordAt + i * 140) + 'ms">'
+    return '<div class="pd-acc">'
       + '<span class="pd-acc-name">' + esc(a) + '</span>'
       + '<span class="pd-acc-track"><span class="pd-acc-fill" style="display:block;width:' + w
-      + '%;--w:' + w + '%;--d:' + (accordAt + i * 140)
+      + '%;--d:' + (i * 700)
       + 'ms;background:' + (ACCORD_COLORS[a] || p[1]) + '"></span></span></div>';
   }).join("");
-  var bestAt = accordAt + accords.length * 140 + 180;
   var best = p[7].filter(function(id){ return id !== "goat"; }).map(function(id, i){
-    return '<span class="pd-best-item pd-rise" style="--d:' + (bestAt + i * 120) + 'ms">'
+    return '<span class="pd-best-item">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + (OCC_ICONS[id] || OCC_ICONS.casual) + '</svg>' + catName(id) + '</span>';
   }).join("");
-  document.getElementById("pdBody").innerHTML =
-      '<div class="pd-hero">'
+  document.getElementById("pdBody").innerHTML = dotsHtml
+    + '<div class="pd-page" data-pd-page><div class="pd-hero">'
     +   '<div class="pd-panel" style="--glow:' + tintOf(p[1], 0.34) + ';box-shadow:0 22px 50px ' + tintOf(p[1], 0.28) + ';background:linear-gradient(180deg,' + tintOf(p[1], 0.16) + ',' + tintOf(p[1], 0.07) + ')">'
     +     '<img src="' + p[8].replace("assets/bottles/", "assets/bottles-detail/")
     +       '" alt="RAHMANÉ bottle — ' + esc(p[0]) + ' printed on the label, with its coloured liquid" width="340" height="749">'
@@ -2404,18 +2653,17 @@ function renderDetail(p){
     +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>' : '')
     +   '</div>'
     + '</div>'
-    + '<section class="pd-sec"><h3 class="pd-rise" style="--d:660ms">Notes</h3>'
-    +   '<p class="pd-sec-sub pd-rise" style="--d:660ms">What you smell first, then what stays with you.</p>'
-    +   '<div class="pd-notes">' + notesHtml + '</div></section>'
+    + '<p class="pd-scroll-hint pd-rise" style="--d:950ms">Swipe / scroll down for notes <span aria-hidden="true">↓</span></p></div>'
+    + notesHtml
     + '<div class="pd-cols">'
-    +   '<section class="pd-sec"><h3 class="pd-rise" style="--d:' + (accordAt - 120) + 'ms">Main accords</h3>'
-    +     '<p class="pd-sec-sub pd-rise" style="--d:' + (accordAt - 120) + 'ms">The strongest character of this perfume, first.</p>'
+    +   '<section class="pd-sec pd-accords"><h3>Main accords</h3>'
+    +     '<p class="pd-sec-sub">The strongest character of this perfume, first.</p>'
     +     accordBars + '</section>'
-    +   '<section class="pd-sec"><h3 class="pd-rise" style="--d:' + (bestAt - 120) + 'ms">Best for</h3>'
-    +     '<p class="pd-sec-sub pd-rise" style="--d:' + (bestAt - 120) + 'ms">When this perfume feels most at home.</p>'
+    +   '<section class="pd-sec"><h3>Best for</h3>'
+    +     '<p class="pd-sec-sub">When this perfume feels most at home.</p>'
     +     '<div class="pd-best">' + best + '</div></section>'
     + '</div>'
-    + '<div class="social-row pd-social pd-rise" style="--d:' + (bestAt + 260) + 'ms">'
+    + '<div class="social-row pd-social">'
     +   '<a class="social-link" href="https://instagram.com/MAISONRAHMANE" target="_blank" rel="noopener" aria-label="RAHMANÉ on Instagram — @MAISONRAHMANE">'
     +     '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGradPd" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".65" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#igGradPd)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1.25" fill="#fff"/></svg>'
     +     '<span>Instagram</span></a>'
@@ -2423,8 +2671,8 @@ function renderDetail(p){
     +     '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M12 4.6a7.4 7.4 0 0 0-6.35 11.16L4.7 19.4l3.72-.93A7.4 7.4 0 1 0 12 4.6z" fill="#fff"/><path transform="translate(7.1 7.1) scale(.41)" fill="#25D366" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
     +     '<span>WhatsApp</span></a>'
     + '</div>';
-  document.querySelector(".pd-foot").style.setProperty("--d",
-    Math.min(bestAt + 320, 2100) + "ms");
+  document.querySelector(".pd-foot").style.setProperty("--d", "900ms");
+  setupDetailPages();
   document.getElementById("pdFoot").innerHTML =
       '<a class="pd-wa" data-color="' + p[1] + '" href="https://wa.me/919364852049?text='
     + encodeURIComponent("Hi, I'm interested in " + p[0] + " (inspired by " + p[10] + "). What's the price?")
@@ -2493,105 +2741,19 @@ document.addEventListener("keydown", function(e){
   if(detailOpen && e.key === "Escape") document.getElementById("pdBack").click();
 });
 
-/* Choose Your Perfume: expanding categories, G.O.A.T and Winter first. */
-var CHOOSE = [
-  {id:"goat",    name:"G.O.A.T",     color:"#C9A24D"},
-  {id:"winter",  name:"Winter",      color:"#6E1423"},
-  {id:"sweet",   name:"Sweet",       color:"#E0A526"},
-  {id:"floral",  name:"Floral",      color:"#D77A92"},
-  {id:"fresh",   name:"Fresh",       color:"#2E9BC6"},
-  {id:"oud",     name:"Oud",         color:"#4A2C14"},
-  {id:"musk",    name:"Musk",        color:"#C9A876"},
-  {id:"office",  name:"Office Wear", color:"#3E5C76"},
-  {id:"casual",  name:"Casual",      color:"#58A97A"},
-  {id:"party",   name:"Party Wear",  color:"#C2185B"},
-  {id:"outings", name:"Outings",     color:"#E4572E"},
-  {id:"summer",  name:"Best Summer", color:"#2E9BC6"},
-  {id:"night",   name:"Night",       color:"#1E3A5F"}
-];
-var openChooseId = null;
-function renderChoose(){
-  var wasOpen = openChooseId;
-  var filtered = CYP_LIST.filter(function(p){ return genderMatches(p, cypGender); });
-  document.getElementById("choose").innerHTML = CHOOSE.filter(function(c){
-    return count(c.id, filtered) > 0;
-  }).map(function(c){
-    return '<div class="choose-item'+(c.id==="goat"?" goat":"")+'" data-choose-item="'+c.id+'">'
-      + '<button type="button" class="choose-head" data-choose="'+c.id+'" aria-expanded="false">'
-      + '<span class="cdot" style="background:'+c.color+'"></span>'
-      + '<span class="choose-name">'+c.name+'</span>'
-      + '<span class="choose-count">'+count(c.id, filtered)+' perfumes</span>'
-      + '<span class="choose-chev" aria-hidden="true">+</span></button>'
-      + '<div class="choose-panel"><div class="grid"></div></div></div>';
-  }).join("");
-  var heads = document.querySelectorAll("[data-choose]");
-  for(var i=0;i<heads.length;i++){
-    heads[i].addEventListener("click", function(){
-      if(this.parentNode.classList.contains("open")){ closeChooseItems(); return; }
-      openChoose(this.dataset.choose, false);
-    });
-  }
-  openChooseId = null;
-  if(wasOpen && document.querySelector('[data-choose-item="'+wasOpen+'"]'))
-    openChoose(wasOpen, false);
-}
-function closeChooseItems(){
-  openChooseId = null;
-  var items = document.querySelectorAll(".choose-item");
-  for(var k=0;k<items.length;k++){
-    items[k].classList.remove("open");
-    var head = items[k].querySelector(".choose-head");
-    head.setAttribute("aria-expanded","false");
-    head.querySelector(".choose-chev").textContent = "+";
-    items[k].querySelector(".choose-panel .grid").innerHTML = "";
-  }
-}
-function openChoose(id, scroll){
-  closeChooseItems();
-  var item = document.querySelector('[data-choose-item="'+id+'"]');
-  if(!item) return;
-  var list = CYP_LIST.filter(function(p){
-    return matches(p,id) && genderMatches(p, cypGender);
-  });
-  if(id==="goat") list.sort(function(a,b){ return GOAT_ORDER.indexOf(a[0]) - GOAT_ORDER.indexOf(b[0]); });
-  var panelGrid = item.querySelector(".choose-panel .grid");
-  panelGrid.innerHTML = list.map(function(p){ return cardHTML(p,true); }).join("");
-  bindCards(panelGrid,true);
-  openChooseId = id;
-  item.classList.add("open");
-  var head = item.querySelector(".choose-head");
-  head.setAttribute("aria-expanded","true");
-  head.querySelector(".choose-chev").textContent = "−";
-  if(scroll) item.scrollIntoView({behavior:"smooth", block:"start"});
-}
-
-/* Choose Your Perfume search: the same search as the front page, over the
-   129 new perfumes only. Reuses perfumeMatchesQuery and cardHTML, so matching
-   (RAHMANÉ name, original name, notes and accords) and the result cards —
-   bottle photo and "inspired by" line — are identical to the front page. */
-function renderCypSearch(){
-  var searching = !!query;
-  var filtered = CYP_LIST.filter(function(p){ return genderMatches(p, cypGender); });
-  document.getElementById("choose").style.display = searching ? "none" : "";
-  var status = document.getElementById("cypStatus");
-  var results = document.getElementById("cypResults");
-  var empty = document.getElementById("cypEmpty");
-  document.getElementById("cypEmptyMsg").textContent = searching
+/* Choose Your Perfume: the same one single list as the front page —
+   tap All / G.O.A.T / Night / Day / Sweet / Floral / Fresh / Oud /
+   Musk and only those of the 129 show. Search and For: work together
+   with the selected option. */
+function renderCypList(){
+  var matched = optionList(CYP_LIST, cypOption, cypGender);
+  document.getElementById("cypStatus").innerHTML =
+    listStatusHTML(cypOption, matched, cypGender);
+  document.getElementById("cypEmptyMsg").textContent = query
     ? "No perfume matches that search."
-    : "No perfumes match this filter.";
-  document.getElementById("clearCyp").textContent = searching ? "Clear search" : "Clear filter";
-  if(!searching){
-    status.style.display = "none";
-    status.innerHTML = "";
-    results.innerHTML = "";
-    empty.className = "empty" + (filtered.length ? "" : " show");
-    return;
-  }
-  status.style.display = "";
-  var matched = filtered.filter(perfumeMatchesQuery);
-  status.innerHTML = "<strong>Search</strong> &nbsp;·&nbsp; "+matched.length+(matched.length===1?" perfume":" perfumes")+' match \u201c'+esc(query)+'\u201d'
-    + (cypGender === "all" ? "" : " &nbsp;·&nbsp; "+genderFilterDesc(cypGender));
-  empty.className = "empty" + (matched.length ? "" : " show");
+    : "No perfumes match this option.";
+  document.getElementById("cypEmpty").className = "empty" + (matched.length ? "" : " show");
+  var results = document.getElementById("cypResults");
   results.innerHTML = matched.length
     ? '<div class="grid">'+matched.map(function(p){ return cardHTML(p,true); }).join("")+'</div>'
     : "";
@@ -2600,12 +2762,12 @@ function renderCypSearch(){
 function clearCypSearch(){
   query = "";
   document.getElementById("qCyp").value = "";
-  renderCypSearch();
+  renderCypList();
 }
 
 document.getElementById("q").addEventListener("input", function(){
   query = this.value.trim().toLowerCase();
-  renderSections();
+  renderFrontList();
 });
 function bindGenderFilter(attr, set){
   var btns = document.querySelectorAll("[" + attr + "]");
@@ -2624,29 +2786,31 @@ function bindGenderFilter(attr, set){
 }
 var paintFrontGender = bindGenderFilter("data-gender-filter-front", function(value){
   frontGender = value;
-  renderSections();
+  paintOptions("frontOptions", false);
+  renderFrontList();
 });
 var paintCypGender = bindGenderFilter("data-gender-filter-cyp", function(value){
   cypGender = value;
-  renderChoose();
-  renderCypSearch();
+  paintOptions("cypOptions", true);
+  renderCypList();
 });
 document.getElementById("clear").addEventListener("click", function(){
-  if(query){ clearSearch(); }
-  else { frontGender = "all"; paintFrontGender("all"); renderSections(); }
-  document.getElementById("q").focus();
+  query = ""; document.getElementById("q").value = "";
+  frontGender = "all"; paintFrontGender("all");
+  frontOption = "all"; paintOptions("frontOptions", false);
+  renderFrontList();
+  scrollToId("status");
 });
 document.getElementById("qCyp").addEventListener("input", function(){
   query = this.value.trim().toLowerCase();
-  renderCypSearch();
+  renderCypList();
 });
 document.getElementById("clearCyp").addEventListener("click", function(){
-  if(query){ clearCypSearch(); }
-  else {
-    cypGender = "all"; paintCypGender("all");
-    renderChoose(); renderCypSearch();
-  }
-  document.getElementById("qCyp").focus();
+  query = ""; document.getElementById("qCyp").value = "";
+  cypGender = "all"; paintCypGender("all");
+  cypOption = "all"; paintOptions("cypOptions", true);
+  renderCypList();
+  scrollToId("cypStatus");
 });
 
 /* User Reviews: approved reviews are read from the owner's Google Sheet
@@ -2953,14 +3117,14 @@ function showQuizMatches(){
   document.getElementById("quizShow").addEventListener("click", showQuizMatches);
 })();
 
+buildOptions("frontOptions", false);
+buildOptions("cypOptions", true);
 if(IS_CYP){
   document.title = "RAHMANÉ — Choose Your Perfume";
-  renderChoose();
-  renderCypSearch();
+  renderCypList();
 } else {
   renderShowcase();
-  renderTiles();
-  renderSections();
+  renderFrontList();
   loadApprovedReviews();
 }
 /* ===== Interested blast =====
@@ -3150,7 +3314,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
 <!-- Back to top: appears only after scrolling deep into the catalogue,
      so search, quiz and categories are always one easy tap away. It
      sits under the detail page, festival welcome and loader layers. -->
-<button type="button" id="toTop" hidden aria-label="Back to top — search, quiz and categories">&#8593; Top</button>
+<button type="button" id="toTop" hidden aria-label="Back to top — search, quiz and perfume options">&#8593; Top</button>
 <script>
 (function(){
   var btn = document.getElementById("toTop");
