@@ -611,6 +611,10 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .review-stars .off{color:#d8d3c6}
   .review-text{font-size:15px;line-height:1.55;color:#222;margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere}
   .review-name{font-size:13px;font-weight:700;color:#555;margin:5px 0 0;overflow-wrap:anywhere}
+  .review-perfume{font-size:13px;font-weight:700;color:#8A6D1F;margin:5px 0 0;overflow-wrap:anywhere}
+  .review-item.new{background:#fdf8ec;border-radius:10px;padding-left:10px;padding-right:10px}
+  .review-note{font-size:14px;line-height:1.5;color:#555;margin:-4px 0 0}
+  .review-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .review-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:24px;align-items:start}
   .review-form{display:flex;flex-direction:column;gap:12px}
   .review-form h3{font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600;margin:0}
@@ -1950,6 +1954,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
         </div>
         <form class="review-form" id="reviewForm" novalidate>
           <h3>Write a review</h3>
+          <p class="review-note">Post it here and it appears on this page straight away.</p>
           <label id="ratingLabel">Your rating</label>
           <div class="stars" role="group" aria-labelledby="ratingLabel">
             <button type="button" class="star-btn" data-stars="1" aria-label="1 star" aria-pressed="false">★</button>
@@ -1958,11 +1963,14 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
             <button type="button" class="star-btn" data-stars="4" aria-label="4 stars" aria-pressed="false">★</button>
             <button type="button" class="star-btn" data-stars="5" aria-label="5 stars" aria-pressed="false">★</button>
           </div>
+          <label for="reviewPerfume">Perfume you tried (optional)</label>
+          <input type="text" id="reviewPerfume" placeholder="e.g. VELVET HIBISCUS" autocomplete="off" maxlength="80">
           <label for="reviewText">Your feedback</label>
-          <textarea id="reviewText" placeholder="Write your feedback…" autocomplete="off"></textarea>
+          <textarea id="reviewText" placeholder="Write your feedback…" autocomplete="off" maxlength="800"></textarea>
           <label for="reviewName">Your name (optional)</label>
-          <input type="text" id="reviewName" placeholder="Your name (optional)" autocomplete="name">
-          <button type="submit" class="review-send">Send review on WhatsApp</button>
+          <input type="text" id="reviewName" placeholder="Your name (optional)" autocomplete="name" maxlength="60">
+          <input type="text" id="reviewWebsite" class="review-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="review-send" id="reviewSend">Post my review</button>
           <p class="review-msg" id="reviewMsg" aria-live="polite"></p>
         </form>
       </div>
@@ -3092,13 +3100,17 @@ document.getElementById("clearCyp").addEventListener("click", function(){
   scrollToId("cypStatus");
 });
 
-/* User Reviews: approved reviews are read from the owner's Google Sheet
-   (only rows marked Approved = YES are shown). Submitting saves the review
-   to that sheet via its Google Form and also opens WhatsApp to the owner. */
+/* User Reviews: every customer review submitted here posts straight
+   onto this page — no WhatsApp step and no waiting. Reviews are saved
+   to the owner's Google Sheet via its Google Form and read back from
+   that sheet, so every submitted review is visible to everyone. Only a
+   basic spam filter applies (links, spam phrases, exact duplicates). */
 var REVIEWS_CSV_URL = "https://docs.google.com/spreadsheets/d/1py7jf4fRJZs0s8Ql51qIgpiRbfWoaPW1dry0eWRCQDU/export?format=csv&gid=1705496963";
 var REVIEW_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeJIXKRvX6BYhD7YWsmxE7z6gOEC-b0YvBtWFxhVzap4vbkAQ/formResponse";
 var reviewStars = 0;
 var reviewsLoadStarted = false;
+var reviewsData = [];      /* newest first, as shown */
+var localReviews = [];     /* just posted here, before the sheet catches up */
 function parseCsv(text){
   var rows = [], row = [], field = "", inQuotes = false, i, c;
   for(i=0;i<text.length;i++){
@@ -3121,9 +3133,28 @@ function parseCsv(text){
   if(field !== "" || row.length){ row.push(field); rows.push(row); }
   return rows;
 }
+function isSpamReview(rev){
+  var all = rev.name + " " + rev.perfume + " " + rev.feedback;
+  if(/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|xyz|top|click|info)\b)/i.test(all)) return true;
+  if(/\b(casino|viagra|free money|click here|earn money online|crypto investment)\b/i.test(all)) return true;
+  if(/(.)\1{11,}/.test(rev.feedback)) return true;
+  if(rev.feedback.length > 800 || rev.name.length > 60 || rev.perfume.length > 80) return true;
+  return false;
+}
+function reviewKey(rev){
+  return (rev.name + "|" + rev.stars + "|" + rev.perfume + "|" + rev.feedback).toLowerCase();
+}
+function dedupeReviews(list){
+  var seen = {}, out = [];
+  list.forEach(function(rev){
+    var k = reviewKey(rev);
+    if(seen[k]) return;
+    seen[k] = true; out.push(rev);
+  });
+  return out;
+}
 /* The tile near the top and the summary in the section show only real
-   numbers from approved reviews — nothing invented. With no approved
-   review yet, both say so honestly. */
+   numbers from the reviews shown — nothing invented. */
 function paintReviewsTile(count, average){
   var sub = document.getElementById("reviewsEntrySub");
   var summary = document.getElementById("reviewsSummary");
@@ -3147,23 +3178,64 @@ function paintReviewsTile(count, average){
     summary.hidden = false;
   }
 }
+function renderReviews(highlightFirst){
+  var list = document.getElementById("reviewList");
+  if(!list) return;
+  list.innerHTML = "";
+  reviewsData.forEach(function(rev, idx){
+    var item = document.createElement("div");
+    item.className = "review-item" + (highlightFirst && idx === 0 ? " new" : "");
+    var starsEl = document.createElement("div");
+    starsEl.className = "review-stars";
+    starsEl.setAttribute("aria-label", rev.stars + " out of 5 stars");
+    var on = document.createElement("span");
+    on.textContent = "★★★★★".slice(0, rev.stars);
+    var off = document.createElement("span");
+    off.className = "off";
+    off.textContent = "★★★★★".slice(0, 5 - rev.stars);
+    starsEl.appendChild(on); starsEl.appendChild(off);
+    item.appendChild(starsEl);
+    if(rev.perfume){
+      var perfumeEl = document.createElement("p");
+      perfumeEl.className = "review-perfume";
+      perfumeEl.textContent = rev.perfume;
+      item.appendChild(perfumeEl);
+    }
+    var textEl = document.createElement("p");
+    textEl.className = "review-text";
+    textEl.textContent = rev.feedback;
+    item.appendChild(textEl);
+    if(rev.name){
+      var nameEl = document.createElement("p");
+      nameEl.className = "review-name";
+      nameEl.textContent = rev.name;
+      item.appendChild(nameEl);
+    }
+    list.appendChild(item);
+  });
+  var empty = document.getElementById("reviewsEmpty");
+  if(empty) empty.style.display = reviewsData.length ? "none" : "";
+  var total = reviewsData.reduce(function(sum, rev){ return sum + rev.stars; }, 0);
+  paintReviewsTile(reviewsData.length,
+    reviewsData.length ? total / reviewsData.length : 0);
+}
 /* Faster opening: the reviews sheet is fetched when the browser is
    idle, when the reviews section nears the screen, or when the
    customer taps the User Reviews tile — whichever comes first. */
-function scheduleApprovedReviews(){
+function scheduleReviews(){
   if(IS_CYP) return;
   if("requestIdleCallback" in window)
-    requestIdleCallback(function(){ loadApprovedReviews(); }, { timeout: 2500 });
-  else setTimeout(loadApprovedReviews, 1200);
+    requestIdleCallback(function(){ loadReviews(); }, { timeout: 2500 });
+  else setTimeout(loadReviews, 1200);
   var sec = document.getElementById("userReviews");
   if(sec && "IntersectionObserver" in window){
     var io = new IntersectionObserver(function(entries){
-      if(entries[0].isIntersecting){ loadApprovedReviews(); io.disconnect(); }
+      if(entries[0].isIntersecting){ loadReviews(); io.disconnect(); }
     }, { rootMargin: "600px 0px 600px 0px" });
     io.observe(sec);
   }
 }
-function loadApprovedReviews(){
+function loadReviews(){
   if(reviewsLoadStarted || IS_CYP || !window.fetch) return;
   reviewsLoadStarted = true;
   fetch(REVIEWS_CSV_URL).then(function(res){
@@ -3171,72 +3243,45 @@ function loadApprovedReviews(){
     return res.text();
   }).then(function(text){
     var rows = parseCsv(text);
-    if(rows.length < 2){ paintReviewsTile(0, 0); return; }
+    if(rows.length < 2){ renderReviews(false); return; }
     var head = rows[0].map(function(h){ return h.trim().toLowerCase(); });
     var iName = head.indexOf("name"), iStars = head.indexOf("stars"),
-        iFeedback = head.indexOf("feedback"), iApproved = head.indexOf("approved");
-    if(iStars < 0 || iFeedback < 0 || iApproved < 0) return;
-    var approved = [];
+        iFeedback = head.indexOf("feedback"), iPerfume = head.indexOf("perfume");
+    if(iStars < 0 || iFeedback < 0) return;
+    var all = [];
     for(var r=1;r<rows.length;r++){
       var cells = rows[r];
-      if((cells[iApproved] || "").trim().toLowerCase() !== "yes") continue;
       var stars = parseInt(cells[iStars], 10);
-      var feedback = (cells[iFeedback] || "").trim();
-      if(!(stars >= 1 && stars <= 5) || !feedback) continue;
-      approved.push({
+      var rev = {
         stars: stars,
-        feedback: feedback,
-        name: iName >= 0 ? (cells[iName] || "").trim() : ""
-      });
+        feedback: (cells[iFeedback] || "").trim(),
+        name: iName >= 0 ? (cells[iName] || "").trim() : "",
+        perfume: iPerfume >= 0 ? (cells[iPerfume] || "").trim() : ""
+      };
+      if(!(stars >= 1 && stars <= 5) || !rev.feedback) continue;
+      if(isSpamReview(rev)) continue;
+      all.push(rev);
     }
-    if(!approved.length){ paintReviewsTile(0, 0); return; }
-    approved.reverse(); /* sheet is oldest first; show newest first */
-    var list = document.getElementById("reviewList");
-    approved.forEach(function(rev){
-      var item = document.createElement("div");
-      item.className = "review-item";
-      var starsEl = document.createElement("div");
-      starsEl.className = "review-stars";
-      starsEl.setAttribute("aria-label", rev.stars + " out of 5 stars");
-      var on = document.createElement("span");
-      on.textContent = "★★★★★".slice(0, rev.stars);
-      var off = document.createElement("span");
-      off.className = "off";
-      off.textContent = "★★★★★".slice(0, 5 - rev.stars);
-      starsEl.appendChild(on); starsEl.appendChild(off);
-      var textEl = document.createElement("p");
-      textEl.className = "review-text";
-      textEl.textContent = rev.feedback;
-      item.appendChild(starsEl);
-      item.appendChild(textEl);
-      if(rev.name){
-        var nameEl = document.createElement("p");
-        nameEl.className = "review-name";
-        nameEl.textContent = rev.name;
-        item.appendChild(nameEl);
-      }
-      list.appendChild(item);
-    });
-    document.getElementById("reviewsEmpty").style.display = "none";
-    var total = approved.reduce(function(sum, rev){ return sum + rev.stars; }, 0);
-    paintReviewsTile(approved.length, total / approved.length);
-  }).catch(function(){ /* keep the empty state if the sheet cannot be reached */ });
+    all.reverse(); /* sheet is oldest first; show newest first */
+    reviewsData = dedupeReviews(localReviews.concat(all));
+    renderReviews(false);
+  }).catch(function(){ /* keep what is shown if the sheet cannot be reached */ });
 }
-function saveReviewToSheet(name, stars, feedback){
+function saveReviewToSheet(rev){
   try{
     var body = new URLSearchParams();
-    body.append("entry.912337032", name);
-    body.append("entry.1887979924", String(stars));
-    body.append("entry.668234459", feedback);
-    body.append("entry.57646125", "");
+    body.append("entry.912337032", rev.name);
+    body.append("entry.1887979924", String(rev.stars));
+    body.append("entry.668234459", rev.feedback);
+    body.append("entry.57646125", rev.perfume);
     fetch(REVIEW_FORM_URL, {method:"POST", mode:"no-cors", body:body, keepalive:true})
       .catch(function(){});
-  }catch(err){ /* WhatsApp below must still happen */ }
+  }catch(err){ /* the review is already posted on the page */ }
 }
 (function(){
   var entry = document.getElementById("reviewsEntry");
   if(entry) entry.addEventListener("click", function(){
-    loadApprovedReviews();
+    loadReviews();
     scrollToId("userReviews");
   });
   var starBtns = document.querySelectorAll(".star-btn");
@@ -3255,28 +3300,46 @@ function saveReviewToSheet(name, stars, feedback){
   }
   document.getElementById("reviewForm").addEventListener("submit", function(e){
     e.preventDefault();
-    var feedback = document.getElementById("reviewText").value.trim();
-    var name = document.getElementById("reviewName").value.trim();
+    var rev = {
+      stars: reviewStars,
+      feedback: document.getElementById("reviewText").value.trim(),
+      name: document.getElementById("reviewName").value.trim(),
+      perfume: document.getElementById("reviewPerfume").value.trim()
+    };
     var msg = document.getElementById("reviewMsg");
-    if(!reviewStars || !feedback){
-      msg.textContent = !reviewStars
+    if(document.getElementById("reviewWebsite").value) return; /* spam trap */
+    if(!rev.stars || !rev.feedback){
+      msg.textContent = !rev.stars
         ? "Please tap 1 to 5 stars, then write your feedback."
-        : "Please write your feedback before sending.";
+        : "Please write your feedback before posting.";
       msg.className = "review-msg show";
       return;
     }
-    var stars = "";
-    for(var s=0;s<5;s++) stars += s < reviewStars ? "★" : "☆";
-    var text = "Hi, I want to leave a review for RAHMANÉ.\n"
-      + "Rating: " + stars + " (" + reviewStars + "/5)\n"
-      + "Feedback: " + feedback
-      + (name ? "\nName: " + name : "");
-    saveReviewToSheet(name, reviewStars, feedback);
-    var url = "https://wa.me/919364852049?text=" + encodeURIComponent(text);
-    msg.innerHTML = 'Your review is ready in WhatsApp — press send there to share it. '
-      + '<a href="'+url+'" target="_blank" rel="noopener">Open WhatsApp</a>';
+    if(isSpamReview(rev)){
+      msg.textContent = "Please remove any links from your review, then post again.";
+      msg.className = "review-msg show";
+      return;
+    }
+    if(reviewsData.some(function(r){ return reviewKey(r) === reviewKey(rev); })){
+      msg.textContent = "This review is already posted above. Thank you!";
+      msg.className = "review-msg show";
+      return;
+    }
+    var btn = document.getElementById("reviewSend");
+    btn.disabled = true;
+    saveReviewToSheet(rev);
+    localReviews.unshift(rev);
+    reviewsData = dedupeReviews([rev].concat(reviewsData));
+    renderReviews(true);
+    document.getElementById("reviewText").value = "";
+    document.getElementById("reviewName").value = "";
+    document.getElementById("reviewPerfume").value = "";
+    reviewStars = 0; paintStars();
+    msg.textContent = "Thank you! Your review is now posted above for everyone to see.";
     msg.className = "review-msg show";
-    window.open(url, "_blank", "noopener");
+    var first = document.querySelector("#reviewList .review-item");
+    if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+    setTimeout(function(){ btn.disabled = false; }, 2000);
   });
 })();
 
@@ -3569,7 +3632,7 @@ if(IS_CYP){
   renderFrontList();
   renderPerfumeOfDay();
   bindDayCards();
-  scheduleApprovedReviews();
+  scheduleReviews();
 }
 /* ===== Interested shine =====
    Tapping Interested anywhere (front card, Choose Your Perfume card,
