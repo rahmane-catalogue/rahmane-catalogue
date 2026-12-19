@@ -3936,6 +3936,29 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   .owner-entry{animation:ownerFadeUp .55s cubic-bezier(.22,1,.36,1) both}
   .owner-search{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid #e3d9c2;border-radius:16px;background:#fdfaf3;color:#111;outline:none;transition:border-color .25s ease,box-shadow .25s ease}
   .owner-search:focus{border-color:#C9A24D;box-shadow:0 0 0 4px rgba(201,162,77,.18);background:#fff}
+  /* Perfume Sale: type the name (RAHMANE or original, e.g. God of Fire),
+     matching results appear below, tap one to select it (Abdul) */
+  .owner-perfsearch{position:relative}
+  .owner-form .owner-perfsearch input{padding-right:46px}
+  .owner-perfclear{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:#f0ead9;color:#555;font:inherit;font-size:18px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center}
+  .owner-perfclear.show{display:flex}
+  .owner-perfhint{font-size:13px;color:#777;margin:7px 2px 0}
+  .owner-perfresults{margin-top:8px;border:1.5px solid #BBE7C8;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 14px 30px rgba(6,95,70,.12)}
+  .owner-perfresults[hidden]{display:none}
+  .owner-perfresult{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef3ee;padding:13px 14px;font:inherit;color:#111;cursor:pointer;min-height:56px;animation:ownerFadeUp .35s cubic-bezier(.22,1,.36,1) both}
+  .owner-perfresult:last-child{border-bottom:0}
+  .owner-perfresult:active,.owner-perfresult:focus-visible{background:#EAF7EE;outline:none}
+  .owner-perfresult .main{flex:1;min-width:0}
+  .owner-perfresult .t{display:block;font-weight:700;font-size:15.5px;letter-spacing:.02em;word-break:break-word}
+  .owner-perfresult .d{display:block;color:#555;font-size:13px;line-height:1.45;word-break:break-word}
+  .owner-perfbadge{flex:0 0 auto;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .owner-perfbadge.avail{background:#DCFCE7;color:#166534}
+  .owner-perfbadge.cyp{background:#FEF3C7;color:#92400E}
+  .owner-perfnone{padding:15px 14px;font-size:14px;color:#666;line-height:1.5}
+  .owner-perfmore{padding:10px 14px;font-size:12.5px;color:#777;background:#FBFDFB;border-top:1px solid #eef3ee}
+  .owner-perfselected{display:none;margin-top:9px;background:#EAF7EE;border:1.5px solid #86EFAC;color:#14532D;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.5}
+  .owner-perfselected.show{display:block}
+  .owner-perfselected b{letter-spacing:.02em}
   .owner-inv-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
   .owner-inv-summary span{background:#111;color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
   .owner-inv-summary span.gold{background:#C9A24D;color:#111}
@@ -3957,7 +3980,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   @media (prefers-reduced-motion:reduce){
     .owner-ov{scroll-behavior:auto}
     .owner-reveal{opacity:1;transform:none;transition:none}
-    .owner-stat,.owner-entry,.owner-perf{animation:none}
+    .owner-stat,.owner-entry,.owner-perf,.owner-perfresult{animation:none}
     .owner-chip,.owner-btn,.owner-close,.owner-nav button,.owner-choice-btn,.owner-tab,.owner-bar i{transition:none}
     .owner-tab,.owner-panel.panel-open,.owner-hero:before,.owner-overall:before,.owner-tab.on .ic,.owner-tab.on:after,.owner-form #ownerFields>*{animation:none}
   }
@@ -4533,23 +4556,168 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       + "</div>"
       + '<label for="ofShipping">Shipping (₹)</label><input id="ofShipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">';
   }
+  /* ---------- Perfume Sale type-to-search ----------
+     Matches the RAHMANE name and the original (inspired by) name.
+     "God of Fire" -> only SACRED EMBER below; tap it to select. */
+  function normPerfName(s){
+    s = String(s==null?"":s).toLowerCase();
+    try{ s = s.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }catch(e){}
+    return s.replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();
+  }
+  function searchPerfumes(query){
+    var q = normPerfName(query);
+    if(!q) return [];
+    var toks = q.split(" "), qCompact = q.replace(/ /g,"");
+    var out = [];
+    perfumeOptions().forEach(function(p){
+      var nameN = normPerfName(p.name), inspN = normPerfName(p.inspired);
+      var hay = nameN + " " + inspN, words = hay.split(" ");
+      var wordMatch = toks.every(function(tok){
+        return words.some(function(w){ return w.indexOf(tok)===0; });
+      });
+      var looseMatch = toks.every(function(tok){
+        return words.some(function(w){ return w.indexOf(tok)===0; })
+          || (tok.length>=3 && hay.indexOf(tok)>-1);
+      });
+      var compactMatch = qCompact.length>=3
+        && hay.replace(/ /g,"").indexOf(qCompact)>-1;
+      if(!wordMatch && !looseMatch && !compactMatch) return;
+      var score = (q===nameN || q===inspN) ? 0
+        : (wordMatch && hay.indexOf(q)>-1) ? 1
+        : wordMatch ? 2 : looseMatch ? 3 : 4;
+      out.push({p:p, score:score});
+    });
+    out.sort(function(a,b){
+      if(a.score!==b.score) return a.score-b.score;
+      if(a.p.owned!==b.p.owned) return a.p.owned ? -1 : 1;
+      return a.p.name<b.p.name ? -1 : (a.p.name>b.p.name ? 1 : 0);
+    });
+    return out.map(function(x){ return x.p; });
+  }
+  function selectPerfume(p, focusQty){
+    var search = $("ofPerfumeSearch"), hidden = $("ofPerfume");
+    var results = $("ofPerfumeResults"), sel = $("ofPerfumeSelected");
+    var hint = $("ofPerfumeHint"), clear = $("ofPerfumeClear");
+    if(!search || !hidden) return;
+    hidden.value = p ? p.name : "";
+    search.value = p ? p.name : "";
+    search.setAttribute("data-selected", p ? p.name : "");
+    if(results){ results.hidden = true; results.innerHTML = ""; }
+    search.setAttribute("aria-expanded","false");
+    if(clear) clear.classList.toggle("show", !!p);
+    if(sel){
+      if(p){
+        sel.innerHTML = "✓ Selected: <b>"+esc(p.name)+"</b>"
+          + (p.inspired ? " — inspired by "+esc(p.inspired) : "")
+          + " · " + (p.owned ? "Available" : "Choose Your Perfume (CYP)");
+        sel.classList.add("show");
+      }else{
+        sel.innerHTML = ""; sel.classList.remove("show");
+      }
+    }
+    if(hint) hint.hidden = !!p;
+    if(p && focusQty){
+      var qty = $("ofQty");
+      if(qty){ qty.focus(); try{ qty.select(); }catch(e){} }
+    }
+  }
+  function selectPerfumeByName(name){
+    var found = null;
+    perfumeOptions().forEach(function(p){ if(p.name===name) found = p; });
+    if(found) selectPerfume(found, false);
+    else if($("ofPerfume")) $("ofPerfume").value = name || "";
+  }
+  function wirePerfumeSearch(){
+    var search = $("ofPerfumeSearch"), results = $("ofPerfumeResults");
+    var clear = $("ofPerfumeClear"), hidden = $("ofPerfume");
+    if(!search || !results) return;
+    function render(){
+      var q = search.value.trim();
+      if(clear) clear.classList.toggle("show", !!q);
+      if(!q){
+        results.hidden = true; results.innerHTML = "";
+        search.setAttribute("aria-expanded","false");
+        return;
+      }
+      var matches = searchPerfumes(q), shown = matches.slice(0,12);
+      if(!matches.length){
+        results.innerHTML = '<div class="owner-perfnone">No perfume found for “'
+          + esc(q) + '”. Check the spelling, or type the RAHMANÉ name.</div>';
+      }else{
+        results.innerHTML = shown.map(function(p,i){
+          return '<button type="button" class="owner-perfresult" role="option"'
+            + ' style="animation-delay:'+(i*0.04)+'s"'
+            + ' data-perfselect="'+esc(p.name)+'">'
+            + '<span class="main"><span class="t">'+esc(p.name)+'</span>'
+            + (p.inspired ? '<span class="d">inspired by '+esc(p.inspired)+'</span>' : "")
+            + '</span><span class="owner-perfbadge '+(p.owned?"avail":"cyp")+'">'
+            + (p.owned ? "Available" : "CYP") + '</span></button>';
+        }).join("")
+        + (matches.length>shown.length
+            ? '<div class="owner-perfmore">'+matches.length+' results — keep typing to narrow it down.</div>'
+            : "");
+      }
+      results.hidden = false;
+      search.setAttribute("aria-expanded","true");
+    }
+    search.addEventListener("input", function(){
+      /* editing the text after selecting clears the selection, so a
+         sale can never post with the wrong perfume */
+      if(hidden && search.getAttribute("data-selected")
+          && normPerfName(search.value)!==normPerfName(search.getAttribute("data-selected"))){
+        hidden.value = "";
+        search.setAttribute("data-selected","");
+        var sel = $("ofPerfumeSelected");
+        if(sel){ sel.innerHTML=""; sel.classList.remove("show"); }
+        var hint = $("ofPerfumeHint");
+        if(hint) hint.hidden = false;
+      }
+      render();
+    });
+    search.addEventListener("focus", function(){
+      if(search.value.trim() && !search.getAttribute("data-selected")) render();
+    });
+    search.addEventListener("keydown", function(e){
+      if(e.key==="Enter" && !results.hidden){
+        var first = results.querySelector("[data-perfselect]");
+        if(first){ e.preventDefault(); first.click(); }
+      }else if(e.key==="ArrowDown" && !results.hidden){
+        var btn = results.querySelector("[data-perfselect]");
+        if(btn){ e.preventDefault(); btn.focus(); }
+      }else if(e.key==="Escape"){
+        results.hidden = true;
+        search.setAttribute("aria-expanded","false");
+      }
+    });
+    results.addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("[data-perfselect]") : null;
+      if(!btn) return;
+      var name = btn.getAttribute("data-perfselect"), found = null;
+      perfumeOptions().forEach(function(p){ if(p.name===name) found = p; });
+      if(found) selectPerfume(found, true);
+    });
+    if(clear) clear.addEventListener("click", function(){
+      selectPerfume(null, false);
+      search.focus();
+    });
+  }
+
   function buildFields(){
     var box = $("ownerFields"), html = "";
     if(curType==="sale"){
-      var allPerf = perfumeOptions();
-      function optGroup(title, arr){
-        if(!arr.length) return "";
-        return '<optgroup label="'+esc(title)+" · "+arr.length+'">'
-          + arr.map(function(p){
-              var label = p.name + (p.inspired ? " (inspired by "+p.inspired+")" : "");
-              return '<option value="'+esc(p.name)+'">'+esc(label)+"</option>";
-            }).join("") + "</optgroup>";
-      }
-      var opts = optGroup("Available — perfumes I have", allPerf.filter(function(p){return p.owned;}))
-        + optGroup("Choose Your Perfume (CYP)", allPerf.filter(function(p){return !p.owned;}));
-      html = '<label for="ofPerfume">Perfume name</label>'
-        + (opts ? '<select id="ofPerfume">'+opts+"</select>"
-                : '<input id="ofPerfume" type="text" placeholder="Perfume name">')
+      /* Type-to-search (Abdul): type RAHMANE name or original name
+         (e.g. God of Fire) and only matching results show below;
+         tap a result to select it. The hidden #ofPerfume keeps the
+         selected RAHMANE name that is saved with the sale. */
+      html = '<label for="ofPerfumeSearch">Perfume name — type to search</label>'
+        + '<div class="owner-perfsearch">'
+        + '<input id="ofPerfumeSearch" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type name — e.g. God of Fire" role="combobox" aria-expanded="false" aria-controls="ofPerfumeResults" aria-autocomplete="list">'
+        + '<button type="button" class="owner-perfclear" id="ofPerfumeClear" aria-label="Clear perfume name">×</button>'
+        + '</div>'
+        + '<input id="ofPerfume" type="hidden" value="">'
+        + '<div class="owner-perfresults" id="ofPerfumeResults" role="listbox" aria-label="Perfume results" hidden></div>'
+        + '<p class="owner-perfselected" id="ofPerfumeSelected" aria-live="polite"></p>'
+        + '<p class="owner-perfhint" id="ofPerfumeHint">Type the RAHMANÉ name or the original name, then tap the result below to select.</p>' 
         + '<div class="owner-row">'
         + '<div><label for="ofQty">Quantity (bottles)</label><input id="ofQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>'
         + '<div><label for="ofPayment">Payment</label><select id="ofPayment"><option>Cash</option><option>UPI</option><option>Razorpay</option></select></div>'
@@ -4568,6 +4736,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       html = '<label for="ofNote">Note (optional)</label><input id="ofNote" type="text" placeholder="e.g. Rahman / Saddhaar">';
     }
     box.innerHTML = html;
+    if(curType==="sale") wirePerfumeSearch();
     var amt = $("ownerAmount");
     if(isExpenseType(curType)){
       $("ownerAmountLabel").textContent = "Total Amount (₹) — auto";
@@ -4633,9 +4802,22 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     }
     if(curType==="sale"){
       entry.perfume = val("ofPerfume");
+      if(!entry.perfume){
+        /* typed the full name exactly (e.g. God of Fire) but did not
+           tap the result: select that one perfume automatically */
+        var typed = normPerfName(val("ofPerfumeSearch"));
+        var exact = searchPerfumes(val("ofPerfumeSearch")).filter(function(p){
+          return typed && (typed===normPerfName(p.name) || typed===normPerfName(p.inspired));
+        });
+        if(exact.length===1){ selectPerfume(exact[0], false); entry.perfume = exact[0].name; }
+      }
       entry.qty = parseInt(val("ofQty"),10) || 0;
       entry.payment = val("ofPayment") || "Cash";
-      if(!entry.perfume){ msg.textContent = "Choose the perfume."; return; }
+      if(!entry.perfume){
+        msg.textContent = "Type the perfume name and tap the result below to select it.";
+        var ps = $("ofPerfumeSearch"); if(ps) ps.focus();
+        return;
+      }
       if(!(entry.qty>0)){ msg.textContent = "Enter quantity (bottles sold)."; return; }
     }else if(curType==="oil"){
       entry.manufacturer = val("ofManufacturer");
@@ -4818,8 +5000,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     var btn = e.target.closest ? e.target.closest("[data-perfume]") : null;
     if(!btn) return;
     openTab("sale");
-    var sel = $("ofPerfume");
-    if(sel) sel.value = btn.getAttribute("data-perfume");
+    selectPerfumeByName(btn.getAttribute("data-perfume"));
     var msg = $("ownerFormMsg");
     msg.className = "owner-msg ok";
     msg.textContent = btn.getAttribute("data-perfume")+" selected — enter quantity and amount, then Post.";
@@ -4959,7 +5140,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       });
       buildFields();
       function setVal(id,v){ var el=$(id); if(el && v!=null) el.value = v; }
-      setVal("ofPerfume", target.perfume);
+      if(target.type==="sale") selectPerfumeByName(target.perfume);
+      else setVal("ofPerfume", target.perfume);
       setVal("ofQty", target.qty);
       setVal("ofPayment", target.payment);
       setVal("ofManufacturer", target.manufacturer);
