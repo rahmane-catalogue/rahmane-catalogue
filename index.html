@@ -3806,7 +3806,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         <div class="owner-stats" id="ownerStats"></div>
         <div class="owner-split" id="ownerSplit"></div>
         <button type="button" class="owner-btn" id="ownerExcel">Download Excel</button>
-        <p class="owner-note">Your entries stay only on this phone. Download the Excel every week as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
+        <p class="owner-note">Download Excel gives you Dashboard, Entries, Weekly and Monthly sheets with live formulas — every download includes all entries posted up to now. Your entries stay only on this phone, so download every week as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
       </div>
 
       <div class="owner-sect">
@@ -4455,66 +4455,268 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     msg.textContent = "PIN changed ✓ Use the new PIN next time.";
   });
 
-  /* ---------- Excel download ---------- */
-  function weekKey(dateStr){
-    var p = dateStr.split("-");
+  /* ---------- Excel download ----------
+     Real multi-sheet .xls (Excel XML Spreadsheet), generated fresh on
+     every tap from the latest entries on this phone, so each download
+     includes every update posted up to that moment.
+     Sheets: Dashboard, Entries, Weekly, Monthly.
+     Every total is a live Excel formula linked to the Entries sheet:
+     expense Total = Qty x Rate + Shipping, Dashboard uses SUMIF,
+     Weekly/Monthly use SUMIFS. Editing Qty, Rate or Shipping inside
+     Excel recalculates the whole workbook. Cached values are written
+     alongside the formulas so correct numbers show immediately.
+     SpreadsheetML formulas use R1C1 references (C8 = whole column H,
+     RC4 = same row, column D). */
+  function mondayKey(dateStr){
+    var p = String(dateStr||"").split("-");
+    if(p.length!==3) return "";
     var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]));
-    var dow = (d.getUTCDay()+6)%7;
-    d.setUTCDate(d.getUTCDate()-dow+3); /* Thursday of this week */
-    var year = d.getUTCFullYear();
-    var firstThu = new Date(Date.UTC(year,0,4));
-    var fdow = (firstThu.getUTCDay()+6)%7;
-    firstThu.setUTCDate(firstThu.getUTCDate()-fdow+3);
-    var week = 1 + Math.round((d-firstThu)/(7*864e5));
-    return year+"-W"+pad(week);
+    var dow = (d.getUTCDay()+6)%7; /* Monday = 0 */
+    d.setUTCDate(d.getUTCDate()-dow);
+    return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());
   }
-  function groupSummary(entries, keyFn){
+  function excelDetail(e){
+    if(e.type==="sale") return e.perfume||"";
+    if(e.type==="oil") return (e.oilName||"")+(e.manufacturer ? " · "+e.manufacturer : "");
+    if(e.type==="bottle") return e.supplier||"";
+    if(e.type==="misc") return e.reason||"";
+    if(e.type==="investment") return e.note||"Investment";
+    return "";
+  }
+  function xCell(value, style, formula){
+    var attrs = style ? ' ss:StyleID="'+style+'"' : "";
+    if(formula) attrs += ' ss:Formula="'+esc(formula)+'"';
+    if(value===null || value===undefined || value==="") return "<Cell"+attrs+"/>";
+    if(typeof value==="number"){
+      return "<Cell"+attrs+'><Data ss:Type="Number">'
+        + String(Math.round(value*100)/100) + "</Data></Cell>";
+    }
+    return "<Cell"+attrs+'><Data ss:Type="String">'+esc(value)+"</Data></Cell>";
+  }
+  function xDateCell(dateStr){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(dateStr||"")){
+      return '<Cell ss:StyleID="date"><Data ss:Type="DateTime">'
+        + dateStr + "T00:00:00.000</Data></Cell>";
+    }
+    return xCell(dateStr||"", "date");
+  }
+  function xRow(cells){ return "<Row>"+cells.join("")+"</Row>"; }
+  function xSheet(name, widths, rows, freeze){
+    var cols = widths.map(function(w){
+      return '<Column ss:AutoFitWidth="0" ss:Width="'+w+'"/>';
+    }).join("");
+    var opts = freeze
+      ? '<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">'
+        + "<FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal>"
+        + "<TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane>"
+        + "</WorksheetOptions>"
+      : "";
+    return '<Worksheet ss:Name="'+esc(name)+'"><Table>'+cols
+      + rows.join("") + "</Table>" + opts + "</Worksheet>";
+  }
+  function xHeaderRow(head){
+    return xRow(head.map(function(c){ return xCell(c, "header"); }));
+  }
+
+  function dashboardSheet(entries){
+    var total = summarise(entries), sp = splitOf(total.profit);
+    var rows = [];
+    rows.push(xRow([xCell("RAHMANÉ Owner Inventory — Dashboard", "title")]));
+    rows.push(xRow([xCell("Downloaded "+fmtDate(todayStr())
+      +" · Includes every entry posted up to now ("+entries.length+" entries)", "sub")]));
+    rows.push(xRow([]));
+    rows.push(xHeaderRow(["All Time Summary", "Amount", "How it calculates (live formula)"]));
+    var startRow = rows.length + 1;
+    var items = [
+      ["entries","Total Entries",entries.length,"int",
+        "=COUNTA(Entries!C2)-1","Count of all rows in the Entries sheet"],
+      ["sales","Perfume Sales",total.sales,"int",
+        '=COUNTIF(Entries!C2,"Perfume Sale")',"Number of Perfume Sale entries"],
+      ["sold","Bottles Sold",total.bottlesSold,"int",
+        '=SUMIF(Entries!C2,"Perfume Sale",Entries!C4)',"SUMIF of sale quantities in Entries"],
+      ["bought","Bottles Bought",total.bottlesBought,"int",
+        '=SUMIF(Entries!C2,"Bottle Purchase",Entries!C4)',"SUMIF of bottle purchase quantities in Entries"],
+      ["balance","Bottle Balance",total.bottlesBought-total.bottlesSold,"intBold",
+        function(r){ return "=R"+r.bought+"C2-R"+r.sold+"C2"; },"Bottles Bought − Bottles Sold"],
+      ["revenue","Revenue",total.revenue,"money",
+        '=SUMIF(Entries!C2,"Perfume Sale",Entries!C8)',"SUMIF of Perfume Sale totals in Entries"],
+      ["oil","Oil Expenses",total.oil,"money",
+        '=SUMIF(Entries!C2,"Oil Purchase",Entries!C8)',"SUMIF of Oil Purchase totals (Qty × Rate + Shipping)"],
+      ["bottle","Bottle Expenses",total.bottle,"money",
+        '=SUMIF(Entries!C2,"Bottle Purchase",Entries!C8)',"SUMIF of Bottle Purchase totals (Qty × Rate + Shipping)"],
+      ["misc","Miscellaneous Expenses",total.misc,"money",
+        '=SUMIF(Entries!C2,"Miscellaneous",Entries!C8)',"SUMIF of Miscellaneous totals (Qty × Rate + Shipping)"],
+      ["expenses","Total Expenses",total.expenses,"moneyBold",
+        function(r){ return "=SUM(R"+r.oil+"C2:R"+r.misc+"C2)"; },"Oil + Bottle + Miscellaneous"],
+      ["investment","Investment",total.investment,"money",
+        '=SUMIF(Entries!C2,"Investment",Entries!C8)',"SUMIF of Investment entries in Entries"],
+      ["profit","Profit",total.profit,"moneyBold",
+        function(r){ return "=R"+r.revenue+"C2-R"+r.expenses+"C2"; },"Revenue − Total Expenses"],
+      ["rahman","Rahman Share (50%)",sp.rahman,"money",
+        function(r){ return "=R"+r.profit+"C2/2"; },"50% of Profit"],
+      ["saddhaar","Saddhaar Share (50%)",sp.saddhaar,"money",
+        function(r){ return "=R"+r.profit+"C2/2"; },"50% of Profit"],
+      ["sadaqah","Sadaqah (1/3 of Saddhaar)",sp.sadaqah,"money",
+        function(r){ return "=IF(R"+r.profit+"C2>0,R"+r.saddhaar+"C2/3,0)"; },
+        "1/3 of Saddhaar share, only when Profit is above 0"],
+      ["keeps","Saddhaar Keeps",sp.keeps,"moneyBold",
+        function(r){ return "=R"+r.saddhaar+"C2-R"+r.sadaqah+"C2"; },"Saddhaar Share − Sadaqah"]
+    ];
+    var rowOf = {};
+    items.forEach(function(it, i){ rowOf[it[0]] = startRow + i; });
+    items.forEach(function(it){
+      var formula = typeof it[4]==="function" ? it[4](rowOf) : it[4];
+      var labelStyle = (it[3]==="moneyBold" || it[3]==="intBold") ? "labelBold" : "label";
+      rows.push(xRow([
+        xCell(it[1], labelStyle),
+        xCell(it[2], it[3], formula),
+        xCell(it[5], "sub")
+      ]));
+    });
+    rows.push(xRow([]));
+    rows.push(xRow([xCell("Every download is made fresh from the latest entries on this phone — post an entry, download again, and it is included.", "sub")]));
+    rows.push(xRow([xCell("Edit Qty, Rate or Shipping in the Entries sheet and every total here, in Weekly and in Monthly recalculates automatically.", "sub")]));
+    rows.push(xRow([xCell("Weekly groups by week starting Monday. Monthly groups by calendar month. Both are SUMIFS formulas linked to Entries.", "sub")]));
+    return xSheet("Dashboard", [300, 140, 460], rows, false);
+  }
+
+  function entriesSheet(entries){
+    var rows = [xHeaderRow(["Date","Type","Detail","Qty","Rate (Rs)","Shipping (Rs)",
+      "Payment / Note","Total / Amount (Rs)","Month","Week Starting (Monday)"])];
+    entries.forEach(function(e){
+      var amount = Number(e.amount)||0;
+      var qty = null, rate = null, ship = null, totalCell;
+      if(isExpenseType(e.type)){
+        qty = parseFloat(e.qty);
+        if(!(qty>0)) qty = 1;
+        ship = Number(e.shipping)||0;
+        /* older entries saved before qty/rate/shipping existed:
+           derive the rate so Qty × Rate + Shipping = saved total */
+        rate = e.rate!=null ? Number(e.rate)
+          : Math.round((amount-ship)/qty*100)/100;
+        totalCell = xCell(amount, "money", "=RC4*RC5+RC6");
+      }else{
+        if(e.type==="sale") qty = Number(e.qty)||0;
+        totalCell = xCell(amount, "money");
+      }
+      rows.push(xRow([
+        xDateCell(e.date),
+        xCell(TYPE_LABEL[e.type]||e.type, "label"),
+        xCell(excelDetail(e), "label"),
+        xCell(qty, "num"),
+        xCell(rate, "money"),
+        xCell(ship, "money"),
+        xCell(e.payment||e.note||"", "label"),
+        totalCell,
+        xCell(String(e.date||"").slice(0,7), "center", '=TEXT(RC1,"yyyy-mm")'),
+        xCell(mondayKey(e.date), "center", '=TEXT(RC1-WEEKDAY(RC1,3),"yyyy-mm-dd")')
+      ]));
+    });
+    if(!entries.length){
+      rows.push(xRow([xCell("No entries yet — post your first entry in the app, then download again.", "sub")]));
+    }
+    return xSheet("Entries", [95,135,300,70,105,115,145,155,80,165], rows, true);
+  }
+
+  function periodSheet(name, firstHead, entries, keyFn, helperCol){
     var groups = {};
     entries.forEach(function(e){
       var k = keyFn(e.date);
       (groups[k] = groups[k] || []).push(e);
     });
-    return Object.keys(groups).sort().map(function(k){
-      var s = summarise(groups[k]);
-      var sp = splitOf(s.profit);
-      return [k, s.bottlesSold, s.revenue, s.oil, s.bottle, s.misc, s.expenses, s.profit, s.investment, sp.rahman, sp.saddhaar, sp.sadaqah, sp.keeps];
+    var keys = Object.keys(groups).sort();
+    var rows = [xHeaderRow([firstHead,"Bottles Sold","Revenue (Rs)","Oil Expenses (Rs)",
+      "Bottle Expenses (Rs)","Miscellaneous (Rs)","Total Expenses (Rs)","Profit (Rs)",
+      "Investment (Rs)","Rahman 50% (Rs)","Saddhaar 50% (Rs)","Sadaqah (Rs)",
+      "Saddhaar Keeps (Rs)"])];
+    function sumifs(col, type){
+      return "=SUMIFS(Entries!C"+col+",Entries!C"+helperCol+',RC1,Entries!C2,"'+type+'")';
+    }
+    var totals = [0,0,0,0,0,0,0,0,0,0,0,0];
+    keys.forEach(function(k){
+      var s = summarise(groups[k]), sp = splitOf(s.profit);
+      var vals = [s.bottlesSold, s.revenue, s.oil, s.bottle, s.misc, s.expenses,
+        s.profit, s.investment, sp.rahman, sp.saddhaar, sp.sadaqah, sp.keeps];
+      vals.forEach(function(v, i){ totals[i] += v; });
+      rows.push(xRow([
+        xCell(k, "label"),
+        xCell(vals[0], "int", sumifs(4, "Perfume Sale")),
+        xCell(vals[1], "money", sumifs(8, "Perfume Sale")),
+        xCell(vals[2], "money", sumifs(8, "Oil Purchase")),
+        xCell(vals[3], "money", sumifs(8, "Bottle Purchase")),
+        xCell(vals[4], "money", sumifs(8, "Miscellaneous")),
+        xCell(vals[5], "money", "=SUM(RC4:RC6)"),
+        xCell(vals[6], "moneyBold", "=RC3-RC7"),
+        xCell(vals[7], "money", sumifs(8, "Investment")),
+        xCell(vals[8], "money", "=RC8/2"),
+        xCell(vals[9], "money", "=RC8/2"),
+        xCell(vals[10], "money", "=IF(RC8>0,RC11/3,0)"),
+        xCell(vals[11], "money", "=RC11-RC12")
+      ]));
     });
+    if(keys.length){
+      var lastDataRow = keys.length + 1;
+      var totalCells = [xCell("TOTAL", "labelBold")];
+      totals.forEach(function(v, i){
+        var col = i + 2;
+        totalCells.push(xCell(v, i===0 ? "intBold" : "moneyBold",
+          "=SUM(R2C"+col+":R"+lastDataRow+"C"+col+")"));
+      });
+      rows.push(xRow(totalCells));
+    }else{
+      rows.push(xRow([xCell("No entries yet.", "sub")]));
+    }
+    return xSheet(name, [175,110,130,135,145,150,145,130,130,135,145,130,150], rows, true);
   }
-  function tableHtml(title, head, rows){
-    var h = "<h2>"+esc(title)+"</h2><table border=\"1\" cellspacing=\"0\" cellpadding=\"6\"><tr>"
-      + head.map(function(c){ return "<th>"+esc(c)+"</th>"; }).join("") + "</tr>";
-    rows.forEach(function(r){
-      h += "<tr>" + r.map(function(c){
-        return "<td>"+esc(typeof c==="number" ? Math.round(c*100)/100 : c)+"</td>";
-      }).join("") + "</tr>";
-    });
-    return h + "</table><br>";
+
+  function buildExcelXml(entries){
+    var styles = "<Styles>"
+      + '<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/>'
+      + '<Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/></Style>'
+      + '<Style ss:ID="title"><Font ss:FontName="Calibri" ss:Size="16" ss:Bold="1"/></Style>'
+      + '<Style ss:ID="sub"><Font ss:FontName="Calibri" ss:Size="10" ss:Color="#666666"/></Style>'
+      + '<Style ss:ID="header"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>'
+      + '<Interior ss:Color="#111111" ss:Pattern="Solid"/>'
+      + '<Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
+      + '<Style ss:ID="label"><Font ss:FontName="Calibri" ss:Size="11"/></Style>'
+      + '<Style ss:ID="labelBold"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/></Style>'
+      + '<Style ss:ID="money"><NumberFormat ss:Format="&quot;Rs&quot; #,##0.00"/></Style>'
+      + '<Style ss:ID="moneyBold"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/>'
+      + '<NumberFormat ss:Format="&quot;Rs&quot; #,##0.00"/></Style>'
+      + '<Style ss:ID="int"><NumberFormat ss:Format="#,##0"/></Style>'
+      + '<Style ss:ID="intBold"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/>'
+      + '<NumberFormat ss:Format="#,##0"/></Style>'
+      + '<Style ss:ID="num"><NumberFormat ss:Format="#,##0.##"/></Style>'
+      + '<Style ss:ID="date"><NumberFormat ss:Format="yyyy-mm-dd"/></Style>'
+      + '<Style ss:ID="center"><Alignment ss:Horizontal="Center"/></Style>'
+      + "</Styles>";
+    return '<?xml version="1.0" encoding="UTF-8"?>\n'
+      + '<?mso-application progid="Excel.Sheet"?>\n'
+      + '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"'
+      + ' xmlns:o="urn:schemas-microsoft-com:office:office"'
+      + ' xmlns:x="urn:schemas-microsoft-com:office:excel"'
+      + ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"'
+      + ' xmlns:html="http://www.w3.org/TR/REC-html40">'
+      + "<DocumentProperties xmlns=\"urn:schemas-microsoft-com:office:office\">"
+      + "<Title>RAHMANÉ Owner Inventory</Title><Author>RAHMANÉ</Author>"
+      + "</DocumentProperties>"
+      + styles
+      + dashboardSheet(entries)
+      + entriesSheet(entries)
+      + periodSheet("Weekly", "Week Starting (Monday)", entries, mondayKey, 10)
+      + periodSheet("Monthly", "Month", entries,
+          function(d){ return String(d||"").slice(0,7); }, 9)
+      + "</Workbook>";
   }
+
   $("ownerExcel").addEventListener("click", function(){
+    /* read fresh on every tap: the download always carries the
+       complete, latest inventory up to this moment */
     var entries = loadEntries().slice().sort(function(a,b){
       return a.date<b.date?-1:(a.date>b.date?1:0);
     });
-    var total = summarise(entries), tsp = splitOf(total.profit);
-    var sumHead = ["Period","Bottles Sold","Revenue (Rs)","Oil Expenses (Rs)","Bottle Expenses (Rs)","Miscellaneous (Rs)","Total Expenses (Rs)","Profit (Rs)","Investment (Rs)","Rahman 50%","Saddhaar 50%","Sadaqah","Saddhaar Keeps"];
-    var html = "<html><head><meta charset=\"utf-8\"></head><body>"
-      + "<h1>RAHMANE Owner Inventory</h1><p>Downloaded "+esc(fmtDate(todayStr()))+"</p>"
-      + tableHtml("All Time Summary", sumHead,
-          [["All Time", total.bottlesSold, total.revenue, total.oil, total.bottle, total.misc, total.expenses, total.profit, total.investment, tsp.rahman, tsp.saddhaar, tsp.sadaqah, tsp.keeps]])
-      + tableHtml("Monthly Summary", sumHead,
-          groupSummary(entries, function(d){ return d.slice(0,7); }))
-      + tableHtml("Weekly Summary", sumHead,
-          groupSummary(entries, weekKey))
-      + tableHtml("All Entries",
-          ["Date","Type","Detail","Qty","Rate (Rs)","Shipping (Rs)","Payment / Note","Total / Amount (Rs)"],
-          entries.map(function(e){
-            return [e.date, TYPE_LABEL[e.type]||e.type, entryDetail(e),
-              (e.qty==null?"":e.qty),
-              (e.rate==null?"":Number(e.rate)),
-              (e.shipping==null?"":Number(e.shipping)),
-              e.payment||e.note||"", Number(e.amount)||0];
-          }))
-      + "</body></html>";
-    var blob = new Blob(["\ufeff"+html], {type:"application/vnd.ms-excel"});
+    var blob = new Blob([buildExcelXml(entries)],
+      {type:"application/vnd.ms-excel"});
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
