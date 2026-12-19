@@ -29,15 +29,15 @@
    Freshness rule: pages are network-first, so customers always get
    the latest catalogue when online; the cache is only a fallback.
    Images/fonts are stale-while-revalidate for a fast repeat open. */
-var CACHE = "rahmane-v2";
+var CACHE = "rahmane-v3";
 var PRECACHE = [
   "./",
-  "assets/manifest.webmanifest",
-  "assets/icon-192.png",
-  "assets/icon-512.png",
-  "assets/icon-maskable-512.png",
-  "assets/apple-touch-icon.png",
-  "assets/favicon-32.png"
+  "assets/manifest.webmanifest?v=3",
+  "assets/icon-192.png?v=3",
+  "assets/icon-512.png?v=3",
+  "assets/icon-maskable-512.png?v=3",
+  "assets/apple-touch-icon.png?v=3",
+  "assets/favicon-32.png?v=3"
 ];
 
 self.addEventListener("install", function (event) {
