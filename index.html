@@ -3842,9 +3842,6 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   .owner-pin:focus{border-color:#C9A24D}
   .owner-btn{display:block;width:100%;box-sizing:border-box;background:#111;color:#fff;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:14px}
   .owner-btn.gold{background:#C9A24D;color:#111}
-  .owner-btn.sheet{background:linear-gradient(135deg,#34A853,#137333);color:#fff;text-decoration:none;text-align:center;box-shadow:0 12px 26px rgba(19,115,51,.32)}
-  .owner-sheet-status{min-height:20px;font-size:13.5px;color:#555;margin:10px 0 0;text-align:center}
-  .owner-sheet-status.ok{color:#1E7B34;font-weight:600}
   .owner-btn.ghost{background:#fff;color:#111;border:1.5px solid #111}
   .owner-msg{min-height:20px;font-size:14px;margin:12px 0 0;color:#B3261E}
   .owner-msg.ok{color:#1E7B34}
@@ -4070,11 +4067,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         </div>
         <div class="owner-stats" id="ownerStats"></div>
         <div class="owner-split" id="ownerSplit"></div>
-        <a class="owner-btn sheet" id="ownerOpenSheet" href="https://docs.google.com/spreadsheets/d/1QaEZZpw5OWKvspIgnXJkVeiBHSfWqqeLLt2iQiUs3yk/edit" target="_blank" rel="noopener">Open Private Google Sheet</a>
-        <p class="owner-sheet-status" id="ownerSheetStatus" aria-live="polite"></p>
         <button type="button" class="owner-btn" id="ownerExcel">Download Excel</button>
         <button type="button" class="owner-pinlink" id="ownerGotoPin">Change PIN</button>
-        <p class="owner-note">Download Excel gives you Dashboard, Entries, Perfume Inventory (all Available + CYP perfumes with sold quantity and revenue), Weekly and Monthly sheets with live formulas — every download includes all entries posted up to now. Every entry you Post also updates your private Google Sheet automatically — tap Open Private Google Sheet above to check it (it opens only after your PIN, and the Sheet itself is private to your Google account; from the Sheet you can also export Excel). Entries are kept on this phone too, so Download Excel stays your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
+        <p class="owner-note">Download Excel gives you Dashboard, Entries, Perfume Inventory (all Available + CYP perfumes with sold quantity and revenue), Weekly and Monthly sheets with live formulas — every download includes all entries posted up to now. Entries are kept only on this phone — nothing is sent anywhere. Download Excel regularly and keep it as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
       </div>
 
 
@@ -4117,11 +4112,6 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var PINHASH_KEY = "rahmane-owner-pin-hash";
   var OWNER_DEVICE_KEY = "rahmane-owner-device";
   var TYPE_LABEL = {sale:"Perfume Sale", oil:"Oil Purchase", bottle:"Bottle Purchase", misc:"Miscellaneous", investment:"Investment"};
-  /* Private inventory Google Sheet (Abdul's Google account only).
-     Every Post also submits to its linked Google Form, so the Sheet
-     updates automatically. The Sheet link lives only inside the
-     PIN-unlocked owner panel — customers never see it. */
-  var INVENTORY_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfeH7hMLG_1c7MYZmUwx8VG_FQhbYmceA-anZwm4-sYnAMlag/formResponse";
 
   /* ---------- SHA-256 (pure JS, works even without crypto.subtle) ---------- */
   function sha256(ascii){
@@ -4209,130 +4199,6 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     catch(e){ return false; }
   }
 
-  /* ---------- private Google Sheet sync ----------
-     On Post, the entry is also submitted to the Google Form linked
-     to Abdul's private inventory Sheet, so the Sheet (and its
-     dashboard formulas) updates automatically. Entries carry
-     sheetSync:"pending" until sent; anything still pending (posted
-     offline, or entries saved before Sheet sync existed) is sent
-     in order on the next PIN unlock — no entry is missed and none
-     is sent twice. */
-  function sheetDetail(e){
-    if(e.type==="sale"){
-      var inspired = "";
-      perfumeOptions().forEach(function(p){ if(p.name===e.perfume) inspired = p.inspired; });
-      return e.perfume + (inspired ? " (inspired by " + inspired + ")" : "");
-    }
-    if(e.type==="oil") return (e.manufacturer||"") + " — " + (e.oilName||"");
-    if(e.type==="bottle") return e.supplier || "";
-    if(e.type==="misc") return e.reason || "";
-    if(e.type==="investment") return e.note || "Investment";
-    return "";
-  }
-  function sheetRate(e){
-    if(e.rate!=null && e.rate!=="") return e.rate;
-    var qty = Number(e.qty)||0, amt = Number(e.amount)||0;
-    if(e.type==="sale" && qty>0) return Math.round(amt/qty*100)/100;
-    if(qty>0) return Math.round((amt-(Number(e.shipping)||0))/qty*100)/100;
-    return "";
-  }
-  function postEntryToSheet(e){
-    var parts = String(e.date||"").split("-");
-    var body = new URLSearchParams();
-    body.append("entry.1417621858_year", String(parseInt(parts[0],10)||""));
-    body.append("entry.1417621858_month", String(parseInt(parts[1],10)||""));
-    body.append("entry.1417621858_day", String(parseInt(parts[2],10)||""));
-    body.append("entry.312845355", TYPE_LABEL[e.type]||e.type);
-    body.append("entry.1317262166", sheetDetail(e));
-    body.append("entry.1286397969", e.qty==null ? "" : String(e.qty));
-    body.append("entry.974855681", String(sheetRate(e)));
-    body.append("entry.660826878", String(Number(e.shipping)||0));
-    body.append("entry.1712274314", String(Number(e.amount)||0));
-    body.append("entry.1797507611", e.payment||"");
-    body.append("entry.2069195139", [e.note||"", e.sheetNote||""].filter(Boolean).join(" · "));
-    return fetch(INVENTORY_FORM_URL, {method:"POST", mode:"no-cors", body:body, keepalive:true})
-      .then(function(){ return true; })
-      .catch(function(){ return false; });
-  }
-  var sheetSyncRunning = false;
-  var SHEET_QUEUE_KEY = "rahmane-owner-sheet-queue";
-  function loadSheetQueue(){
-    try{
-      var arr = JSON.parse(localStorage.getItem(SHEET_QUEUE_KEY) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    }catch(e){ return []; }
-  }
-  function saveSheetQueue(arr){
-    try{ localStorage.setItem(SHEET_QUEUE_KEY, JSON.stringify(arr)); }catch(e){}
-  }
-  /* The Form only appends rows, so an edited/deleted entry that is
-     already in the Sheet is cancelled by a reversal row (negative
-     qty, shipping and amount, same date/type/detail) before any
-     corrected row — Sheet totals then stay exact, never double. */
-  function queueSheetReversal(oldEntry, reason){
-    if(!oldEntry || oldEntry.sheetSync !== "sent") return;
-    var rev = JSON.parse(JSON.stringify(oldEntry));
-    rev.id = "rev-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
-    rev.qty = oldEntry.qty==null ? null : -(Number(oldEntry.qty)||0);
-    rev.shipping = -(Number(oldEntry.shipping)||0);
-    rev.amount = -(Number(oldEntry.amount)||0);
-    rev.sheetNote = "REVERSAL — cancels the earlier row for this entry (" + reason + " in app).";
-    var q = loadSheetQueue();
-    q.push(rev);
-    saveSheetQueue(q);
-  }
-  function setSheetStatus(text, ok){
-    var el = $("ownerSheetStatus");
-    if(!el) return;
-    el.textContent = text;
-    el.className = "owner-sheet-status" + (ok ? " ok" : "");
-  }
-  function syncPendingToSheet(done){
-    if(sheetSyncRunning){ if(done) done(false); return; }
-    var queue = loadSheetQueue();
-    var pending = loadEntries().filter(function(e){ return e.sheetSync !== "sent"; })
-      .map(function(e){ return {entry:e, version:e.sheetVersion||0}; });
-    var total = queue.length + pending.length;
-    if(!total){
-      setSheetStatus("Google Sheet is up to date ✓", true);
-      if(done) done(true);
-      return;
-    }
-    sheetSyncRunning = true;
-    setSheetStatus("Sending to Google Sheet… (" + total + (total===1 ? " entry" : " entries") + ")", false);
-    function finish(){
-      sheetSyncRunning = false;
-      var left = loadSheetQueue().length
-        + loadEntries().filter(function(e){ return e.sheetSync !== "sent"; }).length;
-      setSheetStatus(left
-        ? "Saved on this phone. " + left + " entr" + (left===1?"y":"ies") + " will go to the Google Sheet when internet is back — open Inventory again to retry."
-        : "Sent to Google Sheet ✓ Open the Sheet to confirm.", !left);
-      if(done) done(!left);
-    }
-    function nextPending(i){
-      if(i >= pending.length){ finish(); return; }
-      postEntryToSheet(pending[i].entry).then(function(ok){
-        if(ok){
-          var all = loadEntries();
-          all.forEach(function(x){
-            /* only mark sent if not edited again while sending */
-            if(x.id===pending[i].entry.id && (x.sheetVersion||0)===pending[i].version)
-              x.sheetSync = "sent";
-          });
-          saveEntries(all);
-        }
-        nextPending(i+1);
-      });
-    }
-    function nextQueue(i){
-      if(i >= queue.length){ nextPending(0); return; }
-      postEntryToSheet(queue[i]).then(function(ok){
-        if(ok) saveSheetQueue(loadSheetQueue().filter(function(x){ return x.id !== queue[i].id; }));
-        nextQueue(i+1);
-      });
-    }
-    nextQueue(0);
-  }
   /* ---------- helpers ---------- */
   function $(id){ return document.getElementById(id); }
   function esc(s){
@@ -4501,8 +4367,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     editingId = null;
   }
   $("ownerClose").addEventListener("click", closeOwner);
-  /* Every open asks the PIN again: leaving the app/tab (including
-     going to the Google Sheet) locks Inventory immediately. */
+  /* Every open asks the PIN again: leaving the app/tab locks
+     Inventory immediately. */
   document.addEventListener("visibilitychange", function(){
     if(document.hidden && unlocked && !ov.hidden) closeOwner();
   });
@@ -4523,8 +4389,6 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     ov.scrollTop = 0;
     openTab("dashboard", {scroll:false});
     setupReveal();
-    /* PIN entered: send anything not yet in the private Sheet */
-    syncPendingToSheet();
   }
   function tryUnlock(){
     var msg = $("ownerGateMsg");
@@ -4791,9 +4655,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     if(editingId){
       for(var i=0;i<entries.length;i++){
         if(entries[i].id === editingId){
-          queueSheetReversal(entries[i], "edited");
           entry.id = editingId;
-          entry.sheetVersion = (entries[i].sheetVersion||0) + 1;
           entries[i] = entry; wasEditing = true; break;
         }
       }
@@ -4801,10 +4663,6 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       $("ownerPost").textContent = "Post Entry";
     }
     if(!wasEditing) entries.push(entry);
-    entry.sheetSync = "pending";
-    entry.sheetNote = wasEditing
-      ? "Edited in app — corrected row; the earlier row is cancelled by a REVERSAL row."
-      : "";
     if(!saveEntries(entries)){
       msg.textContent = "Could not save on this phone. Download Excel backup and free some space.";
       return;
@@ -4815,13 +4673,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     var allSummary = summarise(entries);
     var baseMsg = (wasEditing ? "Updated ✓ " : "Saved ✓ ") + TYPE_LABEL[curType] + " " + money(amount)
       + " · Profit (all time, after oil + bottle + miscellaneous): " + money(allSummary.profit);
-    msg.textContent = baseMsg + " · Sending to Google Sheet…";
+    msg.textContent = baseMsg + " · Saved on this phone only.";
     renderAll();
-    syncPendingToSheet(function(ok){
-      msg.textContent = baseMsg + (ok
-        ? " · Sent to Google Sheet ✓"
-        : " · Saved on this phone — will go to the Google Sheet when internet is back.");
-    });
   });
 
 
@@ -5144,13 +4997,10 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       renderAll();
       return;
     }
-    var before = loadEntries();
-    before.forEach(function(x){ if(x.id === id) queueSheetReversal(x, "deleted"); });
-    var entries = before.filter(function(x){ return x.id !== id; });
+    var entries = loadEntries().filter(function(x){ return x.id !== id; });
     saveEntries(entries);
     confirmDeleteId = null;
     renderAll();
-    syncPendingToSheet();
   });
 
   /* ---------- change PIN ---------- */
