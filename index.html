@@ -430,8 +430,9 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .pd-acc-name{flex:0 0 118px;font-size:14px;font-weight:600;color:#222}
   .pd-acc-track{flex:1;height:12px;background:#f1ede2;border-radius:999px;overflow:hidden}
   /* accord bars stay empty until the customer scrolls down to them,
-     then fill one by one, first to last, ~0.7s each (see observer) */
-  .pd-acc-fill{height:100%;border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0ms)}
+     then every bar fills at the same time over ~1.2s — not too fast,
+     not too slow, no one-by-one delay (Abdul, see observer) */
+  .pd-acc-fill{height:100%;border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
   .pd-accords.in .pd-acc-fill{transform:scaleX(1)}
   .pd-best{display:flex;flex-wrap:wrap;gap:8px}
   .pd-best-item{display:inline-flex;align-items:center;gap:8px;border:1px solid #e8e0cc;border-radius:999px;padding:10px 17px 10px 13px;font-size:14.5px;font-weight:600;background:#fff;box-shadow:0 3px 10px rgba(17,17,17,.06)}
@@ -468,7 +469,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
      Catalogue: cards fade + rise with a slight bottle tilt as they
      scroll into view. Detail page: bottle enters first with a smooth
      3D turn, then the words, then Top/Heart/Base notes one by one,
-     accord bars fill one by one, Best for, WhatsApp. All of it is
+     accord bars fill all together, Best for, WhatsApp. All of it is
      switched off for prefers-reduced-motion. */
   @keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
   /* each bottle pops up gently as its card scrolls into view on a
@@ -641,7 +642,8 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .potd-acc{display:flex;align-items:center;gap:9px;margin:0 0 8px}
   .potd-acc-name{flex:none;width:88px;font-size:12.5px;font-weight:600;color:#333;text-align:right}
   .potd-acc-track{flex:1;height:10px;border-radius:999px;background:#f0e7d2;overflow:hidden}
-  .potd-acc-fill{display:block;height:100%;width:0;border-radius:999px;transition:width .8s ease var(--d,0ms)}
+  /* every Perfume of the Day accord fills at the same time, ~1.2s */
+  .potd-acc-fill{display:block;height:100%;width:0;border-radius:999px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
   .potd-card.in .potd-acc-fill{width:var(--w)}
   .potd-best{font-size:13.5px;color:#444;line-height:1.5;margin:12px 0 14px}
   .potd-detail{width:100%;min-height:46px;border:1.5px solid #111;background:#fff;color:#111;border-radius:999px;font-size:14.5px;font-weight:700;cursor:pointer;margin-bottom:10px}
@@ -2712,8 +2714,8 @@ function noteImage(name){
 var detailOpen = false, detailScrollY = 0, detailTrigger = null, detailPushed = false;
 var detailObserver = null, noteObserver = null;
 /* Pages + accords reveal only when the customer reaches them: note
-   pictures pop one by one on their page, accord bars fill first to
-   last (~0.7s each) once the accords section is scrolled into view.
+   pictures pop one by one on their page, every accord bar fills at
+   the same time (~1.2s) once the accords section is scrolled into view.
    Dots show the current page and tap to jump to a page. */
 function setupDetailPages(){
   var pd = document.getElementById("perfumeDetail");
@@ -2766,8 +2768,8 @@ function renderDetail(p){
      Heart (middle) and Base notes one after another, compact at
      natural height — each note with its real picture, popping one
      by one when its section is reached. Below, accords + Best for
-     as normal; accord bars fill only when scrolled to, first to
-     last, ~0.7s per bar. WhatsApp button sticky throughout. */
+     as normal; every accord bar fills at the same time (~1.2s)
+     only when scrolled to. WhatsApp button sticky throughout. */
   var notePages = [
     ["Top notes", "First smell — what you smell as soon as you spray", noteList(p[3])],
     ["Heart notes", "After 30 minutes — the middle of the perfume", noteList(p[4])],
@@ -2800,8 +2802,7 @@ function renderDetail(p){
     return '<div class="pd-acc">'
       + '<span class="pd-acc-name">' + esc(a) + '</span>'
       + '<span class="pd-acc-track"><span class="pd-acc-fill" style="display:block;width:' + w
-      + '%;--d:' + (i * 700)
-      + 'ms;background:' + (ACCORD_COLORS[a] || p[1]) + '"></span></span></div>';
+      + '%;background:' + (ACCORD_COLORS[a] || p[1]) + '"></span></span></div>';
   }).join("");
   var best = p[7].filter(function(id){ return id !== "goat"; }).map(function(id, i){
     return '<span class="pd-best-item">'
@@ -3455,7 +3456,7 @@ function renderPerfumeOfDay(){
     var w = Math.max(38, 100 - i * 13);
     return '<div class="potd-acc"><span class="potd-acc-name">' + esc(a) + '</span>'
       + '<span class="potd-acc-track"><span class="potd-acc-fill" style="--w:' + w
-      + '%;--d:' + (i * 220) + 'ms;background:' + (ACCORD_COLORS[a] || p[1])
+      + '%;background:' + (ACCORD_COLORS[a] || p[1])
       + '"></span></span></div>';
   }).join("");
   var bestfor = p[7].filter(function(id){ return id !== "goat"; }).map(catName).join(" · ");
@@ -3481,7 +3482,7 @@ function renderPerfumeOfDay(){
     +     '<span>Interested — WhatsApp for price</span></a>'
     + '</div></article>';
   bindCards(box, false);
-  /* accord bars fill first to last once the card is scrolled to */
+  /* every accord bar fills at the same time (~1.2s) once the card is scrolled to */
   var card = document.getElementById("potdArticle");
   var reduced = window.matchMedia
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
