@@ -595,13 +595,18 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 .reviews-entry-sub{font-size:14px;line-height:1.45;color:#444;max-width:56ch}
 .reviews-entry-arrow{flex:none;width:42px;height:42px;border-radius:50%;background:#111;color:#E8B93E;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
   .review-list{display:flex;flex-direction:column}
-  .review-item{padding:12px 0;border-top:1px solid #e3e0d8}
-  .review-item:first-child{border-top:0;padding-top:2px}
-  .review-stars{color:#C9A24D;font-size:18px;letter-spacing:2px;line-height:1.2}
+  .review-item{padding:16px 0;border-top:1px solid #e3e0d8}
+  .review-item:first-child{border-top:0;padding-top:4px}
+  /* customer identity first: big bold name, initial avatar, stars beside */
+  .review-head{display:flex;align-items:center;gap:13px}
+  .review-avatar{flex:none;width:50px;height:50px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",Georgia,serif;font-size:24px;font-weight:700;line-height:1}
+  .review-who{min-width:0}
+  .review-name-row{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;row-gap:2px}
+  .review-name{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:700;line-height:1.15;color:#111;margin:0;overflow-wrap:anywhere}
+  .review-stars{color:#C9A24D;font-size:18px;letter-spacing:2px;line-height:1.2;white-space:nowrap}
   .review-stars .off{color:#d8d3c6}
-  .review-text{font-size:15px;line-height:1.55;color:#222;margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere}
-  .review-name{font-size:13px;font-weight:700;color:#555;margin:5px 0 0;overflow-wrap:anywhere}
-  .review-perfume{font-size:13px;font-weight:700;color:#8A6D1F;margin:5px 0 0;overflow-wrap:anywhere}
+  .review-text{font-size:15px;line-height:1.55;color:#222;margin:9px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+  .review-perfume{font-size:13px;font-weight:700;color:#8A6D1F;margin:3px 0 0;overflow-wrap:anywhere}
   .review-item.new{background:#fdf8ec;border-radius:10px;padding-left:10px;padding-right:10px}
   .review-note{font-size:14px;line-height:1.5;color:#555;margin:-4px 0 0}
   .review-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -2930,7 +2935,31 @@ function renderReviews(highlightFirst){
   reviewsData.forEach(function(rev, idx){
     var item = document.createElement("div");
     item.className = "review-item" + (highlightFirst && idx === 0 ? " new" : "");
-    var starsEl = document.createElement("div");
+    /* Customer first, big and easy to identify: initial avatar circle
+       (its colour varies by name, so different customers look different),
+       the name in large bold type, and the stars right beside it. */
+    var displayName = rev.name || "Customer";
+    var headEl = document.createElement("div");
+    headEl.className = "review-head";
+    var avatarEl = document.createElement("span");
+    avatarEl.className = "review-avatar";
+    avatarEl.setAttribute("aria-hidden", "true");
+    avatarEl.textContent = displayName.trim().charAt(0).toUpperCase() || "C";
+    var avatarColors = ["#111111","#6B2237","#1F4D3A","#1E3A5F","#5B2A6E","#7A4A12","#14555A"];
+    var colorSeed = 0;
+    for(var ci = 0; ci < displayName.length; ci++)
+      colorSeed += displayName.charCodeAt(ci);
+    avatarEl.style.background = avatarColors[colorSeed % avatarColors.length];
+    headEl.appendChild(avatarEl);
+    var whoEl = document.createElement("div");
+    whoEl.className = "review-who";
+    var nameRowEl = document.createElement("div");
+    nameRowEl.className = "review-name-row";
+    var nameEl = document.createElement("p");
+    nameEl.className = "review-name";
+    nameEl.textContent = displayName;
+    nameRowEl.appendChild(nameEl);
+    var starsEl = document.createElement("span");
     starsEl.className = "review-stars";
     starsEl.setAttribute("aria-label", rev.stars + " out of 5 stars");
     var on = document.createElement("span");
@@ -2939,23 +2968,20 @@ function renderReviews(highlightFirst){
     off.className = "off";
     off.textContent = "★★★★★".slice(0, 5 - rev.stars);
     starsEl.appendChild(on); starsEl.appendChild(off);
-    item.appendChild(starsEl);
+    nameRowEl.appendChild(starsEl);
+    whoEl.appendChild(nameRowEl);
     if(rev.perfume){
       var perfumeEl = document.createElement("p");
       perfumeEl.className = "review-perfume";
       perfumeEl.textContent = rev.perfume;
-      item.appendChild(perfumeEl);
+      whoEl.appendChild(perfumeEl);
     }
+    headEl.appendChild(whoEl);
+    item.appendChild(headEl);
     var textEl = document.createElement("p");
     textEl.className = "review-text";
     textEl.textContent = rev.feedback;
     item.appendChild(textEl);
-    if(rev.name){
-      var nameEl = document.createElement("p");
-      nameEl.className = "review-name";
-      nameEl.textContent = rev.name;
-      item.appendChild(nameEl);
-    }
     list.appendChild(item);
   });
   var empty = document.getElementById("reviewsEmpty");
