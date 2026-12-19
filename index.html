@@ -3676,5 +3676,632 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   }
 })();
 </script>
+<!-- Owner private inventory: PIN-gated, data only in this phone's localStorage -->
+<style>
+  .owner-link{background:none;border:0;padding:4px 2px;font:inherit;font-size:11px;letter-spacing:.08em;color:#999;cursor:pointer}
+  .owner-link:hover{color:#555}
+  .owner-ov{position:fixed;inset:0;z-index:9999;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#111}
+  .owner-ov[hidden]{display:none}
+  .owner-in{max-width:720px;margin:0 auto;padding:20px 18px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .owner-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #111;padding-bottom:12px}
+  .owner-brand{font-family:"Playfair Display",Georgia,serif;letter-spacing:.14em;font-size:17px}
+  .owner-close{background:#111;color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;cursor:pointer}
+  .owner-h{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:26px;margin:26px 0 6px}
+  .owner-sub{color:#555;font-size:14px;line-height:1.55;margin:0 0 18px}
+  .owner-pinwrap{max-width:340px;margin:8vh auto 0;text-align:center}
+  .owner-pinwrap .owner-h{margin-top:0}
+  .owner-pin{width:100%;box-sizing:border-box;text-align:center;font-size:30px;letter-spacing:.45em;padding:14px 10px 14px calc(10px + .45em);border:1.5px solid #111;border-radius:14px;outline:none}
+  .owner-pin:focus{border-color:#C9A24D}
+  .owner-btn{display:block;width:100%;box-sizing:border-box;background:#111;color:#fff;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:14px}
+  .owner-btn.gold{background:#C9A24D;color:#111}
+  .owner-btn.ghost{background:#fff;color:#111;border:1.5px solid #111}
+  .owner-msg{min-height:20px;font-size:14px;margin:12px 0 0;color:#B3261E}
+  .owner-msg.ok{color:#1E7B34}
+  .owner-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .owner-chip{border:1.5px solid #111;background:#fff;color:#111;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}
+  .owner-chip.on{background:#111;color:#fff}
+  .owner-form label{display:block;font-size:13px;font-weight:600;letter-spacing:.03em;margin:14px 0 6px}
+  .owner-form input,.owner-form select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1.5px solid #ccc;border-radius:12px;background:#fff;color:#111;outline:none}
+  .owner-form input:focus,.owner-form select:focus{border-color:#C9A24D}
+  .owner-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){.owner-row{grid-template-columns:1fr 1fr}}
+  .owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+  @media (max-width:560px){.owner-stats{grid-template-columns:repeat(2,1fr)}}
+  .owner-stat{border:1px solid #e3e3e3;border-radius:14px;padding:13px 14px}
+  .owner-stat .k{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#777}
+  .owner-stat .v{font-size:20px;font-weight:700;margin-top:4px;word-break:break-word}
+  .owner-stat .v.pos{color:#1E7B34}.owner-stat .v.neg{color:#B3261E}
+  .owner-split{border:1.5px solid #C9A24D;border-radius:14px;padding:14px 16px;margin-top:12px;font-size:15px;line-height:1.9}
+  .owner-split b{float:right}
+  .owner-entry{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid #eee;padding:12px 2px}
+  .owner-entry .main{flex:1;min-width:0}
+  .owner-entry .t{font-weight:700;font-size:15px}
+  .owner-entry .d{color:#555;font-size:13.5px;line-height:1.5;word-break:break-word}
+  .owner-entry .amt{font-weight:700;font-size:15px;white-space:nowrap}
+  .owner-entry .amt.pos{color:#1E7B34}.owner-entry .amt.neg{color:#B3261E}.owner-entry .amt.inv{color:#1E5A8A}
+  .owner-del{background:none;border:1px solid #ddd;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;color:#B3261E;cursor:pointer;white-space:nowrap}
+  .owner-del.confirm{background:#B3261E;color:#fff;border-color:#B3261E}
+  .owner-empty{color:#777;font-size:14.5px;padding:18px 0;text-align:center}
+  .owner-sect{margin-top:34px}
+  .owner-note{color:#777;font-size:13px;line-height:1.6;margin-top:10px}
+</style>
+<div class="owner-ov" id="ownerOv" role="dialog" aria-modal="true" aria-label="Owner inventory" hidden>
+  <div class="owner-in">
+    <div class="owner-top">
+      <span class="owner-brand">RAHMANÉ · OWNER</span>
+      <button type="button" class="owner-close" id="ownerClose">Lock &amp; Close</button>
+    </div>
+
+    <div id="ownerGate">
+      <div class="owner-pinwrap">
+        <h2 class="owner-h">Owner Inventory</h2>
+        <p class="owner-sub" id="ownerGateSub">Enter your PIN to open.</p>
+        <input class="owner-pin" id="ownerPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Owner PIN">
+        <input class="owner-pin" id="ownerPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Repeat PIN" placeholder="Repeat PIN" style="margin-top:12px;font-size:20px" hidden>
+        <button type="button" class="owner-btn" id="ownerUnlock">Unlock</button>
+        <p class="owner-msg" id="ownerGateMsg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div id="ownerMain" hidden>
+      <h2 class="owner-h">Add Entry</h2>
+      <div class="owner-chips" id="ownerTypeChips" role="group" aria-label="Entry type">
+        <button type="button" class="owner-chip on" data-otype="sale">Perfume Sale</button>
+        <button type="button" class="owner-chip" data-otype="oil">Oil Purchase</button>
+        <button type="button" class="owner-chip" data-otype="bottle">Bottle Purchase</button>
+        <button type="button" class="owner-chip" data-otype="misc">Miscellaneous</button>
+        <button type="button" class="owner-chip" data-otype="investment">Investment</button>
+      </div>
+      <form class="owner-form" id="ownerForm" novalidate>
+        <div id="ownerFields"></div>
+        <div class="owner-row">
+          <div><label for="ownerAmount">Amount (₹)</label><input id="ownerAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+          <div><label for="ownerDate">Date</label><input id="ownerDate" type="date"></div>
+        </div>
+        <button type="submit" class="owner-btn gold" id="ownerPost">Post Entry</button>
+        <p class="owner-msg" id="ownerFormMsg" aria-live="polite"></p>
+      </form>
+
+      <div class="owner-sect">
+        <h2 class="owner-h">Dashboard</h2>
+        <div class="owner-chips" id="ownerPeriodChips" role="group" aria-label="Period">
+          <button type="button" class="owner-chip" data-operiod="today">Today</button>
+          <button type="button" class="owner-chip" data-operiod="week">This Week</button>
+          <button type="button" class="owner-chip on" data-operiod="month">This Month</button>
+          <button type="button" class="owner-chip" data-operiod="all">All Time</button>
+        </div>
+        <div class="owner-stats" id="ownerStats"></div>
+        <div class="owner-split" id="ownerSplit"></div>
+        <button type="button" class="owner-btn" id="ownerExcel">Download Excel</button>
+        <p class="owner-note">Your entries stay only on this phone. Download the Excel every week as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
+      </div>
+
+      <div class="owner-sect">
+        <h2 class="owner-h">Entries</h2>
+        <div id="ownerList"></div>
+      </div>
+
+      <div class="owner-sect">
+        <h2 class="owner-h">Change PIN</h2>
+        <form class="owner-form" id="ownerPinForm" novalidate>
+          <div class="owner-row">
+            <div><label for="ownerNewPin">New PIN</label><input id="ownerNewPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+            <div><label for="ownerNewPin2">Repeat New PIN</label><input id="ownerNewPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+          </div>
+          <button type="submit" class="owner-btn ghost">Change PIN</button>
+          <p class="owner-msg" id="ownerPinMsg" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var SALT = "rahmane-owner";
+  var ENTRIES_KEY = "rahmane-owner-entries";
+  var PINHASH_KEY = "rahmane-owner-pin-hash";
+  var TYPE_LABEL = {sale:"Perfume Sale", oil:"Oil Purchase", bottle:"Bottle Purchase", misc:"Miscellaneous", investment:"Investment"};
+
+  /* ---------- SHA-256 (pure JS, works even without crypto.subtle) ---------- */
+  function sha256(ascii){
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var maxWord = Math.pow(2,32), result = "";
+    var words = [], asciiBitLength = ascii.length*8;
+    var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [];
+    var primeCounter = k.length, isComposite = {};
+    for(var candidate=2; primeCounter<64; candidate++){
+      if(!isComposite[candidate]){
+        for(var i=0;i<313;i+=candidate){ isComposite[i]=candidate; }
+        hash[primeCounter] = (Math.pow(candidate,.5)*maxWord)|0;
+        k[primeCounter++] = (Math.pow(candidate,1/3)*maxWord)|0;
+      }
+    }
+    ascii += "\x80";
+    while(ascii.length%64-56) ascii += "\x00";
+    for(var i2=0;i2<ascii.length;i2++){
+      var j = ascii.charCodeAt(i2);
+      if(j>>8) return "";
+      words[i2>>2] |= j << ((3-i2)%4)*8;
+    }
+    words[words.length] = ((asciiBitLength/maxWord)|0);
+    words[words.length] = (asciiBitLength);
+    for(var block=0; block<words.length;){
+      var w = words.slice(block, block+=16), oldHash = hash;
+      hash = hash.slice(0,8);
+      for(var t=0;t<64;t++){
+        var w15=w[t-15], w2=w[t-2];
+        var a=hash[0], e=hash[4];
+        var temp1 = hash[7]
+          + (rr(e,6)^rr(e,11)^rr(e,25))
+          + ((e&hash[5])^((~e)&hash[6]))
+          + k[t]
+          + (w[t] = (t<16) ? w[t] : (
+              w[t-16]
+              + (rr(w15,7)^rr(w15,18)^(w15>>>3))
+              + w[t-7]
+              + (rr(w2,17)^rr(w2,19)^(w2>>>10))
+            )|0);
+        var temp2 = (rr(a,2)^rr(a,13)^rr(a,22))
+          + ((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+        hash = [(temp1+temp2)|0].concat(hash);
+        hash[4] = (hash[4]+temp1)|0;
+      }
+      for(var u=0;u<8;u++){ hash[u] = (hash[u]+oldHash[u])|0; }
+    }
+    for(var v=0;v<8;v++){
+      for(var b=3;b+1;b--){
+        var byte = (hash[v]>>(b*8))&255;
+        result += ((byte<16)?"0":"") + byte.toString(16);
+      }
+    }
+    return result;
+  }
+  function pinHash(pin){ return sha256(pin + SALT); }
+  function storedHash(){
+    try{ return localStorage.getItem(PINHASH_KEY) || null; }
+    catch(e){ return null; }
+  }
+  function pinOk(pin){
+    var target = storedHash();
+    return !!target && pinHash(pin) === target;
+  }
+  /* wrong-PIN lockout: 5 tries, then wait 5 minutes */
+  var LOCK_KEY = "rahmane-owner-lock";
+  function lockState(){
+    try{ return JSON.parse(localStorage.getItem(LOCK_KEY) || "{}"); }
+    catch(e){ return {}; }
+  }
+  function setLockState(st){
+    try{ localStorage.setItem(LOCK_KEY, JSON.stringify(st)); }catch(e){}
+  }
+
+  /* ---------- storage ---------- */
+  function loadEntries(){
+    try{
+      var raw = localStorage.getItem(ENTRIES_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveEntries(arr){
+    try{ localStorage.setItem(ENTRIES_KEY, JSON.stringify(arr)); return true; }
+    catch(e){ return false; }
+  }
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function money(n){
+    var neg = n < 0;
+    var s = Math.abs(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+    return (neg?"−₹":"₹") + s;
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function fmtDate(s){
+    if(!s) return "";
+    var p = s.split("-");
+    if(p.length!==3) return s;
+    var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return parseInt(p[2],10)+" "+months[parseInt(p[1],10)-1]+" "+p[0];
+  }
+  function periodRange(period){
+    var now = new Date(), t = todayStr();
+    if(period==="today") return {from:t, to:t};
+    if(period==="week"){
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var dow = (d.getDay()+6)%7; /* Monday = 0 */
+      d.setDate(d.getDate()-dow);
+      return {from:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()), to:t};
+    }
+    if(period==="month"){
+      return {from:now.getFullYear()+"-"+pad(now.getMonth()+1)+"-01", to:t};
+    }
+    return {from:"0000-01-01", to:"9999-12-31"};
+  }
+  function inPeriod(e, range){ return e.date >= range.from && e.date <= range.to; }
+  function summarise(list){
+    var s = {revenue:0, expenses:0, profit:0, bottlesSold:0, bottlesBought:0, investment:0, sales:0};
+    list.forEach(function(e){
+      var amt = Number(e.amount)||0;
+      if(e.type==="sale"){ s.revenue+=amt; s.bottlesSold+=Number(e.qty)||0; s.sales++; }
+      else if(e.type==="investment"){ s.investment+=amt; }
+      else{
+        s.expenses+=amt;
+        if(e.type==="bottle") s.bottlesBought+=Number(e.qty)||0;
+      }
+    });
+    s.profit = s.revenue - s.expenses;
+    return s;
+  }
+  function splitOf(profit){
+    var rahman = profit/2, saddhaar = profit/2;
+    var sadaqah = profit>0 ? saddhaar/3 : 0;
+    return {rahman:rahman, saddhaar:saddhaar, sadaqah:sadaqah, keeps:saddhaar-sadaqah};
+  }
+
+  /* ---------- state ---------- */
+  var unlocked = false;
+  var curType = "sale";
+  var curPeriod = "month";
+  var confirmDeleteId = null;
+
+  var ov=$("ownerOv"), gate=$("ownerGate"), main=$("ownerMain");
+
+  /* hidden small Owner link in footer */
+  var footer = document.querySelector("footer");
+  if(footer){
+    var link = document.createElement("button");
+    link.type = "button";
+    link.className = "owner-link";
+    link.textContent = "Owner";
+    link.addEventListener("click", openOwner);
+    footer.appendChild(link);
+  }
+
+  function openOwner(){
+    ov.hidden = false;
+    document.body.style.overflow = "hidden";
+    if(!unlocked){
+      gate.hidden = false; main.hidden = true;
+      $("ownerPin").value = ""; $("ownerPin2").value = "";
+      $("ownerGateMsg").textContent = "";
+      var creating = !storedHash();
+      $("ownerPin2").hidden = !creating;
+      $("ownerGateSub").textContent = creating
+        ? "First time on this phone: create your PIN. Only you will know it."
+        : "Enter your PIN to open.";
+      $("ownerUnlock").textContent = creating ? "Create PIN & Open" : "Unlock";
+      setTimeout(function(){ $("ownerPin").focus(); }, 60);
+    }
+  }
+  function closeOwner(){
+    ov.hidden = true;
+    document.body.style.overflow = "";
+    unlocked = false; /* re-lock every time */
+    confirmDeleteId = null;
+  }
+  $("ownerClose").addEventListener("click", closeOwner);
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && !ov.hidden) closeOwner();
+  });
+
+  function unlockNow(){
+    unlocked = true;
+    gate.hidden = true; main.hidden = false;
+    $("ownerPin").value = ""; $("ownerPin2").value = "";
+    buildFields();
+    renderAll();
+  }
+  function tryUnlock(){
+    var msg = $("ownerGateMsg");
+    var pin = $("ownerPin").value.trim();
+    if(!storedHash()){
+      /* first use on this phone: owner creates the PIN */
+      if(!/^\d{4,12}$/.test(pin)){ msg.textContent = "PIN must be 4 to 12 digits."; return; }
+      if(pin !== $("ownerPin2").value.trim()){ msg.textContent = "Both PINs do not match."; return; }
+      try{ localStorage.setItem(PINHASH_KEY, pinHash(pin)); }
+      catch(e){ msg.textContent = "Could not save PIN on this phone."; return; }
+      setLockState({});
+      unlockNow();
+      return;
+    }
+    var st = lockState(), now = Date.now();
+    if(st.until && now < st.until){
+      msg.textContent = "Too many wrong PINs. Wait " + Math.ceil((st.until-now)/60000) + " min and try again.";
+      return;
+    }
+    if(!pin){ msg.textContent = "Enter your PIN."; return; }
+    if(pinOk(pin)){
+      setLockState({});
+      unlockNow();
+    }else{
+      st.count = (st.count||0) + 1;
+      if(st.count >= 5){ st.until = now + 5*60000; st.count = 0; }
+      setLockState(st);
+      msg.textContent = st.until && now < st.until
+        ? "Too many wrong PINs. Wait 5 min and try again."
+        : "Wrong PIN. Try again.";
+      $("ownerPin").value = "";
+      $("ownerPin").focus();
+    }
+  }
+  $("ownerUnlock").addEventListener("click", tryUnlock);
+  $("ownerPin").addEventListener("keydown", function(e){
+    if(e.key==="Enter"){ e.preventDefault(); tryUnlock(); }
+  });
+  $("ownerPin2").addEventListener("keydown", function(e){
+    if(e.key==="Enter"){ e.preventDefault(); tryUnlock(); }
+  });
+
+  /* ---------- entry form ---------- */
+  function perfumeOptions(){
+    var list = [];
+    try{
+      if(window.P && window.P.length){
+        list = window.P.map(function(p){
+          return {name:p[0], inspired:p[10]||""};
+        });
+      }
+    }catch(e){}
+    list.sort(function(a,b){ return a.name<b.name?-1:(a.name>b.name?1:0); });
+    return list;
+  }
+  function buildFields(){
+    var box = $("ownerFields"), html = "";
+    if(curType==="sale"){
+      var opts = perfumeOptions().map(function(p){
+        var label = p.name + (p.inspired ? " (inspired by "+p.inspired+")" : "");
+        return '<option value="'+esc(p.name)+'">'+esc(label)+"</option>";
+      }).join("");
+      html = '<label for="ofPerfume">Perfume</label>'
+        + (opts ? '<select id="ofPerfume">'+opts+"</select>"
+                : '<input id="ofPerfume" type="text" placeholder="Perfume name">')
+        + '<div class="owner-row">'
+        + '<div><label for="ofQty">Quantity (bottles)</label><input id="ofQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>'
+        + '<div><label for="ofPayment">Payment</label><select id="ofPayment"><option>Cash</option><option>UPI</option><option>Razorpay</option></select></div>'
+        + "</div>";
+    }else if(curType==="oil"){
+      html = '<label for="ofManufacturer">Manufacturer name</label><input id="ofManufacturer" type="text" placeholder="Manufacturer">'
+        + '<label for="ofOilName">Oil name</label><input id="ofOilName" type="text" placeholder="Oil name">'
+        + '<label for="ofQty">Quantity / ml</label><input id="ofQty" type="text" inputmode="decimal" placeholder="e.g. 500 ml">';
+    }else if(curType==="bottle"){
+      html = '<label for="ofSupplier">Supplier name</label><input id="ofSupplier" type="text" placeholder="Supplier">'
+        + '<label for="ofQty">Quantity (bottles)</label><input id="ofQty" type="number" inputmode="numeric" min="1" step="1" placeholder="0">';
+    }else if(curType==="misc"){
+      html = '<label for="ofReason">Reason</label><input id="ofReason" type="text" placeholder="e.g. Courier, labels, travel">';
+    }else if(curType==="investment"){
+      html = '<label for="ofNote">Note (optional)</label><input id="ofNote" type="text" placeholder="e.g. Rahman / Saddhaar">';
+    }
+    box.innerHTML = html;
+    if(!$("ownerDate").value) $("ownerDate").value = todayStr();
+  }
+  $("ownerTypeChips").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-otype]") : null;
+    if(!btn) return;
+    curType = btn.getAttribute("data-otype");
+    Array.prototype.forEach.call(this.children, function(c){
+      c.classList.toggle("on", c===btn);
+    });
+    $("ownerFormMsg").textContent = "";
+    buildFields();
+  });
+
+  function val(id){ var el=$(id); return el ? el.value.trim() : ""; }
+  $("ownerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var msg = $("ownerFormMsg");
+    msg.className = "owner-msg";
+    var amount = parseFloat($("ownerAmount").value);
+    var date = $("ownerDate").value || todayStr();
+    if(!(amount>0)){ msg.textContent = "Enter the amount."; return; }
+    var entry = {id:Date.now()+"-"+Math.random().toString(36).slice(2,8), type:curType, date:date, amount:amount};
+    if(curType==="sale"){
+      entry.perfume = val("ofPerfume");
+      entry.qty = parseInt(val("ofQty"),10) || 1;
+      entry.payment = val("ofPayment") || "Cash";
+      if(!entry.perfume){ msg.textContent = "Choose the perfume."; return; }
+    }else if(curType==="oil"){
+      entry.manufacturer = val("ofManufacturer");
+      entry.oilName = val("ofOilName");
+      entry.qty = val("ofQty");
+      if(!entry.manufacturer || !entry.oilName){ msg.textContent = "Enter manufacturer name and oil name."; return; }
+    }else if(curType==="bottle"){
+      entry.supplier = val("ofSupplier");
+      entry.qty = parseInt(val("ofQty"),10) || 0;
+      if(!entry.supplier){ msg.textContent = "Enter the supplier name."; return; }
+      if(!(entry.qty>0)){ msg.textContent = "Enter bottle quantity."; return; }
+    }else if(curType==="misc"){
+      entry.reason = val("ofReason");
+      if(!entry.reason){ msg.textContent = "Enter the reason."; return; }
+    }else if(curType==="investment"){
+      entry.note = val("ofNote");
+    }
+    var entries = loadEntries();
+    entries.push(entry);
+    if(!saveEntries(entries)){
+      msg.textContent = "Could not save on this phone. Download Excel backup and free some space.";
+      return;
+    }
+    $("ownerAmount").value = "";
+    buildFields();
+    msg.className = "owner-msg ok";
+    msg.textContent = "Saved ✓ " + TYPE_LABEL[curType] + " " + money(amount);
+    renderAll();
+  });
+
+  /* ---------- dashboard + list ---------- */
+  $("ownerPeriodChips").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-operiod]") : null;
+    if(!btn) return;
+    curPeriod = btn.getAttribute("data-operiod");
+    Array.prototype.forEach.call(this.children, function(c){
+      c.classList.toggle("on", c===btn);
+    });
+    confirmDeleteId = null;
+    renderAll();
+  });
+
+  function entryDetail(e){
+    if(e.type==="sale") return e.perfume+" · "+(e.qty||1)+" bottle"+((e.qty||1)>1?"s":"")+" · "+(e.payment||"Cash");
+    if(e.type==="oil") return e.oilName+" · "+e.manufacturer+(e.qty?" · "+e.qty:"");
+    if(e.type==="bottle") return e.supplier+" · "+(e.qty||0)+" bottles";
+    if(e.type==="misc") return e.reason||"";
+    if(e.type==="investment") return e.note||"Investment";
+    return "";
+  }
+  function renderAll(){
+    var range = periodRange(curPeriod);
+    var all = loadEntries();
+    var list = all.filter(function(e){ return inPeriod(e, range); });
+    var s = summarise(list);
+    var sp = splitOf(s.profit);
+    var bottleBalance = summarise(all).bottlesBought - summarise(all).bottlesSold;
+    function stat(k,v,cls){
+      return '<div class="owner-stat"><div class="k">'+k+'</div><div class="v '+(cls||"")+'">'+v+"</div></div>";
+    }
+    $("ownerStats").innerHTML =
+        stat("Revenue", money(s.revenue), "pos")
+      + stat("Expenses", money(s.expenses), s.expenses?"neg":"")
+      + stat("Profit", money(s.profit), s.profit>=0?"pos":"neg")
+      + stat("Bottles Sold", s.bottlesSold)
+      + stat("Investment", money(s.investment))
+      + stat("Bottle Balance", bottleBalance);
+    $("ownerSplit").innerHTML =
+        "<div>Rahman (50%) <b>"+money(sp.rahman)+"</b></div>"
+      + "<div>Saddhaar (50%) <b>"+money(sp.saddhaar)+"</b></div>"
+      + "<div>Sadaqah (⅓ of Saddhaar) <b>"+money(sp.sadaqah)+"</b></div>"
+      + "<div>Saddhaar keeps <b>"+money(sp.keeps)+"</b></div>";
+
+    var sorted = list.slice().sort(function(a,b){
+      return a.date<b.date?1:(a.date>b.date?-1:(a.id<b.id?1:-1));
+    });
+    if(!sorted.length){
+      $("ownerList").innerHTML = '<p class="owner-empty">No entries in this period yet.</p>';
+      return;
+    }
+    $("ownerList").innerHTML = sorted.map(function(e){
+      var amtCls = e.type==="sale" ? "pos" : (e.type==="investment" ? "inv" : "neg");
+      var sign = (e.type==="sale"||e.type==="investment") ? "+" : "−";
+      var del = confirmDeleteId===e.id
+        ? '<button type="button" class="owner-del confirm" data-del="'+esc(e.id)+'">Confirm delete</button>'
+        : '<button type="button" class="owner-del" data-del="'+esc(e.id)+'">Delete</button>';
+      return '<div class="owner-entry"><div class="main">'
+        + '<div class="t">'+esc(TYPE_LABEL[e.type]||e.type)+"</div>"
+        + '<div class="d">'+esc(fmtDate(e.date))+" · "+esc(entryDetail(e))+"</div>"
+        + '</div><div class="amt '+amtCls+'">'+sign+money(Number(e.amount)||0).replace("−","")+"</div>"+del+"</div>";
+    }).join("");
+  }
+  $("ownerList").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-del]") : null;
+    if(!btn) return;
+    var id = btn.getAttribute("data-del");
+    if(confirmDeleteId !== id){
+      confirmDeleteId = id;
+      renderAll();
+      return;
+    }
+    var entries = loadEntries().filter(function(x){ return x.id !== id; });
+    saveEntries(entries);
+    confirmDeleteId = null;
+    renderAll();
+  });
+
+  /* ---------- change PIN ---------- */
+  $("ownerPinForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var msg = $("ownerPinMsg");
+    var a = $("ownerNewPin").value.trim(), b = $("ownerNewPin2").value.trim();
+    msg.className = "owner-msg";
+    if(!/^\d{4,12}$/.test(a)){ msg.textContent = "New PIN must be 4 to 12 digits."; return; }
+    if(a !== b){ msg.textContent = "Both PINs do not match."; return; }
+    try{
+      localStorage.setItem(PINHASH_KEY, pinHash(a));
+    }catch(err){
+      msg.textContent = "Could not save the new PIN on this phone.";
+      return;
+    }
+    $("ownerNewPin").value = ""; $("ownerNewPin2").value = "";
+    msg.className = "owner-msg ok";
+    msg.textContent = "PIN changed ✓ Use the new PIN next time.";
+  });
+
+  /* ---------- Excel download ---------- */
+  function weekKey(dateStr){
+    var p = dateStr.split("-");
+    var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]));
+    var dow = (d.getUTCDay()+6)%7;
+    d.setUTCDate(d.getUTCDate()-dow+3); /* Thursday of this week */
+    var year = d.getUTCFullYear();
+    var firstThu = new Date(Date.UTC(year,0,4));
+    var fdow = (firstThu.getUTCDay()+6)%7;
+    firstThu.setUTCDate(firstThu.getUTCDate()-fdow+3);
+    var week = 1 + Math.round((d-firstThu)/(7*864e5));
+    return year+"-W"+pad(week);
+  }
+  function groupSummary(entries, keyFn){
+    var groups = {};
+    entries.forEach(function(e){
+      var k = keyFn(e.date);
+      (groups[k] = groups[k] || []).push(e);
+    });
+    return Object.keys(groups).sort().map(function(k){
+      var s = summarise(groups[k]);
+      var sp = splitOf(s.profit);
+      return [k, s.bottlesSold, s.revenue, s.expenses, s.profit, s.investment, sp.rahman, sp.saddhaar, sp.sadaqah, sp.keeps];
+    });
+  }
+  function tableHtml(title, head, rows){
+    var h = "<h2>"+esc(title)+"</h2><table border=\"1\" cellspacing=\"0\" cellpadding=\"6\"><tr>"
+      + head.map(function(c){ return "<th>"+esc(c)+"</th>"; }).join("") + "</tr>";
+    rows.forEach(function(r){
+      h += "<tr>" + r.map(function(c){
+        return "<td>"+esc(typeof c==="number" ? Math.round(c*100)/100 : c)+"</td>";
+      }).join("") + "</tr>";
+    });
+    return h + "</table><br>";
+  }
+  $("ownerExcel").addEventListener("click", function(){
+    var entries = loadEntries().slice().sort(function(a,b){
+      return a.date<b.date?-1:(a.date>b.date?1:0);
+    });
+    var total = summarise(entries), tsp = splitOf(total.profit);
+    var sumHead = ["Period","Bottles Sold","Revenue (Rs)","Expenses (Rs)","Profit (Rs)","Investment (Rs)","Rahman 50%","Saddhaar 50%","Sadaqah","Saddhaar Keeps"];
+    var html = "<html><head><meta charset=\"utf-8\"></head><body>"
+      + "<h1>RAHMANE Owner Inventory</h1><p>Downloaded "+esc(fmtDate(todayStr()))+"</p>"
+      + tableHtml("All Time Summary", sumHead,
+          [["All Time", total.bottlesSold, total.revenue, total.expenses, total.profit, total.investment, tsp.rahman, tsp.saddhaar, tsp.sadaqah, tsp.keeps]])
+      + tableHtml("Monthly Summary", sumHead,
+          groupSummary(entries, function(d){ return d.slice(0,7); }))
+      + tableHtml("Weekly Summary", sumHead,
+          groupSummary(entries, weekKey))
+      + tableHtml("All Entries",
+          ["Date","Type","Detail","Qty","Payment / Note","Amount (Rs)"],
+          entries.map(function(e){
+            return [e.date, TYPE_LABEL[e.type]||e.type, entryDetail(e),
+              (e.qty==null?"":e.qty), e.payment||e.note||"", Number(e.amount)||0];
+          }))
+      + "</body></html>";
+    var blob = new Blob(["\ufeff"+html], {type:"application/vnd.ms-excel"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "rahmane-inventory-"+todayStr()+".xls";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  });
+})();
+</script>
+
 </body>
 </html>
