@@ -3959,6 +3959,30 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   .owner-perfselected{display:none;margin-top:9px;background:#EAF7EE;border:1.5px solid #86EFAC;color:#14532D;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.5}
   .owner-perfselected.show{display:block}
   .owner-perfselected b{letter-spacing:.02em}
+  /* Multi-row entry form: + adds another row, one Post saves all */
+  .owner-multi-row{margin-top:16px;border:1.5px solid #E7DFC8;border-radius:18px;padding:4px 16px 18px;background:#FFFDF6;animation:ownerFadeUp .45s cubic-bezier(.22,1,.36,1) both}
+  #ownerAddSect[data-accent="sale"] .owner-multi-row{background:#F6FEF8;border-color:#BBE7C8}
+  #ownerAddSect[data-accent="oil"] .owner-multi-row{background:#FFFBEB;border-color:#FDE68A}
+  #ownerAddSect[data-accent="bottle"] .owner-multi-row{background:#F5F9FF;border-color:#BFDBFE}
+  #ownerAddSect[data-accent="misc"] .owner-multi-row{background:#FBF5FF;border-color:#E9D5FF}
+  #ownerAddSect[data-accent="investment"] .owner-multi-row{background:#F2FCFA;border-color:#99F6E4}
+  .owner-row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .owner-row-num{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8A6D1F}
+  #ownerAddSect[data-accent="sale"] .owner-row-num{color:#166534}
+  #ownerAddSect[data-accent="oil"] .owner-row-num{color:#92400E}
+  #ownerAddSect[data-accent="bottle"] .owner-row-num{color:#1E40AF}
+  #ownerAddSect[data-accent="misc"] .owner-row-num{color:#6B21A8}
+  #ownerAddSect[data-accent="investment"] .owner-row-num{color:#115E59}
+  .owner-row-remove{border:1.5px solid #F3C6C6;background:#FFF5F5;color:#B3261E;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+  .owner-row-remove[hidden]{display:none}
+  .owner-add-row{display:block;width:100%;box-sizing:border-box;margin-top:16px;padding:16px;border:2px dashed #C9A24D;border-radius:16px;background:#FBF3DC;color:#7A5C12;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;transition:transform .2s ease,background .2s ease}
+  .owner-add-row:active{transform:scale(.985)}
+  #ownerAddSect[data-accent="sale"] .owner-add-row{border-color:#22C55E;background:#EAF7EE;color:#14532D}
+  #ownerAddSect[data-accent="oil"] .owner-add-row{border-color:#D97706;background:#FEF3C7;color:#92400E}
+  #ownerAddSect[data-accent="bottle"] .owner-add-row{border-color:#2563EB;background:#DBEAFE;color:#1E3A8A}
+  #ownerAddSect[data-accent="misc"] .owner-add-row{border-color:#9333EA;background:#F3E8FF;color:#581C87}
+  #ownerAddSect[data-accent="investment"] .owner-add-row{border-color:#0D9488;background:#CCFBF1;color:#134E4A}
+  @media (prefers-reduced-motion:reduce){.owner-multi-row{animation:none}.owner-add-row{transition:none}}
   .owner-inv-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
   .owner-inv-summary span{background:#111;color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
   .owner-inv-summary span.gold{background:#C9A24D;color:#111}
@@ -4292,11 +4316,17 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var invTab = "available";
   var curTab = "dashboard";
   var TYPE_SUB = {
-    sale:"Post a sale — perfume name, quantity and amount. Profit updates automatically after oil, bottle and miscellaneous.",
-    oil:"Post an oil purchase — manufacturer, oil name, quantity × rate + shipping. Total calculates automatically.",
-    bottle:"Post a bottle purchase — supplier, quantity × rate + shipping. Total calculates automatically.",
-    misc:"Post any other expense — reason, quantity × rate + shipping. Example: Stickers ₹50.",
-    investment:"Post money invested — amount and a note. Investment is tracked separately from profit."
+    sale:"Post sales — perfume name, quantity and amount received. Tap + to add more sales, one Post saves all.",
+    oil:"Post oils — manufacturer, oil name, grams and amount spent. Tap + to add more oils, one Post saves all.",
+    bottle:"Post bottles — supplier, quantity and amount spent. Tap + to add more, one Post saves all.",
+    misc:"Post expenses — reason and amount spent. Example: Stickers ₹50. Tap + to add more, one Post saves all.",
+    investment:"Post money invested — amount and a note. Tap + to add more, one Post saves all. Investment is tracked separately from profit."
+  };
+  var ROW_LABEL = {sale:"Sale", oil:"Oil", bottle:"Bottle", misc:"Expense", investment:"Investment"};
+  var ADD_LABEL = {
+    sale:"+ Add another sale", oil:"+ Add another oil",
+    bottle:"+ Add another bottle", misc:"+ Add another expense",
+    investment:"+ Add another investment"
   };
   var invQuery = "";
   var revealObserver = null;
@@ -4364,7 +4394,68 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     openOwner();
   });
   $("choiceCatalogue").addEventListener("click", hideChoice);
-  if(isOwnerDevice() || justActivated) showChoice();
+  /* Returning to the app stays on the same page: if Inventory was open
+     when he left (same tab session), reopen it exactly there — same
+     tab, same scroll position, typed rows kept — instead of jumping
+     to the catalogue or the choice. PIN is asked again only when he
+     was away longer than RELOCK_AFTER_MS. A truly fresh open (no
+     saved session) still shows the Inventory / Catalogue choice. */
+  var RELOCK_AFTER_MS = 5*60*1000;
+  var SESSION_KEY = "rahmane-owner-session";
+  var hiddenAt = null, restoreScroll = null;
+  function saveSession(){
+    try{
+      if(!ov.hidden){
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          tab: curTab, scroll: ov.scrollTop, at: Date.now(), unlocked: !!unlocked
+        }));
+      }
+    }catch(e){}
+  }
+  function clearSession(){
+    try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+  }
+  function readSession(){
+    try{
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+  function relockInPlace(){
+    /* stay inside Inventory, on the same tab — just ask the PIN again */
+    restoreScroll = ov.scrollTop;
+    unlocked = false;
+    gate.hidden = false; main.hidden = true;
+    $("ownerPin").value = ""; $("ownerPin2").value = "";
+    $("ownerPin2").hidden = true;
+    $("ownerGateSub").textContent = "Welcome back — enter your PIN to continue where you left.";
+    $("ownerUnlock").textContent = "Unlock";
+    saveSession();
+  }
+  var savedSession = (isOwnerDevice() || justActivated) ? readSession() : null;
+  if(savedSession && savedSession.tab){
+    curTab = savedSession.tab;
+    if(TYPE_LABEL[curTab]) curType = curTab;
+    restoreScroll = savedSession.scroll || 0;
+    ov.hidden = false;
+    document.body.style.overflow = "hidden";
+    if(savedSession.unlocked && Date.now()-(savedSession.at||0) < RELOCK_AFTER_MS){
+      /* short return: straight back in, no PIN, same page */
+      unlocked = true;
+      gate.hidden = true; main.hidden = false;
+      buildFields(); ownerFieldsBuilt = true;
+      applyTypeTheme();
+      openTab(curTab, {scroll:false, keepForm:true});
+      ov.scrollTop = restoreScroll;
+      setupReveal();
+      renderAll();
+    }else{
+      relockInPlace();
+      ov.scrollTop = 0;
+    }
+  }else if(isOwnerDevice() || justActivated){
+    showChoice();
+  }
 
   function openOwner(){
     ov.hidden = false;
@@ -4388,29 +4479,46 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     unlocked = false; /* re-lock every time */
     confirmDeleteId = null;
     editingId = null;
+    clearSession();
   }
   $("ownerClose").addEventListener("click", closeOwner);
-  /* Every open asks the PIN again: leaving the app/tab locks
-     Inventory immediately. */
+  /* Leaving and returning keeps the same Inventory page, tab and
+     position. Only a long absence (over 5 minutes) asks the PIN
+     again — still on the same page, never jumping to the catalogue
+     or the choice. */
   document.addEventListener("visibilitychange", function(){
-    if(document.hidden && unlocked && !ov.hidden) closeOwner();
+    if(document.hidden){
+      hiddenAt = Date.now();
+      saveSession();
+    }else if(!ov.hidden && unlocked && hiddenAt
+        && Date.now()-hiddenAt >= RELOCK_AFTER_MS){
+      relockInPlace();
+    }
+    if(!document.hidden) hiddenAt = null;
   });
   window.addEventListener("pagehide", function(){
-    if(unlocked) closeOwner();
+    hiddenAt = Date.now();
+    saveSession();
   });
   document.addEventListener("keydown", function(e){
     if(e.key==="Escape" && !ov.hidden) closeOwner();
   });
 
-  var ownerFieldsBuilt = false;
+  var ownerFieldsBuilt = ownerFieldsBuilt || false; /* may be set by session restore above */
   function unlockNow(){
     unlocked = true;
     gate.hidden = true; main.hidden = false;
     $("ownerPin").value = ""; $("ownerPin2").value = "";
-    if(!ownerFieldsBuilt){ buildFields(); ownerFieldsBuilt = true; }
+    var firstUnlock = !ownerFieldsBuilt;
+    if(firstUnlock){ buildFields(); ownerFieldsBuilt = true; }
     applyTypeTheme();
-    ov.scrollTop = 0;
-    openTab("dashboard", {scroll:false});
+    /* back to the same tab and position he left (typed rows kept);
+       only the very first unlock starts at the Dashboard */
+    openTab(firstUnlock ? "dashboard" : curTab,
+      {scroll:false, keepForm:!firstUnlock});
+    ov.scrollTop = restoreScroll!=null ? restoreScroll : 0;
+    restoreScroll = null;
+    saveSession();
     setupReveal();
   }
   function tryUnlock(){
@@ -4496,6 +4604,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     void panel.offsetWidth; /* restart the opening animation */
     panel.classList.add("panel-open");
     if(tab==="dashboard" || tab==="perfumes" || tab==="entries") renderAll();
+    if(!ov.hidden) saveSession();
     if(opts.scroll !== false){
       panel.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
     }
@@ -4519,9 +4628,11 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     list.sort(function(a,b){ return a.name<b.name?-1:(a.name>b.name?1:0); });
     return list;
   }
-  /* Oil / Bottle / Miscellaneous: Total = Qty × Rate + Shipping (auto).
-     Perfume Sale: name, qty, amount entered; profit is calculated
-     automatically as revenue minus oil, bottle and miscellaneous. */
+  /* ---------- simple multi-row entry form (all types) ----------
+     Every type: one row per item, "+ Add another ..." adds more rows,
+     one Post saves every row at once. Oil is simple: manufacturer,
+     oil name (type to search), grams, amount spent, shipping optional
+     (once, for the whole order). No qty x rate anywhere. */
   function isExpenseType(t){ return t==="oil" || t==="bottle" || t==="misc"; }
   function numVal(id){
     var el = $(id);
@@ -4529,34 +4640,70 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     var n = parseFloat(el.value);
     return isNaN(n) ? null : n;
   }
-  function autoTotal(){
-    var qty = numVal("ofQty"), rate = numVal("ofRate"), ship = numVal("ofShipping");
-    if(qty===null || rate===null) return null;
-    return Math.round((qty*rate + (ship||0))*100)/100;
+  function ownerRows(){
+    var box = $("ownerRows");
+    return box ? Array.prototype.slice.call(box.querySelectorAll("[data-row]")) : [];
+  }
+  function rowInput(row, sel){ return row ? row.querySelector(sel) : null; }
+  function rowVal(row, sel){
+    var el = rowInput(row, sel);
+    return el ? el.value.trim() : "";
+  }
+  function rowNum(row, sel){
+    var v = rowVal(row, sel);
+    if(v==="") return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function rowStarted(row){
+    if(curType==="sale")
+      return !!(rowVal(row,".of-perfume") || rowVal(row,".of-perf-search") || rowVal(row,".of-amount"));
+    if(curType==="oil")
+      return !!(rowVal(row,".of-oil-name") || rowVal(row,".of-grams") || rowVal(row,".of-amount"));
+    if(curType==="bottle")
+      return !!(rowVal(row,".of-bottle-detail") || rowVal(row,".of-qty") || rowVal(row,".of-amount"));
+    if(curType==="misc")
+      return !!(rowVal(row,".of-reason") || rowVal(row,".of-amount"));
+    return !!(rowVal(row,".of-note") || rowVal(row,".of-amount"));
+  }
+  function shippingVal(){
+    if(curType!=="oil" && curType!=="bottle") return 0;
+    return numVal("ofShipping") || 0;
+  }
+  function rowsTotal(){
+    var sum = 0, any = false;
+    ownerRows().forEach(function(row){
+      var a = rowNum(row, ".of-amount");
+      if(a!==null){ sum += a; any = true; }
+    });
+    if(!any && !shippingVal()) return null;
+    return Math.round((sum + shippingVal())*100)/100;
   }
   function updateAutoTotal(){
     var formula = $("ownerFormula");
-    if(!isExpenseType(curType)){ formula.innerHTML = ""; return; }
-    var qty = numVal("ofQty"), rate = numVal("ofRate"), ship = numVal("ofShipping")||0;
-    var total = autoTotal();
+    if(!formula) return;
+    var total = rowsTotal();
+    var started = ownerRows().filter(rowStarted).length;
+    $("ownerAmount").value = total===null ? "" : total;
+    if(!editingId){
+      $("ownerPost").textContent = started>1
+        ? "Post " + started + " Entries" : "Post Entry";
+    }
     if(total===null){
-      $("ownerAmount").value = "";
-      formula.textContent = "Total calculates automatically: Quantity × Rate + Shipping.";
+      formula.textContent = curType==="oil"
+        ? "Type the oil name, grams and amount spent. Tap + to add more oils — one Post saves all."
+        : "Fill one row, or tap + to add more — one Post saves all rows together.";
       return;
     }
-    $("ownerAmount").value = total;
-    formula.innerHTML = esc(qty) + " × " + esc(money(rate)) + " + shipping " + esc(money(ship))
-      + " = <b>" + esc(money(total)) + "</b> total";
+    var ship = shippingVal();
+    var parts = [];
+    if(started>1) parts.push(started + " " + ROW_LABEL[curType].toLowerCase() + "s");
+    if(ship>0) parts.push("including shipping " + money(ship));
+    formula.innerHTML = (parts.length ? esc(parts.join(" · ")) + " · " : "")
+      + "Total <b>" + esc(money(total)) + "</b>"
+      + (started>1 ? " — one Post saves all " + started + " together." : "");
   }
-  function qtyRateShipFields(qtyLabel, qtyPlaceholder, qtyValue){
-    return '<div class="owner-row">'
-      + '<div><label for="ofQty">'+qtyLabel+'</label><input id="ofQty" type="number" inputmode="decimal" min="0" step="any" placeholder="'+qtyPlaceholder+'"'
-      + (qtyValue ? ' value="'+qtyValue+'"' : "") + '></div>'
-      + '<div><label for="ofRate">Rate (₹ per qty)</label><input id="ofRate" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>'
-      + "</div>"
-      + '<label for="ofShipping">Shipping (₹)</label><input id="ofShipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">';
-  }
-  /* ---------- Perfume Sale type-to-search ----------
+  /* ---------- type-to-search (Sale perfume + Oil name) ----------
      Matches the RAHMANE name and the original (inspired by) name.
      "God of Fire" -> only SACRED EMBER below; tap it to select. */
   function normPerfName(s){
@@ -4594,10 +4741,10 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     });
     return out.map(function(x){ return x.p; });
   }
-  function selectPerfume(p, focusQty){
-    var search = $("ofPerfumeSearch"), hidden = $("ofPerfume");
-    var results = $("ofPerfumeResults"), sel = $("ofPerfumeSelected");
-    var hint = $("ofPerfumeHint"), clear = $("ofPerfumeClear");
+  function selectSalePerfume(row, p, focusQty){
+    var search = rowInput(row,".of-perf-search"), hidden = rowInput(row,".of-perfume");
+    var results = rowInput(row,".of-perf-results"), sel = rowInput(row,".of-perf-selected");
+    var clear = rowInput(row,".of-perf-clear");
     if(!search || !hidden) return;
     hidden.value = p ? p.name : "";
     search.value = p ? p.name : "";
@@ -4615,21 +4762,33 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         sel.innerHTML = ""; sel.classList.remove("show");
       }
     }
-    if(hint) hint.hidden = !!p;
     if(p && focusQty){
-      var qty = $("ofQty");
+      var qty = rowInput(row,".of-qty");
       if(qty){ qty.focus(); try{ qty.select(); }catch(e){} }
     }
+    updateAutoTotal();
   }
   function selectPerfumeByName(name){
+    var rows = ownerRows();
+    if(!rows.length) return;
     var found = null;
     perfumeOptions().forEach(function(p){ if(p.name===name) found = p; });
-    if(found) selectPerfume(found, false);
-    else if($("ofPerfume")) $("ofPerfume").value = name || "";
+    if(found) selectSalePerfume(rows[0], found, false);
+    else{
+      var hidden = rowInput(rows[0],".of-perfume");
+      if(hidden) hidden.value = name || "";
+    }
   }
-  function wirePerfumeSearch(){
-    var search = $("ofPerfumeSearch"), results = $("ofPerfumeResults");
-    var clear = $("ofPerfumeClear"), hidden = $("ofPerfume");
+  /* Generic name search inside one row. Sale: tapping a result selects
+     that perfume (required). Oil: tapping fills the oil name, but any
+     typed oil name is also accepted. */
+  function wireNameSearch(row, kind){
+    var isSale = kind==="sale";
+    var search = rowInput(row, isSale ? ".of-perf-search" : ".of-oil-name");
+    var results = rowInput(row, isSale ? ".of-perf-results" : ".of-oil-results");
+    var clear = rowInput(row, ".of-perf-clear");
+    var hidden = rowInput(row, ".of-perfume");
+    var sel = rowInput(row, isSale ? ".of-perf-selected" : ".of-oil-selected");
     if(!search || !results) return;
     function render(){
       var q = search.value.trim();
@@ -4641,8 +4800,11 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       }
       var matches = searchPerfumes(q), shown = matches.slice(0,12);
       if(!matches.length){
-        results.innerHTML = '<div class="owner-perfnone">No perfume found for “'
-          + esc(q) + '”. Check the spelling, or type the RAHMANÉ name.</div>';
+        results.innerHTML = '<div class="owner-perfnone">'
+          + (isSale
+            ? 'No perfume found for “'+esc(q)+'”. Check the spelling, or type the RAHMANÉ name.'
+            : 'No match for “'+esc(q)+'” — you can still post this oil name as typed.')
+          + '</div>';
       }else{
         results.innerHTML = shown.map(function(p,i){
           return '<button type="button" class="owner-perfresult" role="option"'
@@ -4661,17 +4823,13 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       search.setAttribute("aria-expanded","true");
     }
     search.addEventListener("input", function(){
-      /* editing the text after selecting clears the selection, so a
-         sale can never post with the wrong perfume */
-      if(hidden && search.getAttribute("data-selected")
+      if(isSale && hidden && search.getAttribute("data-selected")
           && normPerfName(search.value)!==normPerfName(search.getAttribute("data-selected"))){
         hidden.value = "";
         search.setAttribute("data-selected","");
-        var sel = $("ofPerfumeSelected");
         if(sel){ sel.innerHTML=""; sel.classList.remove("show"); }
-        var hint = $("ofPerfumeHint");
-        if(hint) hint.hidden = false;
       }
+      if(!isSale && sel){ sel.innerHTML=""; sel.classList.remove("show"); }
       render();
     });
     search.addEventListener("focus", function(){
@@ -4694,58 +4852,143 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       if(!btn) return;
       var name = btn.getAttribute("data-perfselect"), found = null;
       perfumeOptions().forEach(function(p){ if(p.name===name) found = p; });
-      if(found) selectPerfume(found, true);
+      if(!found) return;
+      if(isSale){
+        selectSalePerfume(row, found, true);
+      }else{
+        search.value = found.name;
+        results.hidden = true; results.innerHTML = "";
+        search.setAttribute("aria-expanded","false");
+        if(sel){
+          sel.innerHTML = "✓ <b>"+esc(found.name)+"</b>"
+            + (found.inspired ? " — inspired by "+esc(found.inspired) : "");
+          sel.classList.add("show");
+        }
+        var grams = rowInput(row,".of-grams");
+        if(grams) grams.focus();
+        updateAutoTotal();
+      }
     });
     if(clear) clear.addEventListener("click", function(){
-      selectPerfume(null, false);
+      selectSalePerfume(row, null, false);
       search.focus();
     });
   }
-
+  function rowHTML(){
+    var head = '<div class="owner-row-head"><span class="owner-row-num"></span>'
+      + '<button type="button" class="owner-row-remove" aria-label="Remove this row">× Remove</button></div>';
+    var amount = function(label){
+      return '<div><label>'+label+'</label>'
+        + '<input class="of-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="'+label+'"></div>';
+    };
+    if(curType==="sale"){
+      return head
+        + '<label>Perfume name — type to search</label>'
+        + '<div class="owner-perfsearch">'
+        + '<input class="of-perf-search" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type name — e.g. God of Fire" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Perfume name, type to search">'
+        + '<button type="button" class="owner-perfclear of-perf-clear" aria-label="Clear perfume name">×</button>'
+        + '</div>'
+        + '<input class="of-perfume" type="hidden" value="">'
+        + '<div class="owner-perfresults of-perf-results" role="listbox" aria-label="Perfume results" hidden></div>'
+        + '<p class="owner-perfselected of-perf-selected" aria-live="polite"></p>'
+        + '<p class="owner-perfhint">Type the RAHMANÉ name or the original name, then tap the result below to select.</p>'
+        + '<div class="owner-row">'
+        + '<div><label>Quantity (bottles)</label><input class="of-qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Quantity in bottles"></div>'
+        + amount("Amount received (₹)")
+        + '</div>'
+        + '<label>Payment</label><select class="of-payment" aria-label="Payment"><option>Cash</option><option>UPI</option><option>Razorpay</option></select>';
+    }
+    if(curType==="oil"){
+      return head
+        + '<label>Oil name — type to search</label>'
+        + '<div class="owner-perfsearch">'
+        + '<input class="of-oil-name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type oil name — e.g. God of Fire" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Oil name, type to search">'
+        + '</div>'
+        + '<div class="owner-perfresults of-oil-results" role="listbox" aria-label="Oil name results" hidden></div>'
+        + '<p class="owner-perfselected of-oil-selected" aria-live="polite"></p>'
+        + '<div class="owner-row">'
+        + '<div><label>Grams</label><input class="of-grams" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 100" aria-label="Grams"></div>'
+        + amount("Amount spent (₹)")
+        + '</div>';
+    }
+    if(curType==="bottle"){
+      return head
+        + '<label>Bottle detail (optional)</label><input class="of-bottle-detail" type="text" placeholder="e.g. 30 ml bottle, cap, box" aria-label="Bottle detail, optional">'
+        + '<div class="owner-row">'
+        + '<div><label>Quantity (bottles)</label><input class="of-qty" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 100" aria-label="Quantity in bottles"></div>'
+        + amount("Amount spent (₹)")
+        + '</div>';
+    }
+    if(curType==="misc"){
+      return head
+        + '<label>Reason</label><input class="of-reason" type="text" placeholder="e.g. Stickers, courier, labels, travel" aria-label="Reason">'
+        + '<div class="owner-row"><div></div>' + amount("Amount spent (₹)") + '</div>';
+    }
+    return head
+      + '<label>Note (optional)</label><input class="of-note" type="text" placeholder="e.g. Rahman / Saddhaar" aria-label="Note, optional">'
+      + '<div class="owner-row"><div></div>' + amount("Amount invested (₹)") + '</div>';
+  }
+  function renumberRows(){
+    var rows = ownerRows();
+    rows.forEach(function(row, i){
+      var num = rowInput(row, ".owner-row-num");
+      if(num) num.textContent = ROW_LABEL[curType] + " " + (i+1);
+      var rm = rowInput(row, ".owner-row-remove");
+      if(rm) rm.hidden = rows.length<2 || !!editingId;
+    });
+  }
+  function addRow(focusFirst){
+    var box = $("ownerRows");
+    if(!box) return null;
+    var row = document.createElement("div");
+    row.className = "owner-multi-row";
+    row.setAttribute("data-row", "");
+    row.innerHTML = rowHTML();
+    box.appendChild(row);
+    if(curType==="sale") wireNameSearch(row, "sale");
+    if(curType==="oil") wireNameSearch(row, "oil");
+    renumberRows();
+    updateAutoTotal();
+    if(focusFirst){
+      var first = row.querySelector("input[type='text'], input[type='number']");
+      if(first) first.focus();
+      row.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "center"});
+    }
+    return row;
+  }
   function buildFields(){
     var box = $("ownerFields"), html = "";
-    if(curType==="sale"){
-      /* Type-to-search (Abdul): type RAHMANE name or original name
-         (e.g. God of Fire) and only matching results show below;
-         tap a result to select it. The hidden #ofPerfume keeps the
-         selected RAHMANE name that is saved with the sale. */
-      html = '<label for="ofPerfumeSearch">Perfume name — type to search</label>'
-        + '<div class="owner-perfsearch">'
-        + '<input id="ofPerfumeSearch" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type name — e.g. God of Fire" role="combobox" aria-expanded="false" aria-controls="ofPerfumeResults" aria-autocomplete="list">'
-        + '<button type="button" class="owner-perfclear" id="ofPerfumeClear" aria-label="Clear perfume name">×</button>'
-        + '</div>'
-        + '<input id="ofPerfume" type="hidden" value="">'
-        + '<div class="owner-perfresults" id="ofPerfumeResults" role="listbox" aria-label="Perfume results" hidden></div>'
-        + '<p class="owner-perfselected" id="ofPerfumeSelected" aria-live="polite"></p>'
-        + '<p class="owner-perfhint" id="ofPerfumeHint">Type the RAHMANÉ name or the original name, then tap the result below to select.</p>' 
-        + '<div class="owner-row">'
-        + '<div><label for="ofQty">Quantity (bottles)</label><input id="ofQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>'
-        + '<div><label for="ofPayment">Payment</label><select id="ofPayment"><option>Cash</option><option>UPI</option><option>Razorpay</option></select></div>'
-        + "</div>";
-    }else if(curType==="oil"){
-      html = '<label for="ofManufacturer">Manufacturer name</label><input id="ofManufacturer" type="text" placeholder="Manufacturer">'
-        + '<label for="ofOilName">Oil name</label><input id="ofOilName" type="text" placeholder="Oil name">'
-        + qtyRateShipFields("Quantity", "e.g. 500");
+    if(curType==="oil"){
+      html += '<label for="ofManufacturer">Manufacturer name</label><input id="ofManufacturer" type="text" placeholder="Manufacturer">';
     }else if(curType==="bottle"){
-      html = '<label for="ofSupplier">Supplier name</label><input id="ofSupplier" type="text" placeholder="Supplier">'
-        + qtyRateShipFields("Quantity (bottles)", "0");
-    }else if(curType==="misc"){
-      html = '<label for="ofReason">Reason</label><input id="ofReason" type="text" placeholder="e.g. Stickers, courier, labels, travel">'
-        + qtyRateShipFields("Quantity", "1", "1");
-    }else if(curType==="investment"){
-      html = '<label for="ofNote">Note (optional)</label><input id="ofNote" type="text" placeholder="e.g. Rahman / Saddhaar">';
+      html += '<label for="ofSupplier">Supplier name</label><input id="ofSupplier" type="text" placeholder="Supplier">';
+    }
+    html += '<div id="ownerRows"></div>';
+    if(!editingId){
+      html += '<button type="button" class="owner-add-row" id="ownerAddRow">'+ADD_LABEL[curType]+'</button>';
+    }
+    if(curType==="oil" || curType==="bottle"){
+      html += '<label for="ofShipping">Shipping (₹) — optional, one time for all rows</label>'
+        + '<input id="ofShipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">';
     }
     box.innerHTML = html;
-    if(curType==="sale") wirePerfumeSearch();
-    var amt = $("ownerAmount");
-    if(isExpenseType(curType)){
-      $("ownerAmountLabel").textContent = "Total Amount (₹) — auto";
-      amt.readOnly = true;
-      amt.value = "";
-    }else{
-      $("ownerAmountLabel").textContent = curType==="sale" ? "Amount received (₹)" : "Amount (₹)";
-      amt.readOnly = false;
-    }
+    addRow(false);
+    var addBtn = $("ownerAddRow");
+    if(addBtn) addBtn.addEventListener("click", function(){ addRow(true); });
+    var rowsBox = $("ownerRows");
+    if(rowsBox) rowsBox.addEventListener("click", function(e){
+      var rm = e.target.closest ? e.target.closest(".owner-row-remove") : null;
+      if(!rm) return;
+      var row = rm.closest ? rm.closest("[data-row]") : null;
+      if(row && ownerRows().length>1){
+        row.remove();
+        renumberRows();
+        updateAutoTotal();
+      }
+    });
+    $("ownerAmountLabel").textContent = "Total Amount (₹) — auto";
+    $("ownerAmount").readOnly = true;
+    $("ownerAmount").value = "";
     updateAutoTotal();
     if(!$("ownerDate").value) $("ownerDate").value = todayStr();
   }
@@ -4776,75 +5019,114 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   });
 
   function val(id){ var el=$(id); return el ? el.value.trim() : ""; }
+  function round2(n){ return Math.round(n*100)/100; }
   $("ownerForm").addEventListener("submit", function(e){
     e.preventDefault();
     var msg = $("ownerFormMsg");
     msg.className = "owner-msg";
     var date = $("ownerDate").value || todayStr();
     if(date > todayStr()){ msg.textContent = "Date cannot be in the future. Choose today or a past date."; return; }
-    var amount;
-    if(isExpenseType(curType)){
-      var qtyN = numVal("ofQty"), rateN = numVal("ofRate"), shipN = numVal("ofShipping");
-      if(!(qtyN>0)){ msg.textContent = "Enter quantity."; return; }
-      if(rateN===null || rateN<0){ msg.textContent = "Enter the rate (₹ per quantity)."; return; }
+    var ship = 0;
+    if(curType==="oil" || curType==="bottle"){
+      var shipN = numVal("ofShipping");
       if(shipN!==null && shipN<0){ msg.textContent = "Shipping cannot be negative."; return; }
-      amount = autoTotal();
-      if(!(amount>0)){ msg.textContent = "Total is ₹0 — check quantity, rate and shipping."; return; }
-    }else{
-      amount = parseFloat($("ownerAmount").value);
-      if(!(amount>0)){ msg.textContent = "Enter the amount."; return; }
+      ship = shipN || 0;
     }
-    var entry = {id:Date.now()+"-"+Math.random().toString(36).slice(2,8), type:curType, date:date, amount:amount};
-    if(isExpenseType(curType)){
-      entry.qty = numVal("ofQty");
-      entry.rate = numVal("ofRate");
-      entry.shipping = numVal("ofShipping") || 0;
+    var manufacturer = val("ofManufacturer"), supplier = val("ofSupplier");
+    if(curType==="oil" && !manufacturer){ msg.textContent = "Enter the manufacturer name."; return; }
+    if(curType==="bottle" && !supplier){ msg.textContent = "Enter the supplier name."; return; }
+    var rows = ownerRows().filter(rowStarted);
+    if(!rows.length){
+      msg.textContent = curType==="oil" ? "Enter at least one oil — name, grams and amount spent."
+        : curType==="sale" ? "Enter at least one sale — perfume name, quantity and amount."
+        : "Fill at least one row, then Post.";
+      return;
     }
-    if(curType==="sale"){
-      entry.perfume = val("ofPerfume");
-      if(!entry.perfume){
-        /* typed the full name exactly (e.g. God of Fire) but did not
-           tap the result: select that one perfume automatically */
-        var typed = normPerfName(val("ofPerfumeSearch"));
-        var exact = searchPerfumes(val("ofPerfumeSearch")).filter(function(p){
-          return typed && (typed===normPerfName(p.name) || typed===normPerfName(p.inspired));
-        });
-        if(exact.length===1){ selectPerfume(exact[0], false); entry.perfume = exact[0].name; }
+    var newEntries = [];
+    for(var i=0;i<rows.length;i++){
+      var row = rows[i], n = i+1;
+      var amount = rowNum(row, ".of-amount");
+      var entry = {
+        id: Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,8),
+        type: curType, date: date, amount: 0
+      };
+      if(curType==="sale"){
+        entry.perfume = rowVal(row, ".of-perfume");
+        if(!entry.perfume){
+          /* typed the full name exactly (e.g. God of Fire) but did not
+             tap the result: select that one perfume automatically */
+          var typed = normPerfName(rowVal(row, ".of-perf-search"));
+          var exact = searchPerfumes(rowVal(row, ".of-perf-search")).filter(function(p){
+            return typed && (typed===normPerfName(p.name) || typed===normPerfName(p.inspired));
+          });
+          if(exact.length===1){ selectSalePerfume(row, exact[0], false); entry.perfume = exact[0].name; }
+        }
+        if(!entry.perfume){
+          msg.textContent = "Sale "+n+": type the perfume name and tap the result below to select it.";
+          var ps = rowInput(row, ".of-perf-search"); if(ps) ps.focus();
+          return;
+        }
+        entry.qty = parseInt(rowVal(row, ".of-qty"), 10) || 0;
+        if(!(entry.qty>0)){ msg.textContent = "Sale "+n+": enter quantity (bottles sold)."; return; }
+        if(!(amount>0)){ msg.textContent = "Sale "+n+": enter the amount received."; return; }
+        entry.payment = rowVal(row, ".of-payment") || "Cash";
+        entry.amount = round2(amount);
+      }else if(curType==="oil"){
+        entry.manufacturer = manufacturer;
+        entry.oilName = rowVal(row, ".of-oil-name");
+        entry.grams = rowNum(row, ".of-grams");
+        if(!entry.oilName){ msg.textContent = "Oil "+n+": enter the oil name."; return; }
+        if(!(entry.grams>0)){ msg.textContent = "Oil "+n+": enter grams — e.g. 100."; return; }
+        if(!(amount>0)){ msg.textContent = "Oil "+n+": enter the amount spent."; return; }
+        entry.amountSpent = round2(amount);
+        entry.qty = entry.grams;
+        entry.rate = entry.amountSpent / entry.grams;
+        /* shipping is one time for the whole order: it rides on the
+           first oil so the saved total matches what was spent */
+        entry.shipping = i===0 ? round2(ship) : 0;
+        entry.amount = round2(entry.amountSpent + entry.shipping);
+      }else if(curType==="bottle"){
+        entry.supplier = supplier;
+        entry.bottleDetail = rowVal(row, ".of-bottle-detail");
+        entry.qty = parseInt(rowVal(row, ".of-qty"), 10) || 0;
+        if(!(entry.qty>0)){ msg.textContent = "Bottle "+n+": enter quantity (bottles)."; return; }
+        if(!(amount>0)){ msg.textContent = "Bottle "+n+": enter the amount spent."; return; }
+        entry.amountSpent = round2(amount);
+        entry.rate = entry.amountSpent / entry.qty;
+        entry.shipping = i===0 ? round2(ship) : 0;
+        entry.amount = round2(entry.amountSpent + entry.shipping);
+      }else if(curType==="misc"){
+        entry.reason = rowVal(row, ".of-reason");
+        if(!entry.reason){ msg.textContent = "Expense "+n+": enter the reason."; return; }
+        if(!(amount>0)){ msg.textContent = "Expense "+n+": enter the amount spent."; return; }
+        entry.qty = 1;
+        entry.amountSpent = round2(amount);
+        entry.rate = entry.amountSpent;
+        entry.shipping = 0;
+        entry.amount = entry.amountSpent;
+      }else{
+        entry.note = rowVal(row, ".of-note");
+        if(!(amount>0)){ msg.textContent = "Investment "+n+": enter the amount invested."; return; }
+        entry.amount = round2(amount);
       }
-      entry.qty = parseInt(val("ofQty"),10) || 0;
-      entry.payment = val("ofPayment") || "Cash";
-      if(!entry.perfume){
-        msg.textContent = "Type the perfume name and tap the result below to select it.";
-        var ps = $("ofPerfumeSearch"); if(ps) ps.focus();
-        return;
-      }
-      if(!(entry.qty>0)){ msg.textContent = "Enter quantity (bottles sold)."; return; }
-    }else if(curType==="oil"){
-      entry.manufacturer = val("ofManufacturer");
-      entry.oilName = val("ofOilName");
-      if(!entry.manufacturer || !entry.oilName){ msg.textContent = "Enter manufacturer name and oil name."; return; }
-    }else if(curType==="bottle"){
-      entry.supplier = val("ofSupplier");
-      if(!entry.supplier){ msg.textContent = "Enter the supplier name."; return; }
-    }else if(curType==="misc"){
-      entry.reason = val("ofReason");
-      if(!entry.reason){ msg.textContent = "Enter the reason."; return; }
-    }else if(curType==="investment"){
-      entry.note = val("ofNote");
+      newEntries.push(entry);
     }
+    var total = round2(newEntries.reduce(function(s,x){ return s+x.amount; }, 0));
     var entries = loadEntries();
     var wasEditing = false;
     if(editingId){
-      for(var i=0;i<entries.length;i++){
-        if(entries[i].id === editingId){
-          entry.id = editingId;
-          entries[i] = entry; wasEditing = true; break;
+      for(var j=0;j<entries.length;j++){
+        if(entries[j].id === editingId){
+          newEntries[0].id = editingId;
+          entries[j] = newEntries[0]; wasEditing = true; break;
         }
       }
       editingId = null;
       $("ownerPost").textContent = "Post Entry";
+      newEntries.slice(1).forEach(function(x){ entries.push(x); });
+    }else{
+      newEntries.forEach(function(x){ entries.push(x); });
     }
-    if(!wasEditing) entries.push(entry);
     if(!saveEntries(entries)){
       msg.textContent = "Could not save on this phone. Download Excel backup and free some space.";
       return;
@@ -4853,9 +5135,12 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     buildFields();
     msg.className = "owner-msg ok";
     var allSummary = summarise(entries);
-    var baseMsg = (wasEditing ? "Updated ✓ " : "Saved ✓ ") + TYPE_LABEL[curType] + " " + money(amount)
-      + " · Profit (all time, after oil + bottle + miscellaneous): " + money(allSummary.profit);
-    msg.textContent = baseMsg + " · Saved on this phone only.";
+    msg.textContent = (wasEditing ? "Updated ✓ " : "Saved ✓ ")
+      + (newEntries.length>1
+          ? newEntries.length + " " + TYPE_LABEL[curType] + " entries · Total " + money(total)
+          : TYPE_LABEL[curType] + " " + money(total))
+      + " · Profit (all time, after oil + bottle + miscellaneous): " + money(allSummary.profit)
+      + " · Saved on this phone only.";
     renderAll();
   });
 
@@ -5018,17 +5303,23 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     renderAll();
   });
 
-  function qtyRateShipDetail(e){
-    if(e.rate==null) return e.qty ? " · Qty "+e.qty : "";
-    return " · Qty "+e.qty+" × "+money(Number(e.rate)||0)
-      + " + shipping "+money(Number(e.shipping)||0)
-      + " = "+money(Number(e.amount)||0);
+  function spentDetail(e){
+    var ship = Number(e.shipping)||0;
+    var spent = e.amountSpent!=null ? Number(e.amountSpent)
+      : (Number(e.amount)||0) - ship;
+    return " · spent " + money(spent)
+      + (ship>0 ? " + shipping " + money(ship) : "");
   }
   function entryDetail(e){
     if(e.type==="sale") return e.perfume+" · "+(e.qty||1)+" bottle"+((e.qty||1)>1?"s":"")+" · "+(e.payment||"Cash");
-    if(e.type==="oil") return e.oilName+" · "+e.manufacturer+qtyRateShipDetail(e);
-    if(e.type==="bottle") return e.supplier+" · "+(e.qty||0)+" bottles"+(e.rate==null?"":qtyRateShipDetail(e));
-    if(e.type==="misc") return (e.reason||"")+qtyRateShipDetail(e);
+    if(e.type==="oil") return e.oilName+" · "+e.manufacturer
+      + (e.grams!=null ? " · "+e.grams+" g" : (e.qty ? " · Qty "+e.qty : ""))
+      + spentDetail(e);
+    if(e.type==="bottle") return e.supplier
+      + (e.bottleDetail ? " · "+e.bottleDetail : "")
+      + " · "+(e.qty||0)+" bottles" + spentDetail(e);
+    if(e.type==="misc") return (e.reason||"")
+      + (e.qty && Number(e.qty)>1 ? " · Qty "+e.qty : "") + spentDetail(e);
     if(e.type==="investment") return e.note||"Investment";
     return "";
   }
@@ -5139,30 +5430,39 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         c.classList.toggle("on", c.getAttribute("data-otype") === curType);
       });
       buildFields();
-      function setVal(id,v){ var el=$(id); if(el && v!=null) el.value = v; }
-      if(target.type==="sale") selectPerfumeByName(target.perfume);
-      else setVal("ofPerfume", target.perfume);
-      setVal("ofQty", target.qty);
-      setVal("ofPayment", target.payment);
-      setVal("ofManufacturer", target.manufacturer);
-      setVal("ofOilName", target.oilName);
-      setVal("ofSupplier", target.supplier);
-      setVal("ofReason", target.reason);
-      setVal("ofNote", target.note);
-      if(isExpenseType(target.type)){
-        /* older entries saved before qty/rate/shipping: keep their
-           total by deriving a rate from the saved amount */
-        var legacyQty = parseFloat(target.qty);
-        if(!(legacyQty>0)){ legacyQty = 1; setVal("ofQty", 1); }
-        var legacyShip = Number(target.shipping)||0;
-        var legacyRate = target.rate!=null ? Number(target.rate)
-          : Math.round(((Number(target.amount)||0)-legacyShip)/legacyQty*100)/100;
-        setVal("ofRate", legacyRate);
-        setVal("ofShipping", legacyShip);
-        updateAutoTotal();
-      }else{
-        $("ownerAmount").value = target.amount;
+      var row = ownerRows()[0];
+      function setRow(sel,v){
+        var el = rowInput(row, sel);
+        if(el && v!=null) el.value = v;
       }
+      var ship = Number(target.shipping)||0;
+      var spent = target.amountSpent!=null ? Number(target.amountSpent)
+        : (Number(target.amount)||0) - ship;
+      if(target.type==="sale"){
+        selectPerfumeByName(target.perfume);
+        setRow(".of-qty", target.qty);
+        setRow(".of-amount", target.amount);
+        setRow(".of-payment", target.payment);
+      }else if(target.type==="oil"){
+        var man = $("ofManufacturer"); if(man) man.value = target.manufacturer||"";
+        setRow(".of-oil-name", target.oilName);
+        setRow(".of-grams", target.grams!=null ? target.grams : target.qty);
+        setRow(".of-amount", spent);
+      }else if(target.type==="bottle"){
+        var sup = $("ofSupplier"); if(sup) sup.value = target.supplier||"";
+        setRow(".of-bottle-detail", target.bottleDetail);
+        setRow(".of-qty", target.qty);
+        setRow(".of-amount", spent);
+      }else if(target.type==="misc"){
+        setRow(".of-reason", target.reason);
+        setRow(".of-amount", spent);
+      }else if(target.type==="investment"){
+        setRow(".of-note", target.note);
+        setRow(".of-amount", target.amount);
+      }
+      var shipEl = $("ofShipping");
+      if(shipEl) shipEl.value = ship || "";
+      updateAutoTotal();
       $("ownerDate").value = target.date;
       $("ownerPost").textContent = "Update Entry";
       var fmsg = $("ownerFormMsg");
@@ -5210,8 +5510,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
      includes every update posted up to that moment.
      Sheets: Dashboard, Entries, Perfume Inventory, Weekly, Monthly.
      Every total is a live Excel formula linked to the Entries sheet:
-     expense Total = Qty x Rate + Shipping, Dashboard uses SUMIF,
-     Weekly/Monthly use SUMIFS. Editing Qty, Rate or Shipping inside
+     expense Total = Amount Spent + Shipping, Dashboard uses SUMIF,
+     Weekly/Monthly use SUMIFS. Editing Amount Spent or Shipping inside
      Excel recalculates the whole workbook. Cached values are written
      alongside the formulas so correct numbers show immediately.
      SpreadsheetML formulas use R1C1 references (C8 = whole column H,
@@ -5226,8 +5526,10 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   }
   function excelDetail(e){
     if(e.type==="sale") return e.perfume||"";
-    if(e.type==="oil") return (e.oilName||"")+(e.manufacturer ? " · "+e.manufacturer : "");
-    if(e.type==="bottle") return e.supplier||"";
+    if(e.type==="oil") return (e.oilName||"")+(e.manufacturer ? " · "+e.manufacturer : "")
+      + (e.grams!=null ? " · "+e.grams+" g" : "");
+    if(e.type==="bottle") return (e.supplier||"")
+      + (e.bottleDetail ? " · "+e.bottleDetail : "");
     if(e.type==="misc") return e.reason||"";
     if(e.type==="investment") return e.note||"Investment";
     return "";
@@ -5290,11 +5592,11 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       ["revenue","Revenue",total.revenue,"money",
         '=SUMIF(Entries!C2,"Perfume Sale",Entries!C8)',"SUMIF of Perfume Sale totals in Entries"],
       ["oil","Oil Expenses",total.oil,"money",
-        '=SUMIF(Entries!C2,"Oil Purchase",Entries!C8)',"SUMIF of Oil Purchase totals (Qty × Rate + Shipping)"],
+        '=SUMIF(Entries!C2,"Oil Purchase",Entries!C8)',"SUMIF of Oil Purchase totals (Amount Spent + Shipping)"],
       ["bottle","Bottle Expenses",total.bottle,"money",
-        '=SUMIF(Entries!C2,"Bottle Purchase",Entries!C8)',"SUMIF of Bottle Purchase totals (Qty × Rate + Shipping)"],
+        '=SUMIF(Entries!C2,"Bottle Purchase",Entries!C8)',"SUMIF of Bottle Purchase totals (Amount Spent + Shipping)"],
       ["misc","Miscellaneous Expenses",total.misc,"money",
-        '=SUMIF(Entries!C2,"Miscellaneous",Entries!C8)',"SUMIF of Miscellaneous totals (Qty × Rate + Shipping)"],
+        '=SUMIF(Entries!C2,"Miscellaneous",Entries!C8)',"SUMIF of Miscellaneous totals (Amount Spent + Shipping)"],
       ["expenses","Total Expenses",total.expenses,"moneyBold",
         function(r){ return "=SUM(R"+r.oil+"C2:R"+r.misc+"C2)"; },"Oil + Bottle + Miscellaneous"],
       ["investment","Investment",total.investment,"money",
@@ -5324,26 +5626,26 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     });
     rows.push(xRow([]));
     rows.push(xRow([xCell("Every download is made fresh from the latest entries on this phone — post an entry, download again, and it is included.", "sub")]));
-    rows.push(xRow([xCell("Edit Qty, Rate or Shipping in the Entries sheet and every total here, in Weekly and in Monthly recalculates automatically.", "sub")]));
+    rows.push(xRow([xCell("Edit Amount Spent or Shipping in the Entries sheet and every total here, in Weekly and in Monthly recalculates automatically.", "sub")]));
     rows.push(xRow([xCell("Weekly groups by week starting Monday. Monthly groups by calendar month. Both are SUMIFS formulas linked to Entries.", "sub")]));
     return xSheet("Dashboard", [300, 140, 460], rows, false);
   }
 
   function entriesSheet(entries){
-    var rows = [xHeaderRow(["Date","Type","Detail","Qty","Rate (Rs)","Shipping (Rs)",
+    var rows = [xHeaderRow(["Date","Type","Detail","Qty / Grams","Amount Spent (Rs)","Shipping (Rs)",
       "Payment / Note","Total / Amount (Rs)","Month","Week Starting (Monday)"])];
     entries.forEach(function(e){
       var amount = Number(e.amount)||0;
       var qty = null, rate = null, ship = null, totalCell;
       if(isExpenseType(e.type)){
-        qty = parseFloat(e.qty);
+        qty = e.type==="oil" && e.grams!=null ? parseFloat(e.grams) : parseFloat(e.qty);
         if(!(qty>0)) qty = 1;
         ship = Number(e.shipping)||0;
-        /* older entries saved before qty/rate/shipping existed:
-           derive the rate so Qty × Rate + Shipping = saved total */
-        rate = e.rate!=null ? Number(e.rate)
-          : Math.round((amount-ship)/qty*100)/100;
-        totalCell = xCell(amount, "money", "=RC4*RC5+RC6");
+        /* Amount Spent + Shipping = total. Older entries saved before
+           amountSpent existed derive it from their saved total. */
+        rate = e.amountSpent!=null ? Number(e.amountSpent)
+          : Math.round((amount-ship)*100)/100;
+        totalCell = xCell(amount, "money", "=RC5+RC6");
       }else{
         if(e.type==="sale") qty = Number(e.qty)||0;
         totalCell = xCell(amount, "money");
