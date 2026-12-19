@@ -3724,7 +3724,36 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   .owner-empty{color:#777;font-size:14.5px;padding:18px 0;text-align:center}
   .owner-sect{margin-top:34px}
   .owner-note{color:#777;font-size:13px;line-height:1.6;margin-top:10px}
+  .owner-edit{background:none;border:1px solid #ddd;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;color:#111;cursor:pointer;white-space:nowrap}
+  /* Owner-device opening choice: only ever shown on Abdul's phone
+     (owner-device flag in this phone's localStorage). Customers and
+     every other phone go straight to the catalogue, no option shown. */
+  .owner-choice{position:fixed;inset:0;z-index:10001;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  .owner-choice[hidden]{display:none}
+  .owner-choice-in{width:100%;max-width:400px;text-align:center}
+  .owner-choice-brand{font-family:"Playfair Display",Georgia,serif;letter-spacing:.22em;font-size:24px;margin:0 0 8px}
+  .owner-choice-sub{color:#555;font-size:14.5px;margin:0 0 30px}
+  .owner-choice-btn{display:block;width:100%;box-sizing:border-box;border-radius:18px;padding:22px 18px;font:inherit;cursor:pointer;margin-top:14px;text-align:center}
+  .owner-choice-btn .t{display:block;font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600}
+  .owner-choice-btn .d{display:block;font-size:13.5px;margin-top:5px;opacity:.75}
+  .owner-choice-btn.inv{background:#111;color:#fff;border:1.5px solid #111}
+  .owner-choice-btn.cat{background:#fff;color:#111;border:1.5px solid #111}
+  .owner-choice-btn:focus-visible{outline:2px solid #C9A24D;outline-offset:2px}
 </style>
+<div class="owner-choice" id="ownerChoice" role="dialog" aria-modal="true" aria-label="Choose Inventory or Perfume Catalogue" hidden>
+  <div class="owner-choice-in">
+    <p class="owner-choice-brand">RAHMANÉ</p>
+    <p class="owner-choice-sub">Welcome back. What do you want to open?</p>
+    <button type="button" class="owner-choice-btn inv" id="choiceInventory">
+      <span class="t">Inventory</span>
+      <span class="d">Sales, purchases, expenses &amp; profit — PIN protected</span>
+    </button>
+    <button type="button" class="owner-choice-btn cat" id="choiceCatalogue">
+      <span class="t">Perfume Catalogue</span>
+      <span class="d">Open the catalogue like customers see it</span>
+    </button>
+  </div>
+</div>
 <div class="owner-ov" id="ownerOv" role="dialog" aria-modal="true" aria-label="Owner inventory" hidden>
   <div class="owner-in">
     <div class="owner-top">
@@ -3801,6 +3830,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var SALT = "rahmane-owner";
   var ENTRIES_KEY = "rahmane-owner-entries";
   var PINHASH_KEY = "rahmane-owner-pin-hash";
+  var OWNER_DEVICE_KEY = "rahmane-owner-device";
   var TYPE_LABEL = {sale:"Perfume Sale", oil:"Oil Purchase", bottle:"Bottle Purchase", misc:"Miscellaneous", investment:"Investment"};
 
   /* ---------- SHA-256 (pure JS, works even without crypto.subtle) ---------- */
@@ -3953,12 +3983,36 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var curType = "sale";
   var curPeriod = "month";
   var confirmDeleteId = null;
+  var editingId = null;
 
   var ov=$("ownerOv"), gate=$("ownerGate"), main=$("ownerMain");
 
-  /* hidden small Owner link in footer */
-  var footer = document.querySelector("footer");
-  if(footer){
+  /* ---- Owner device: only Abdul's phone ever sees Inventory ----
+     The flag lives only in this phone's localStorage. It is set when
+     the PIN is first created here, or by one-time activation with
+     ?owner=1 on his phone. Every other phone: no flag, no chooser,
+     no Owner link anywhere — straight to the catalogue. */
+  function isOwnerDevice(){
+    try{
+      if(localStorage.getItem(OWNER_DEVICE_KEY) === "1") return true;
+      /* phone that already created a PIN before this flag existed */
+      if(storedHash()){
+        localStorage.setItem(OWNER_DEVICE_KEY, "1");
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function markOwnerDevice(){
+    try{ localStorage.setItem(OWNER_DEVICE_KEY, "1"); }catch(e){}
+    addOwnerFooterLink();
+  }
+  var ownerLinkAdded = false;
+  function addOwnerFooterLink(){
+    if(ownerLinkAdded) return;
+    var footer = document.querySelector("footer");
+    if(!footer) return;
+    ownerLinkAdded = true;
     var link = document.createElement("button");
     link.type = "button";
     link.className = "owner-link";
@@ -3966,6 +4020,35 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     link.addEventListener("click", openOwner);
     footer.appendChild(link);
   }
+  /* one-time activation on Abdul's phone: rahmané.com/?owner=1 */
+  var justActivated = false;
+  try{
+    if(/[?&]owner=1(?:&|$)/.test(window.location.search)){
+      markOwnerDevice();
+      justActivated = true;
+      if(window.history && window.history.replaceState){
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    }
+  }catch(e){}
+  if(isOwnerDevice()) addOwnerFooterLink();
+
+  /* Opening choice — owner phone only */
+  var choice = $("ownerChoice");
+  function showChoice(){
+    choice.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function hideChoice(){
+    choice.hidden = true;
+    document.body.style.overflow = "";
+  }
+  $("choiceInventory").addEventListener("click", function(){
+    hideChoice();
+    openOwner();
+  });
+  $("choiceCatalogue").addEventListener("click", hideChoice);
+  if(isOwnerDevice() || justActivated) showChoice();
 
   function openOwner(){
     ov.hidden = false;
@@ -3988,6 +4071,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     document.body.style.overflow = "";
     unlocked = false; /* re-lock every time */
     confirmDeleteId = null;
+    editingId = null;
   }
   $("ownerClose").addEventListener("click", closeOwner);
   document.addEventListener("keydown", function(e){
@@ -4010,6 +4094,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       if(pin !== $("ownerPin2").value.trim()){ msg.textContent = "Both PINs do not match."; return; }
       try{ localStorage.setItem(PINHASH_KEY, pinHash(pin)); }
       catch(e){ msg.textContent = "Could not save PIN on this phone."; return; }
+      markOwnerDevice(); /* this phone is now the owner phone */
       setLockState({});
       unlockNow();
       return;
@@ -4088,6 +4173,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     var btn = e.target.closest ? e.target.closest("[data-otype]") : null;
     if(!btn) return;
     curType = btn.getAttribute("data-otype");
+    editingId = null;
+    $("ownerPost").textContent = "Post Entry";
     Array.prototype.forEach.call(this.children, function(c){
       c.classList.toggle("on", c===btn);
     });
@@ -4103,12 +4190,14 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     var amount = parseFloat($("ownerAmount").value);
     var date = $("ownerDate").value || todayStr();
     if(!(amount>0)){ msg.textContent = "Enter the amount."; return; }
+    if(date > todayStr()){ msg.textContent = "Date cannot be in the future. Choose today or a past date."; return; }
     var entry = {id:Date.now()+"-"+Math.random().toString(36).slice(2,8), type:curType, date:date, amount:amount};
     if(curType==="sale"){
       entry.perfume = val("ofPerfume");
-      entry.qty = parseInt(val("ofQty"),10) || 1;
+      entry.qty = parseInt(val("ofQty"),10) || 0;
       entry.payment = val("ofPayment") || "Cash";
       if(!entry.perfume){ msg.textContent = "Choose the perfume."; return; }
+      if(!(entry.qty>0)){ msg.textContent = "Enter quantity (bottles sold)."; return; }
     }else if(curType==="oil"){
       entry.manufacturer = val("ofManufacturer");
       entry.oilName = val("ofOilName");
@@ -4126,7 +4215,15 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       entry.note = val("ofNote");
     }
     var entries = loadEntries();
-    entries.push(entry);
+    var wasEditing = false;
+    if(editingId){
+      for(var i=0;i<entries.length;i++){
+        if(entries[i].id === editingId){ entry.id = editingId; entries[i] = entry; wasEditing = true; break; }
+      }
+      editingId = null;
+      $("ownerPost").textContent = "Post Entry";
+    }
+    if(!wasEditing) entries.push(entry);
     if(!saveEntries(entries)){
       msg.textContent = "Could not save on this phone. Download Excel backup and free some space.";
       return;
@@ -4134,7 +4231,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     $("ownerAmount").value = "";
     buildFields();
     msg.className = "owner-msg ok";
-    msg.textContent = "Saved ✓ " + TYPE_LABEL[curType] + " " + money(amount);
+    msg.textContent = (wasEditing ? "Updated ✓ " : "Saved ✓ ") + TYPE_LABEL[curType] + " " + money(amount);
     renderAll();
   });
 
@@ -4191,16 +4288,47 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     $("ownerList").innerHTML = sorted.map(function(e){
       var amtCls = e.type==="sale" ? "pos" : (e.type==="investment" ? "inv" : "neg");
       var sign = (e.type==="sale"||e.type==="investment") ? "+" : "−";
+      var editBtn = '<button type="button" class="owner-edit" data-edit="'+esc(e.id)+'">Edit</button>';
       var del = confirmDeleteId===e.id
         ? '<button type="button" class="owner-del confirm" data-del="'+esc(e.id)+'">Confirm delete</button>'
         : '<button type="button" class="owner-del" data-del="'+esc(e.id)+'">Delete</button>';
       return '<div class="owner-entry"><div class="main">'
         + '<div class="t">'+esc(TYPE_LABEL[e.type]||e.type)+"</div>"
         + '<div class="d">'+esc(fmtDate(e.date))+" · "+esc(entryDetail(e))+"</div>"
-        + '</div><div class="amt '+amtCls+'">'+sign+money(Number(e.amount)||0).replace("−","")+"</div>"+del+"</div>";
+        + '</div><div class="amt '+amtCls+'">'+sign+money(Number(e.amount)||0).replace("−","")+"</div>"+editBtn+del+"</div>";
     }).join("");
   }
   $("ownerList").addEventListener("click", function(e){
+    var editBtn = e.target.closest ? e.target.closest("[data-edit]") : null;
+    if(editBtn){
+      var target = null;
+      loadEntries().forEach(function(x){ if(x.id === editBtn.getAttribute("data-edit")) target = x; });
+      if(!target) return;
+      editingId = target.id;
+      curType = target.type;
+      Array.prototype.forEach.call($("ownerTypeChips").children, function(c){
+        c.classList.toggle("on", c.getAttribute("data-otype") === curType);
+      });
+      buildFields();
+      function setVal(id,v){ var el=$(id); if(el && v!=null) el.value = v; }
+      setVal("ofPerfume", target.perfume);
+      setVal("ofQty", target.qty);
+      setVal("ofPayment", target.payment);
+      setVal("ofManufacturer", target.manufacturer);
+      setVal("ofOilName", target.oilName);
+      setVal("ofSupplier", target.supplier);
+      setVal("ofReason", target.reason);
+      setVal("ofNote", target.note);
+      $("ownerAmount").value = target.amount;
+      $("ownerDate").value = target.date;
+      $("ownerPost").textContent = "Update Entry";
+      var fmsg = $("ownerFormMsg");
+      fmsg.className = "owner-msg ok";
+      fmsg.textContent = "Editing this entry — correct it and tap Update Entry.";
+      window.scrollTo(0,0);
+      ov.scrollTop = 0;
+      return;
+    }
     var btn = e.target.closest ? e.target.closest("[data-del]") : null;
     if(!btn) return;
     var id = btn.getAttribute("data-del");
