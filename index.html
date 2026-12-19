@@ -3742,6 +3742,76 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   .owner-choice-btn.inv{background:#111;color:#fff;border:1.5px solid #111}
   .owner-choice-btn.cat{background:#fff;color:#111;border:1.5px solid #111}
   .owner-choice-btn:focus-visible{outline:2px solid #C9A24D;outline-offset:2px}
+
+  /* Premium inventory motion + layout (Abdul: beautiful, smooth scroll) */
+  .owner-ov{scroll-behavior:smooth;background:linear-gradient(180deg,#fff 0,#fdfaf3 340px,#fff 900px)}
+  .owner-in{max-width:760px}
+  .owner-top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:10px;margin-top:-10px}
+  .owner-close{transition:transform .25s ease,background .25s ease}
+  .owner-close:active{transform:scale(.96)}
+  .owner-reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+  .owner-reveal.in{opacity:1;transform:none}
+  .owner-hero{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% -20%,#3a2f14 0,#171410 46%,#0d0c0a 100%);color:#fff;border-radius:26px;padding:26px 24px 22px;margin-top:22px;box-shadow:0 24px 50px rgba(20,16,5,.28)}
+  .owner-hero:after{content:"";position:absolute;inset:auto -60px -110px auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,77,.5),rgba(201,162,77,0) 68%);pointer-events:none}
+  .owner-hero .eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#E7C87E;margin:0 0 8px}
+  .owner-hero h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:32px;line-height:1.12;margin:0}
+  .owner-hero .counts{color:rgba(255,255,255,.78);font-size:14px;margin:10px 0 20px;line-height:1.6}
+  .owner-hero .counts b{color:#fff}
+  .owner-hero .profit-k{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+  .owner-hero .profit-v{font-family:"Playfair Display",Georgia,serif;font-size:44px;font-weight:700;line-height:1.1;color:#F3D98B;margin:2px 0 18px;font-variant-numeric:tabular-nums}
+  .owner-hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative;z-index:1}
+  .owner-hero-cell{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 13px}
+  .owner-hero-cell .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+  .owner-hero-cell .v{font-size:18px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;word-break:break-word}
+  .owner-nav{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .owner-nav::-webkit-scrollbar{display:none}
+  .owner-nav button{flex:0 0 auto;border:1.5px solid #111;background:#fff;color:#111;border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .25s ease,color .25s ease,transform .25s ease}
+  .owner-nav button:active{transform:scale(.96);background:#111;color:#fff}
+  .owner-card{background:#fff;border:1px solid #eee5d2;border-radius:24px;padding:6px 20px 22px;margin-top:26px;box-shadow:0 14px 38px rgba(60,45,10,.07)}
+  .owner-card .owner-h{margin-top:20px}
+  .owner-chip{transition:background .25s ease,color .25s ease,transform .25s ease,border-color .25s ease}
+  .owner-chip:active{transform:scale(.95)}
+  .owner-chip.on{background:#111;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+  .owner-btn{transition:transform .25s ease,box-shadow .25s ease}
+  .owner-btn:active{transform:scale(.985)}
+  .owner-btn.gold{background:linear-gradient(135deg,#E7C87E,#C9A24D);box-shadow:0 12px 26px rgba(201,162,77,.35)}
+  .owner-form input,.owner-form select{transition:border-color .25s ease,box-shadow .25s ease}
+  .owner-form input:focus,.owner-form select:focus{box-shadow:0 0 0 4px rgba(201,162,77,.18)}
+  @keyframes ownerFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .owner-stat{background:#fff;border:1px solid #eee5d2;border-radius:18px;padding:15px 16px;box-shadow:0 10px 26px rgba(60,45,10,.06);animation:ownerFadeUp .65s cubic-bezier(.22,1,.36,1) both}
+  .owner-stat:nth-child(2){animation-delay:.05s}.owner-stat:nth-child(3){animation-delay:.1s}
+  .owner-stat:nth-child(4){animation-delay:.15s}.owner-stat:nth-child(5){animation-delay:.2s}
+  .owner-stat:nth-child(6){animation-delay:.25s}.owner-stat:nth-child(7){animation-delay:.3s}
+  .owner-stat:nth-child(8){animation-delay:.35s}
+  .owner-stat .v{font-variant-numeric:tabular-nums}
+  .owner-split{background:linear-gradient(180deg,#fdf8ec,#fff);border-radius:18px;box-shadow:0 10px 26px rgba(60,45,10,.06)}
+  .owner-entry{animation:ownerFadeUp .55s cubic-bezier(.22,1,.36,1) both}
+  .owner-search{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid #e3d9c2;border-radius:16px;background:#fdfaf3;color:#111;outline:none;transition:border-color .25s ease,box-shadow .25s ease}
+  .owner-search:focus{border-color:#C9A24D;box-shadow:0 0 0 4px rgba(201,162,77,.18);background:#fff}
+  .owner-inv-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .owner-inv-summary span{background:#111;color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
+  .owner-inv-summary span.gold{background:#C9A24D;color:#111}
+  .owner-inv-summary span.soft{background:#f3ecdb;color:#5c4a16}
+  .owner-perf{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0ead9;padding:14px 2px;font:inherit;color:#111;cursor:pointer;animation:ownerFadeUp .55s cubic-bezier(.22,1,.36,1) both;transition:background .25s ease}
+  .owner-perf:active{background:#fdf8ec}
+  .owner-perf .dot{flex:0 0 auto;width:40px;height:40px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 8px 18px rgba(0,0,0,.12)}
+  .owner-perf .main{flex:1;min-width:0}
+  .owner-perf .t{font-weight:700;font-size:15.5px;letter-spacing:.02em}
+  .owner-perf .d{color:#666;font-size:13px;line-height:1.5;word-break:break-word}
+  .owner-perf .sold{flex:0 0 auto;text-align:right}
+  .owner-perf .sold .n{display:inline-block;background:#f3ecdb;color:#7a5c12;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .owner-perf .sold .n.has{background:#111;color:#F3D98B}
+  .owner-perf .sold .r{display:block;color:#1E7B34;font-size:12.5px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
+  .owner-choice-btn{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease}
+  .owner-choice-btn:active{transform:scale(.98)}
+  .owner-choice-btn.inv{box-shadow:0 20px 44px rgba(0,0,0,.22)}
+  @media (max-width:560px){.owner-hero .profit-v{font-size:36px}.owner-hero-grid{grid-template-columns:repeat(3,1fr);gap:8px}.owner-hero-cell .v{font-size:15.5px}.owner-card{padding:6px 16px 20px}}
+  @media (prefers-reduced-motion:reduce){
+    .owner-ov{scroll-behavior:auto}
+    .owner-reveal{opacity:1;transform:none;transition:none}
+    .owner-stat,.owner-entry,.owner-perf{animation:none}
+    .owner-chip,.owner-btn,.owner-close,.owner-nav button,.owner-choice-btn{transition:none}
+  }
 </style>
 <div class="owner-choice" id="ownerChoice" role="dialog" aria-modal="true" aria-label="Choose Inventory or Perfume Catalogue" hidden>
   <div class="owner-choice-in">
@@ -3776,6 +3846,26 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     </div>
 
     <div id="ownerMain" hidden>
+      <div class="owner-hero owner-reveal">
+        <p class="eyebrow">RAHMANÉ · Private</p>
+        <h2>Complete Inventory</h2>
+        <p class="counts" id="ownerHeroCounts">Available perfumes and Choose Your Perfume, with every sale, purchase and expense.</p>
+        <div class="profit-k">All-time profit</div>
+        <div class="profit-v" id="ownerHeroProfit">₹0</div>
+        <div class="owner-hero-grid">
+          <div class="owner-hero-cell"><div class="k">Revenue</div><div class="v" id="ownerHeroRevenue">₹0</div></div>
+          <div class="owner-hero-cell"><div class="k">Expenses</div><div class="v" id="ownerHeroExpenses">₹0</div></div>
+          <div class="owner-hero-cell"><div class="k">Bottles sold</div><div class="v" id="ownerHeroSold">0</div></div>
+        </div>
+      </div>
+      <nav class="owner-nav owner-reveal" aria-label="Inventory sections">
+        <button type="button" data-goto="ownerAddSect">＋ Add Entry</button>
+        <button type="button" data-goto="ownerDashSect">Dashboard</button>
+        <button type="button" data-goto="ownerPerfSect">Perfumes</button>
+        <button type="button" data-goto="ownerEntriesSect">Entries</button>
+        <button type="button" data-goto="ownerPinSect">Change PIN</button>
+      </nav>
+      <div class="owner-card owner-reveal" id="ownerAddSect">
       <h2 class="owner-h">Add Entry</h2>
       <div class="owner-chips" id="ownerTypeChips" role="group" aria-label="Entry type">
         <button type="button" class="owner-chip on" data-otype="sale">Perfume Sale</button>
@@ -3794,8 +3884,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         <button type="submit" class="owner-btn gold" id="ownerPost">Post Entry</button>
         <p class="owner-msg" id="ownerFormMsg" aria-live="polite"></p>
       </form>
+      </div>
 
-      <div class="owner-sect">
+      <div class="owner-card owner-reveal" id="ownerDashSect">
         <h2 class="owner-h">Dashboard</h2>
         <div class="owner-chips" id="ownerPeriodChips" role="group" aria-label="Period">
           <button type="button" class="owner-chip" data-operiod="today">Today</button>
@@ -3806,15 +3897,28 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         <div class="owner-stats" id="ownerStats"></div>
         <div class="owner-split" id="ownerSplit"></div>
         <button type="button" class="owner-btn" id="ownerExcel">Download Excel</button>
-        <p class="owner-note">Download Excel gives you Dashboard, Entries, Weekly and Monthly sheets with live formulas — every download includes all entries posted up to now. Your entries stay only on this phone, so download every week as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
+        <p class="owner-note">Download Excel gives you Dashboard, Entries, Perfume Inventory (all Available + CYP perfumes with sold quantity and revenue), Weekly and Monthly sheets with live formulas — every download includes all entries posted up to now. Your entries stay only on this phone, so download every week as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
       </div>
 
-      <div class="owner-sect">
+
+      <div class="owner-card owner-reveal" id="ownerPerfSect">
+        <h2 class="owner-h">Perfume Inventory</h2>
+        <p class="owner-sub">Every perfume you have, and every Choose Your Perfume (CYP) perfume — with sold quantity and revenue from your posted sales. Tap a perfume to post its sale.</p>
+        <div class="owner-chips" id="ownerInvTabs" role="group" aria-label="Perfume list">
+          <button type="button" class="owner-chip on" data-invtab="available">Available · <span id="ownerAvailCount">64</span></button>
+          <button type="button" class="owner-chip" data-invtab="cyp">CYP · <span id="ownerCypCount">127</span></button>
+        </div>
+        <input class="owner-search" id="ownerInvSearch" type="search" placeholder="Search name, inspired by, note…" aria-label="Search perfumes">
+        <div class="owner-inv-summary" id="ownerInvSummary"></div>
+        <div id="ownerPerfList"></div>
+      </div>
+
+      <div class="owner-card owner-reveal" id="ownerEntriesSect">
         <h2 class="owner-h">Entries</h2>
         <div id="ownerList"></div>
       </div>
 
-      <div class="owner-sect">
+      <div class="owner-card owner-reveal" id="ownerPinSect">
         <h2 class="owner-h">Change PIN</h2>
         <form class="owner-form" id="ownerPinForm" novalidate>
           <div class="owner-row">
@@ -3990,6 +4094,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var curPeriod = "month";
   var confirmDeleteId = null;
   var editingId = null;
+  var invTab = "available";
+  var invQuery = "";
+  var revealObserver = null;
 
   var ov=$("ownerOv"), gate=$("ownerGate"), main=$("ownerMain");
 
@@ -4089,7 +4196,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     gate.hidden = true; main.hidden = false;
     $("ownerPin").value = ""; $("ownerPin2").value = "";
     buildFields();
+    ov.scrollTop = 0;
     renderAll();
+    setupReveal();
   }
   function tryUnlock(){
     var msg = $("ownerGateMsg");
@@ -4139,7 +4248,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     try{
       if(window.P && window.P.length){
         list = window.P.map(function(p){
-          return {name:p[0], inspired:p[10]||""};
+          return {name:p[0], inspired:p[10]||"", owned:!!p[9]};
         });
       }
     }catch(e){}
@@ -4186,10 +4295,17 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   function buildFields(){
     var box = $("ownerFields"), html = "";
     if(curType==="sale"){
-      var opts = perfumeOptions().map(function(p){
-        var label = p.name + (p.inspired ? " (inspired by "+p.inspired+")" : "");
-        return '<option value="'+esc(p.name)+'">'+esc(label)+"</option>";
-      }).join("");
+      var allPerf = perfumeOptions();
+      function optGroup(title, arr){
+        if(!arr.length) return "";
+        return '<optgroup label="'+esc(title)+" · "+arr.length+'">'
+          + arr.map(function(p){
+              var label = p.name + (p.inspired ? " (inspired by "+p.inspired+")" : "");
+              return '<option value="'+esc(p.name)+'">'+esc(label)+"</option>";
+            }).join("") + "</optgroup>";
+      }
+      var opts = optGroup("Available — perfumes I have", allPerf.filter(function(p){return p.owned;}))
+        + optGroup("Choose Your Perfume (CYP)", allPerf.filter(function(p){return !p.owned;}));
       html = '<label for="ofPerfume">Perfume name</label>'
         + (opts ? '<select id="ofPerfume">'+opts+"</select>"
                 : '<input id="ofPerfume" type="text" placeholder="Perfume name">')
@@ -4305,6 +4421,167 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     renderAll();
   });
 
+
+  /* ---------- premium motion: count-up + reveal on scroll ---------- */
+  function reducedMotion(){
+    try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    catch(e){ return false; }
+  }
+  function animateCount(el, value, isMoney){
+    if(!el) return;
+    var target = Number(value)||0;
+    function fmt(v){ return isMoney ? money(v) : String(Math.round(v)); }
+    if(reducedMotion() || !window.requestAnimationFrame){ el.textContent = fmt(target); return; }
+    var start = null, dur = 950;
+    function step(ts){
+      if(start===null) start = ts;
+      var t = Math.min(1, (ts-start)/dur);
+      var eased = 1 - Math.pow(1-t, 3);
+      el.textContent = fmt(target*eased);
+      if(t<1) window.requestAnimationFrame(step);
+      else el.textContent = fmt(target);
+    }
+    window.requestAnimationFrame(step);
+  }
+  function setupReveal(){
+    var els = main.querySelectorAll(".owner-reveal");
+    if(reducedMotion() || !window.IntersectionObserver){
+      Array.prototype.forEach.call(els, function(el){ el.classList.add("in"); });
+      return;
+    }
+    if(revealObserver) revealObserver.disconnect();
+    revealObserver = new IntersectionObserver(function(rows){
+      rows.forEach(function(r){
+        if(r.isIntersecting){ r.target.classList.add("in"); revealObserver.unobserve(r.target); }
+      });
+    }, {root: ov, threshold: 0.06, rootMargin: "0px 0px -4% 0px"});
+    Array.prototype.forEach.call(els, function(el){
+      if(!el.classList.contains("in")) revealObserver.observe(el);
+    });
+  }
+  /* quick nav: smooth-scroll inside the inventory overlay */
+  Array.prototype.forEach.call(document.querySelectorAll(".owner-nav [data-goto]"), function(btn){
+    btn.addEventListener("click", function(){
+      var el = $(btn.getAttribute("data-goto"));
+      if(el) el.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
+    });
+  });
+
+  /* ---------- perfume inventory: Available + CYP, sold qty per perfume ---------- */
+  function perfumeCatalogue(){
+    var list = [];
+    try{
+      if(window.P && window.P.length){
+        list = window.P.map(function(p){
+          return {name:p[0], color:p[1]||"#C9A24D", cats:p[2]||[], top:p[3]||"",
+            heart:p[4]||"", base:p[5]||"", accords:p[6]||"", owned:!!p[9],
+            inspired:p[10]||"", gender:p[11]||"unisex"};
+        });
+      }
+    }catch(e){}
+    return list;
+  }
+  function soldByPerfume(entries){
+    var map = {};
+    entries.forEach(function(e){
+      if(e.type!=="sale" || !e.perfume) return;
+      var key = String(e.perfume).trim().toUpperCase();
+      if(!map[key]) map[key] = {qty:0, revenue:0, sales:0};
+      map[key].qty += Number(e.qty)||0;
+      map[key].revenue += Number(e.amount)||0;
+      map[key].sales++;
+    });
+    return map;
+  }
+  function genderLabel(g){
+    return g==="men" ? "For Men" : g==="women" ? "For Women" : "For Anyone";
+  }
+  function renderPerfumes(entries){
+    var cat = perfumeCatalogue();
+    var avail = cat.filter(function(p){ return p.owned; });
+    var cyp = cat.filter(function(p){ return !p.owned; });
+    $("ownerAvailCount").textContent = avail.length;
+    $("ownerCypCount").textContent = cyp.length;
+    $("ownerHeroCounts").innerHTML = "<b>"+avail.length+"</b> Available perfumes you have · <b>"
+      + cyp.length+"</b> Choose Your Perfume (CYP) · <b>"+cat.length+"</b> total. "
+      + "Every sale, oil, bottle and expense updates profit automatically.";
+    var sold = soldByPerfume(entries);
+    var base = invTab==="cyp" ? cyp : avail;
+    var q = invQuery.trim().toLowerCase();
+    var rows = base.map(function(p){
+      var s = sold[p.name.trim().toUpperCase()] || {qty:0, revenue:0, sales:0};
+      return {p:p, sold:s};
+    }).filter(function(r){
+      if(!q) return true;
+      var p = r.p;
+      var hay = (p.name+" "+p.inspired+" "+p.cats.join(" ")+" "+p.top+" "+p.heart+" "+p.base+" "+p.accords).toLowerCase();
+      return q.split(/\s+/).every(function(w){ return hay.indexOf(w)>-1; });
+    }).sort(function(a,b){
+      if(b.sold.qty!==a.sold.qty) return b.sold.qty-a.sold.qty;
+      return a.p.name<b.p.name?-1:(a.p.name>b.p.name?1:0);
+    });
+    var totQty = 0, totRev = 0;
+    base.forEach(function(p){
+      var s = sold[p.name.trim().toUpperCase()];
+      if(s){ totQty += s.qty; totRev += s.revenue; }
+    });
+    $("ownerInvSummary").innerHTML =
+        '<span>'+(invTab==="cyp" ? "CYP" : "Available")+" · "+base.length+" perfumes</span>"
+      + '<span class="gold">Sold '+totQty+" bottle"+(totQty===1?"":"s")+"</span>"
+      + '<span class="soft">Revenue '+esc(money(totRev))+"</span>"
+      + (q ? '<span class="soft">Showing '+rows.length+" match"+(rows.length===1?"":"es")+"</span>" : "");
+    if(!rows.length){
+      $("ownerPerfList").innerHTML = '<p class="owner-empty">No perfume matches your search.</p>';
+      return;
+    }
+    $("ownerPerfList").innerHTML = rows.map(function(r, i){
+      var p = r.p, s = r.sold;
+      var delay = Math.min(i, 14)*35;
+      var detail = (p.inspired ? "inspired by "+p.inspired+" · " : "")
+        + genderLabel(p.gender)
+        + (p.cats.length ? " · "+p.cats.map(function(c){ return c.charAt(0).toUpperCase()+c.slice(1); }).join(", ") : "");
+      var notes = "Top: "+p.top+" · Heart: "+p.heart+" · Base: "+p.base;
+      return '<button type="button" class="owner-perf" data-perfume="'+esc(p.name)+'" style="animation-delay:'+delay+'ms" title="Tap to post a sale of '+esc(p.name)+'">'
+        + '<span class="dot" style="background:'+esc(p.color)+'"></span>'
+        + '<span class="main"><span class="t">'+esc(p.name)+'</span>'
+        + '<span class="d" style="display:block">'+esc(detail)+'</span>'
+        + '<span class="d" style="display:block">'+esc(notes)+'</span></span>'
+        + '<span class="sold"><span class="n'+(s.qty?" has":"")+'">Sold '+s.qty+'</span>'
+        + (s.revenue ? '<span class="r">'+esc(money(s.revenue))+'</span>' : "")
+        + "</span></button>";
+    }).join("");
+  }
+  $("ownerInvTabs").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-invtab]") : null;
+    if(!btn) return;
+    invTab = btn.getAttribute("data-invtab");
+    Array.prototype.forEach.call(this.children, function(c){
+      c.classList.toggle("on", c===btn);
+    });
+    renderPerfumes(loadEntries());
+  });
+  $("ownerInvSearch").addEventListener("input", function(){
+    invQuery = this.value;
+    renderPerfumes(loadEntries());
+  });
+  /* tap a perfume -> jump to Add Entry with that perfume selected for sale */
+  $("ownerPerfList").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-perfume]") : null;
+    if(!btn) return;
+    curType = "sale"; editingId = null;
+    $("ownerPost").textContent = "Post Entry";
+    Array.prototype.forEach.call($("ownerTypeChips").children, function(c){
+      c.classList.toggle("on", c.getAttribute("data-otype")==="sale");
+    });
+    buildFields();
+    var sel = $("ofPerfume");
+    if(sel) sel.value = btn.getAttribute("data-perfume");
+    var msg = $("ownerFormMsg");
+    msg.className = "owner-msg ok";
+    msg.textContent = btn.getAttribute("data-perfume")+" selected — enter quantity and amount, then Post.";
+    $("ownerAddSect").scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
+  });
+
   /* ---------- dashboard + list ---------- */
   $("ownerPeriodChips").addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("[data-operiod]") : null;
@@ -4338,18 +4615,27 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     var s = summarise(list);
     var sp = splitOf(s.profit);
     var bottleBalance = summarise(all).bottlesBought - summarise(all).bottlesSold;
-    function stat(k,v,cls){
-      return '<div class="owner-stat"><div class="k">'+k+'</div><div class="v '+(cls||"")+'">'+v+"</div></div>";
+    var allSum = summarise(all);
+    animateCount($("ownerHeroProfit"), allSum.profit, true);
+    animateCount($("ownerHeroRevenue"), allSum.revenue, true);
+    animateCount($("ownerHeroExpenses"), allSum.expenses, true);
+    animateCount($("ownerHeroSold"), allSum.bottlesSold, false);
+    function stat(k,v,cls,isMoney){
+      return '<div class="owner-stat"><div class="k">'+k+'</div><div class="v '+(cls||"")+'" data-count="'+v+'" data-money="'+(isMoney?1:0)+'">'+(isMoney?money(v):v)+"</div></div>";
     }
     $("ownerStats").innerHTML =
-        stat("Revenue", money(s.revenue), "pos")
-      + stat("Oil Expenses", money(s.oil), s.oil?"neg":"")
-      + stat("Bottle Expenses", money(s.bottle), s.bottle?"neg":"")
-      + stat("Miscellaneous", money(s.misc), s.misc?"neg":"")
-      + stat("Profit", money(s.profit), s.profit>=0?"pos":"neg")
-      + stat("Bottles Sold", s.bottlesSold)
-      + stat("Investment", money(s.investment))
-      + stat("Bottle Balance", bottleBalance);
+        stat("Revenue", s.revenue, "pos", true)
+      + stat("Oil Expenses", s.oil, s.oil?"neg":"", true)
+      + stat("Bottle Expenses", s.bottle, s.bottle?"neg":"", true)
+      + stat("Miscellaneous", s.misc, s.misc?"neg":"", true)
+      + stat("Profit", s.profit, s.profit>=0?"pos":"neg", true)
+      + stat("Bottles Sold", s.bottlesSold, "", false)
+      + stat("Investment", s.investment, "", true)
+      + stat("Bottle Balance", bottleBalance, "", false);
+    Array.prototype.forEach.call($("ownerStats").querySelectorAll("[data-count]"), function(el){
+      animateCount(el, parseFloat(el.getAttribute("data-count"))||0, el.getAttribute("data-money")==="1");
+    });
+    renderPerfumes(all);
     $("ownerSplit").innerHTML =
         "<div>Profit = Revenue − Oil − Bottle − Miscellaneous</div>"
       + "<div>"+money(s.revenue)+" − "+money(s.oil)+" − "+money(s.bottle)+" − "+money(s.misc)+" <b>"+money(s.profit)+"</b></div>"
@@ -4459,7 +4745,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
      Real multi-sheet .xls (Excel XML Spreadsheet), generated fresh on
      every tap from the latest entries on this phone, so each download
      includes every update posted up to that moment.
-     Sheets: Dashboard, Entries, Weekly, Monthly.
+     Sheets: Dashboard, Entries, Perfume Inventory, Weekly, Monthly.
      Every total is a live Excel formula linked to the Entries sheet:
      expense Total = Qty x Rate + Shipping, Dashboard uses SUMIF,
      Weekly/Monthly use SUMIFS. Editing Qty, Rate or Shipping inside
@@ -4669,6 +4955,34 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     return xSheet(name, [175,110,130,135,145,150,145,130,130,135,145,130,150], rows, true);
   }
 
+
+  function perfumeSheet(entries){
+    var cat = perfumeCatalogue();
+    var sold = soldByPerfume(entries);
+    var rows = [xHeaderRow(["Perfume","Section","Inspired By","For","Categories",
+      "Top Notes","Heart Notes","Base Notes","Accords","Sold Qty","Revenue (Rs)","Avg Price (Rs)"])];
+    var ordered = cat.filter(function(p){ return p.owned; })
+      .concat(cat.filter(function(p){ return !p.owned; }));
+    ordered.forEach(function(p){
+      var s = sold[p.name.trim().toUpperCase()] || {qty:0, revenue:0};
+      rows.push(xRow([
+        xCell(p.name, "labelBold"),
+        xCell(p.owned ? "Available" : "CYP", "center"),
+        xCell(p.inspired, "label"),
+        xCell(genderLabel(p.gender), "center"),
+        xCell(p.cats.join(", "), "label"),
+        xCell(p.top, "label"),
+        xCell(p.heart, "label"),
+        xCell(p.base, "label"),
+        xCell(p.accords, "label"),
+        xCell(s.qty, "int", '=SUMIFS(Entries!C4,Entries!C3,RC1,Entries!C2,"Perfume Sale")'),
+        xCell(s.revenue, "money", '=SUMIFS(Entries!C8,Entries!C3,RC1,Entries!C2,"Perfume Sale")'),
+        xCell(s.qty ? Math.round(s.revenue/s.qty*100)/100 : 0, "money", "=IF(RC10>0,RC11/RC10,0)")
+      ]));
+    });
+    return xSheet("Perfume Inventory",
+      [190,95,170,95,140,260,260,260,300,85,125,115], rows, true);
+  }
   function buildExcelXml(entries){
     var styles = "<Styles>"
       + '<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/>'
@@ -4703,6 +5017,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       + styles
       + dashboardSheet(entries)
       + entriesSheet(entries)
+      + perfumeSheet(entries)
       + periodSheet("Weekly", "Week Starting (Monday)", entries, mondayKey, 10)
       + periodSheet("Monthly", "Month", entries,
           function(d){ return String(d||"").slice(0,7); }, 9)
