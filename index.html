@@ -3725,6 +3725,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   .owner-sect{margin-top:34px}
   .owner-note{color:#777;font-size:13px;line-height:1.6;margin-top:10px}
   .owner-edit{background:none;border:1px solid #ddd;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;color:#111;cursor:pointer;white-space:nowrap}
+  .owner-form input[readonly]{background:#faf6ec;border-color:#C9A24D;font-weight:700}
+  .owner-formula{font-size:13.5px;color:#555;margin:8px 0 0;min-height:18px}
+  .owner-formula b{color:#111}
   /* Owner-device opening choice: only ever shown on Abdul's phone
      (owner-device flag in this phone's localStorage). Customers and
      every other phone go straight to the catalogue, no option shown. */
@@ -3784,9 +3787,10 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       <form class="owner-form" id="ownerForm" novalidate>
         <div id="ownerFields"></div>
         <div class="owner-row">
-          <div><label for="ownerAmount">Amount (₹)</label><input id="ownerAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+          <div><label for="ownerAmount" id="ownerAmountLabel">Amount (₹)</label><input id="ownerAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
           <div><label for="ownerDate">Date</label><input id="ownerDate" type="date"></div>
         </div>
+        <p class="owner-formula" id="ownerFormula" aria-live="polite"></p>
         <button type="submit" class="owner-btn gold" id="ownerPost">Post Entry</button>
         <p class="owner-msg" id="ownerFormMsg" aria-live="polite"></p>
       </form>
@@ -3959,14 +3963,16 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   }
   function inPeriod(e, range){ return e.date >= range.from && e.date <= range.to; }
   function summarise(list){
-    var s = {revenue:0, expenses:0, profit:0, bottlesSold:0, bottlesBought:0, investment:0, sales:0};
+    var s = {revenue:0, expenses:0, oil:0, bottle:0, misc:0, profit:0, bottlesSold:0, bottlesBought:0, investment:0, sales:0};
     list.forEach(function(e){
       var amt = Number(e.amount)||0;
       if(e.type==="sale"){ s.revenue+=amt; s.bottlesSold+=Number(e.qty)||0; s.sales++; }
       else if(e.type==="investment"){ s.investment+=amt; }
       else{
         s.expenses+=amt;
-        if(e.type==="bottle") s.bottlesBought+=Number(e.qty)||0;
+        if(e.type==="oil") s.oil+=amt;
+        else if(e.type==="bottle"){ s.bottle+=amt; s.bottlesBought+=Number(e.qty)||0; }
+        else if(e.type==="misc") s.misc+=amt;
       }
     });
     s.profit = s.revenue - s.expenses;
@@ -4140,6 +4146,43 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     list.sort(function(a,b){ return a.name<b.name?-1:(a.name>b.name?1:0); });
     return list;
   }
+  /* Oil / Bottle / Miscellaneous: Total = Qty × Rate + Shipping (auto).
+     Perfume Sale: name, qty, amount entered; profit is calculated
+     automatically as revenue minus oil, bottle and miscellaneous. */
+  function isExpenseType(t){ return t==="oil" || t==="bottle" || t==="misc"; }
+  function numVal(id){
+    var el = $(id);
+    if(!el || el.value.trim()==="") return null;
+    var n = parseFloat(el.value);
+    return isNaN(n) ? null : n;
+  }
+  function autoTotal(){
+    var qty = numVal("ofQty"), rate = numVal("ofRate"), ship = numVal("ofShipping");
+    if(qty===null || rate===null) return null;
+    return Math.round((qty*rate + (ship||0))*100)/100;
+  }
+  function updateAutoTotal(){
+    var formula = $("ownerFormula");
+    if(!isExpenseType(curType)){ formula.innerHTML = ""; return; }
+    var qty = numVal("ofQty"), rate = numVal("ofRate"), ship = numVal("ofShipping")||0;
+    var total = autoTotal();
+    if(total===null){
+      $("ownerAmount").value = "";
+      formula.textContent = "Total calculates automatically: Quantity × Rate + Shipping.";
+      return;
+    }
+    $("ownerAmount").value = total;
+    formula.innerHTML = esc(qty) + " × " + esc(money(rate)) + " + shipping " + esc(money(ship))
+      + " = <b>" + esc(money(total)) + "</b> total";
+  }
+  function qtyRateShipFields(qtyLabel, qtyPlaceholder, qtyValue){
+    return '<div class="owner-row">'
+      + '<div><label for="ofQty">'+qtyLabel+'</label><input id="ofQty" type="number" inputmode="decimal" min="0" step="any" placeholder="'+qtyPlaceholder+'"'
+      + (qtyValue ? ' value="'+qtyValue+'"' : "") + '></div>'
+      + '<div><label for="ofRate">Rate (₹ per qty)</label><input id="ofRate" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>'
+      + "</div>"
+      + '<label for="ofShipping">Shipping (₹)</label><input id="ofShipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">';
+  }
   function buildFields(){
     var box = $("ownerFields"), html = "";
     if(curType==="sale"){
@@ -4147,7 +4190,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         var label = p.name + (p.inspired ? " (inspired by "+p.inspired+")" : "");
         return '<option value="'+esc(p.name)+'">'+esc(label)+"</option>";
       }).join("");
-      html = '<label for="ofPerfume">Perfume</label>'
+      html = '<label for="ofPerfume">Perfume name</label>'
         + (opts ? '<select id="ofPerfume">'+opts+"</select>"
                 : '<input id="ofPerfume" type="text" placeholder="Perfume name">')
         + '<div class="owner-row">'
@@ -4157,18 +4200,30 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     }else if(curType==="oil"){
       html = '<label for="ofManufacturer">Manufacturer name</label><input id="ofManufacturer" type="text" placeholder="Manufacturer">'
         + '<label for="ofOilName">Oil name</label><input id="ofOilName" type="text" placeholder="Oil name">'
-        + '<label for="ofQty">Quantity / ml</label><input id="ofQty" type="text" inputmode="decimal" placeholder="e.g. 500 ml">';
+        + qtyRateShipFields("Quantity", "e.g. 500");
     }else if(curType==="bottle"){
       html = '<label for="ofSupplier">Supplier name</label><input id="ofSupplier" type="text" placeholder="Supplier">'
-        + '<label for="ofQty">Quantity (bottles)</label><input id="ofQty" type="number" inputmode="numeric" min="1" step="1" placeholder="0">';
+        + qtyRateShipFields("Quantity (bottles)", "0");
     }else if(curType==="misc"){
-      html = '<label for="ofReason">Reason</label><input id="ofReason" type="text" placeholder="e.g. Courier, labels, travel">';
+      html = '<label for="ofReason">Reason</label><input id="ofReason" type="text" placeholder="e.g. Stickers, courier, labels, travel">'
+        + qtyRateShipFields("Quantity", "1", "1");
     }else if(curType==="investment"){
       html = '<label for="ofNote">Note (optional)</label><input id="ofNote" type="text" placeholder="e.g. Rahman / Saddhaar">';
     }
     box.innerHTML = html;
+    var amt = $("ownerAmount");
+    if(isExpenseType(curType)){
+      $("ownerAmountLabel").textContent = "Total Amount (₹) — auto";
+      amt.readOnly = true;
+      amt.value = "";
+    }else{
+      $("ownerAmountLabel").textContent = curType==="sale" ? "Amount received (₹)" : "Amount (₹)";
+      amt.readOnly = false;
+    }
+    updateAutoTotal();
     if(!$("ownerDate").value) $("ownerDate").value = todayStr();
   }
+  $("ownerForm").addEventListener("input", updateAutoTotal);
   $("ownerTypeChips").addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("[data-otype]") : null;
     if(!btn) return;
@@ -4179,6 +4234,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       c.classList.toggle("on", c===btn);
     });
     $("ownerFormMsg").textContent = "";
+    $("ownerAmount").value = "";
     buildFields();
   });
 
@@ -4187,11 +4243,26 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     e.preventDefault();
     var msg = $("ownerFormMsg");
     msg.className = "owner-msg";
-    var amount = parseFloat($("ownerAmount").value);
     var date = $("ownerDate").value || todayStr();
-    if(!(amount>0)){ msg.textContent = "Enter the amount."; return; }
     if(date > todayStr()){ msg.textContent = "Date cannot be in the future. Choose today or a past date."; return; }
+    var amount;
+    if(isExpenseType(curType)){
+      var qtyN = numVal("ofQty"), rateN = numVal("ofRate"), shipN = numVal("ofShipping");
+      if(!(qtyN>0)){ msg.textContent = "Enter quantity."; return; }
+      if(rateN===null || rateN<0){ msg.textContent = "Enter the rate (₹ per quantity)."; return; }
+      if(shipN!==null && shipN<0){ msg.textContent = "Shipping cannot be negative."; return; }
+      amount = autoTotal();
+      if(!(amount>0)){ msg.textContent = "Total is ₹0 — check quantity, rate and shipping."; return; }
+    }else{
+      amount = parseFloat($("ownerAmount").value);
+      if(!(amount>0)){ msg.textContent = "Enter the amount."; return; }
+    }
     var entry = {id:Date.now()+"-"+Math.random().toString(36).slice(2,8), type:curType, date:date, amount:amount};
+    if(isExpenseType(curType)){
+      entry.qty = numVal("ofQty");
+      entry.rate = numVal("ofRate");
+      entry.shipping = numVal("ofShipping") || 0;
+    }
     if(curType==="sale"){
       entry.perfume = val("ofPerfume");
       entry.qty = parseInt(val("ofQty"),10) || 0;
@@ -4201,13 +4272,10 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     }else if(curType==="oil"){
       entry.manufacturer = val("ofManufacturer");
       entry.oilName = val("ofOilName");
-      entry.qty = val("ofQty");
       if(!entry.manufacturer || !entry.oilName){ msg.textContent = "Enter manufacturer name and oil name."; return; }
     }else if(curType==="bottle"){
       entry.supplier = val("ofSupplier");
-      entry.qty = parseInt(val("ofQty"),10) || 0;
       if(!entry.supplier){ msg.textContent = "Enter the supplier name."; return; }
-      if(!(entry.qty>0)){ msg.textContent = "Enter bottle quantity."; return; }
     }else if(curType==="misc"){
       entry.reason = val("ofReason");
       if(!entry.reason){ msg.textContent = "Enter the reason."; return; }
@@ -4231,7 +4299,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     $("ownerAmount").value = "";
     buildFields();
     msg.className = "owner-msg ok";
-    msg.textContent = (wasEditing ? "Updated ✓ " : "Saved ✓ ") + TYPE_LABEL[curType] + " " + money(amount);
+    var allSummary = summarise(entries);
+    msg.textContent = (wasEditing ? "Updated ✓ " : "Saved ✓ ") + TYPE_LABEL[curType] + " " + money(amount)
+      + " · Profit (all time, after oil + bottle + miscellaneous): " + money(allSummary.profit);
     renderAll();
   });
 
@@ -4247,11 +4317,17 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     renderAll();
   });
 
+  function qtyRateShipDetail(e){
+    if(e.rate==null) return e.qty ? " · Qty "+e.qty : "";
+    return " · Qty "+e.qty+" × "+money(Number(e.rate)||0)
+      + " + shipping "+money(Number(e.shipping)||0)
+      + " = "+money(Number(e.amount)||0);
+  }
   function entryDetail(e){
     if(e.type==="sale") return e.perfume+" · "+(e.qty||1)+" bottle"+((e.qty||1)>1?"s":"")+" · "+(e.payment||"Cash");
-    if(e.type==="oil") return e.oilName+" · "+e.manufacturer+(e.qty?" · "+e.qty:"");
-    if(e.type==="bottle") return e.supplier+" · "+(e.qty||0)+" bottles";
-    if(e.type==="misc") return e.reason||"";
+    if(e.type==="oil") return e.oilName+" · "+e.manufacturer+qtyRateShipDetail(e);
+    if(e.type==="bottle") return e.supplier+" · "+(e.qty||0)+" bottles"+(e.rate==null?"":qtyRateShipDetail(e));
+    if(e.type==="misc") return (e.reason||"")+qtyRateShipDetail(e);
     if(e.type==="investment") return e.note||"Investment";
     return "";
   }
@@ -4267,13 +4343,17 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     }
     $("ownerStats").innerHTML =
         stat("Revenue", money(s.revenue), "pos")
-      + stat("Expenses", money(s.expenses), s.expenses?"neg":"")
+      + stat("Oil Expenses", money(s.oil), s.oil?"neg":"")
+      + stat("Bottle Expenses", money(s.bottle), s.bottle?"neg":"")
+      + stat("Miscellaneous", money(s.misc), s.misc?"neg":"")
       + stat("Profit", money(s.profit), s.profit>=0?"pos":"neg")
       + stat("Bottles Sold", s.bottlesSold)
       + stat("Investment", money(s.investment))
       + stat("Bottle Balance", bottleBalance);
     $("ownerSplit").innerHTML =
-        "<div>Rahman (50%) <b>"+money(sp.rahman)+"</b></div>"
+        "<div>Profit = Revenue − Oil − Bottle − Miscellaneous</div>"
+      + "<div>"+money(s.revenue)+" − "+money(s.oil)+" − "+money(s.bottle)+" − "+money(s.misc)+" <b>"+money(s.profit)+"</b></div>"
+      + "<div>Rahman (50%) <b>"+money(sp.rahman)+"</b></div>"
       + "<div>Saddhaar (50%) <b>"+money(sp.saddhaar)+"</b></div>"
       + "<div>Sadaqah (⅓ of Saddhaar) <b>"+money(sp.sadaqah)+"</b></div>"
       + "<div>Saddhaar keeps <b>"+money(sp.keeps)+"</b></div>";
@@ -4319,7 +4399,20 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       setVal("ofSupplier", target.supplier);
       setVal("ofReason", target.reason);
       setVal("ofNote", target.note);
-      $("ownerAmount").value = target.amount;
+      if(isExpenseType(target.type)){
+        /* older entries saved before qty/rate/shipping: keep their
+           total by deriving a rate from the saved amount */
+        var legacyQty = parseFloat(target.qty);
+        if(!(legacyQty>0)){ legacyQty = 1; setVal("ofQty", 1); }
+        var legacyShip = Number(target.shipping)||0;
+        var legacyRate = target.rate!=null ? Number(target.rate)
+          : Math.round(((Number(target.amount)||0)-legacyShip)/legacyQty*100)/100;
+        setVal("ofRate", legacyRate);
+        setVal("ofShipping", legacyShip);
+        updateAutoTotal();
+      }else{
+        $("ownerAmount").value = target.amount;
+      }
       $("ownerDate").value = target.date;
       $("ownerPost").textContent = "Update Entry";
       var fmsg = $("ownerFormMsg");
@@ -4384,7 +4477,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     return Object.keys(groups).sort().map(function(k){
       var s = summarise(groups[k]);
       var sp = splitOf(s.profit);
-      return [k, s.bottlesSold, s.revenue, s.expenses, s.profit, s.investment, sp.rahman, sp.saddhaar, sp.sadaqah, sp.keeps];
+      return [k, s.bottlesSold, s.revenue, s.oil, s.bottle, s.misc, s.expenses, s.profit, s.investment, sp.rahman, sp.saddhaar, sp.sadaqah, sp.keeps];
     });
   }
   function tableHtml(title, head, rows){
@@ -4402,20 +4495,23 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       return a.date<b.date?-1:(a.date>b.date?1:0);
     });
     var total = summarise(entries), tsp = splitOf(total.profit);
-    var sumHead = ["Period","Bottles Sold","Revenue (Rs)","Expenses (Rs)","Profit (Rs)","Investment (Rs)","Rahman 50%","Saddhaar 50%","Sadaqah","Saddhaar Keeps"];
+    var sumHead = ["Period","Bottles Sold","Revenue (Rs)","Oil Expenses (Rs)","Bottle Expenses (Rs)","Miscellaneous (Rs)","Total Expenses (Rs)","Profit (Rs)","Investment (Rs)","Rahman 50%","Saddhaar 50%","Sadaqah","Saddhaar Keeps"];
     var html = "<html><head><meta charset=\"utf-8\"></head><body>"
       + "<h1>RAHMANE Owner Inventory</h1><p>Downloaded "+esc(fmtDate(todayStr()))+"</p>"
       + tableHtml("All Time Summary", sumHead,
-          [["All Time", total.bottlesSold, total.revenue, total.expenses, total.profit, total.investment, tsp.rahman, tsp.saddhaar, tsp.sadaqah, tsp.keeps]])
+          [["All Time", total.bottlesSold, total.revenue, total.oil, total.bottle, total.misc, total.expenses, total.profit, total.investment, tsp.rahman, tsp.saddhaar, tsp.sadaqah, tsp.keeps]])
       + tableHtml("Monthly Summary", sumHead,
           groupSummary(entries, function(d){ return d.slice(0,7); }))
       + tableHtml("Weekly Summary", sumHead,
           groupSummary(entries, weekKey))
       + tableHtml("All Entries",
-          ["Date","Type","Detail","Qty","Payment / Note","Amount (Rs)"],
+          ["Date","Type","Detail","Qty","Rate (Rs)","Shipping (Rs)","Payment / Note","Total / Amount (Rs)"],
           entries.map(function(e){
             return [e.date, TYPE_LABEL[e.type]||e.type, entryDetail(e),
-              (e.qty==null?"":e.qty), e.payment||e.note||"", Number(e.amount)||0];
+              (e.qty==null?"":e.qty),
+              (e.rate==null?"":Number(e.rate)),
+              (e.shipping==null?"":Number(e.shipping)),
+              e.payment||e.note||"", Number(e.amount)||0];
           }))
       + "</body></html>";
     var blob = new Blob(["\ufeff"+html], {type:"application/vnd.ms-excel"});
