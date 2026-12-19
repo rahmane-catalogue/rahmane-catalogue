@@ -488,6 +488,154 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     60%{opacity:1;transform:translateY(-3px) scale(1.03) rotateY(2deg)}
     100%{opacity:1;transform:none}
   }
+
+  /* ===== Colourful inventory tabs: one colour per tab (Abdul) =====
+     Dashboard gold · Sale green · Oil amber · Bottle blue ·
+     Miscellaneous purple · Investment teal · Perfumes pink · Entries slate */
+  .owner-hero:before{content:"";position:absolute;inset:-40%;pointer-events:none;opacity:.55;
+    background:
+      radial-gradient(220px 220px at 18% 30%,rgba(22,163,74,.35),transparent 70%),
+      radial-gradient(200px 200px at 82% 18%,rgba(236,72,153,.32),transparent 70%),
+      radial-gradient(240px 240px at 62% 88%,rgba(37,99,235,.30),transparent 70%),
+      radial-gradient(180px 180px at 30% 85%,rgba(147,51,234,.28),transparent 70%);
+    animation:ownerOrbs 14s ease-in-out infinite alternate}
+  @keyframes ownerOrbs{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+  .owner-hero>*{position:relative;z-index:1}
+  .owner-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0 4px}
+  .owner-tab{position:relative;overflow:hidden;border:0;border-radius:19px;padding:13px 6px 11px;
+    font:inherit;color:#fff;cursor:pointer;text-align:center;min-width:0;
+    box-shadow:0 10px 22px rgba(20,16,5,.16);
+    transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,filter .35s ease;
+    animation:ownerTabIn .6s cubic-bezier(.22,1,.36,1) both}
+  .owner-tab:nth-child(2){animation-delay:.05s}.owner-tab:nth-child(3){animation-delay:.1s}
+  .owner-tab:nth-child(4){animation-delay:.15s}.owner-tab:nth-child(5){animation-delay:.2s}
+  .owner-tab:nth-child(6){animation-delay:.25s}.owner-tab:nth-child(7){animation-delay:.3s}
+  .owner-tab:nth-child(8){animation-delay:.35s}
+  @keyframes ownerTabIn{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
+  .owner-tab:after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+    transform:translateX(-130%)}
+  .owner-tab.on:after{animation:ownerShine .9s ease .05s both}
+  @keyframes ownerShine{to{transform:translateX(130%)}}
+  .owner-tab:not(.on){filter:saturate(.82) brightness(.97)}
+  .owner-tab:active{transform:scale(.94)}
+  .owner-tab.on{transform:translateY(-3px) scale(1.035);box-shadow:0 18px 34px rgba(20,16,5,.28),inset 0 0 0 2.5px rgba(255,255,255,.85)}
+  .owner-tab .ic{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 auto 6px;
+    border-radius:13px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .owner-tab.on .ic{animation:ownerIconPop .55s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes ownerIconPop{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1)}}
+  .owner-tab .ic svg{width:21px;height:21px}
+  .owner-tab .lb{display:block;font-size:12.5px;font-weight:700;line-height:1.15;letter-spacing:.01em}
+  .owner-tab .vl{display:block;font-size:10.5px;font-weight:600;opacity:.88;margin-top:3px;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .owner-tab[data-otab="dashboard"]{background:linear-gradient(145deg,#EBCB7E,#C9A24D 58%,#9A7B2D);color:#2E2205}
+  .owner-tab[data-otab="dashboard"] .ic{background:rgba(255,255,255,.38)}
+  .owner-tab[data-otab="sale"]{background:linear-gradient(145deg,#22C55E,#15803D 58%,#065F46)}
+  .owner-tab[data-otab="oil"]{background:linear-gradient(145deg,#F59E0B,#D97706 58%,#92400E)}
+  .owner-tab[data-otab="bottle"]{background:linear-gradient(145deg,#3B82F6,#2563EB 58%,#1E3A8A)}
+  .owner-tab[data-otab="misc"]{background:linear-gradient(145deg,#A855F7,#9333EA 58%,#581C87)}
+  .owner-tab[data-otab="investment"]{background:linear-gradient(145deg,#14B8A6,#0D9488 58%,#134E4A)}
+  .owner-tab[data-otab="perfumes"]{background:linear-gradient(145deg,#F472B6,#EC4899 58%,#9D174D)}
+  .owner-tab[data-otab="entries"]{background:linear-gradient(145deg,#64748B,#475569 58%,#1E293B)}
+  .owner-tab:focus-visible{outline:3px solid #111;outline-offset:2px}
+
+  /* Panels: tap a tab, its section opens with a smooth rise */
+  .owner-panel{scroll-margin-top:78px}
+  .owner-panel[hidden]{display:none!important}
+  .owner-card.owner-panel{opacity:1;transform:none;position:relative;overflow:hidden}
+  .owner-card.owner-panel:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;
+    background:var(--accent-grad,linear-gradient(90deg,#E7C87E,#C9A24D))}
+  .owner-panel.panel-open{animation:ownerPanelOpen .55s cubic-bezier(.22,1,.36,1) both}
+  @keyframes ownerPanelOpen{from{opacity:0;transform:translateY(30px) scale(.985)}to{opacity:1;transform:none}}
+  #ownerDashSect{--accent-grad:linear-gradient(90deg,#F3D98B,#C9A24D,#9A7B2D)}
+  #ownerPerfSect{--accent-grad:linear-gradient(90deg,#F9A8D4,#EC4899,#9D174D)}
+  #ownerEntriesSect{--accent-grad:linear-gradient(90deg,#94A3B8,#475569,#1E293B)}
+  #ownerPinSect{--accent-grad:linear-gradient(90deg,#CBD5E1,#64748B,#334155)}
+  #ownerAddSect[data-accent="sale"]{--accent-grad:linear-gradient(90deg,#4ADE80,#16A34A,#065F46)}
+  #ownerAddSect[data-accent="oil"]{--accent-grad:linear-gradient(90deg,#FBBF24,#D97706,#92400E)}
+  #ownerAddSect[data-accent="bottle"]{--accent-grad:linear-gradient(90deg,#60A5FA,#2563EB,#1E3A8A)}
+  #ownerAddSect[data-accent="misc"]{--accent-grad:linear-gradient(90deg,#C084FC,#9333EA,#581C87)}
+  #ownerAddSect[data-accent="investment"]{--accent-grad:linear-gradient(90deg,#2DD4BF,#0D9488,#134E4A)}
+  .owner-panel-title{display:flex;align-items:center;gap:11px}
+  .owner-panel-title .dot{flex:0 0 auto;width:15px;height:15px;border-radius:50%;
+    background:var(--accent-grad,#C9A24D);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .owner-form #ownerFields>*{animation:ownerFadeUp .5s cubic-bezier(.22,1,.36,1) both}
+  .owner-form #ownerFields>*:nth-child(2){animation-delay:.06s}
+  .owner-form #ownerFields>*:nth-child(3){animation-delay:.12s}
+  .owner-form #ownerFields>*:nth-child(4){animation-delay:.18s}
+
+  /* Entry-type chips carry the same colours as their tabs */
+  #ownerTypeChips .owner-chip{font-weight:700}
+  #ownerTypeChips .owner-chip[data-otype="sale"]{background:#DCFCE7;color:#166534;border-color:#86EFAC}
+  #ownerTypeChips .owner-chip[data-otype="oil"]{background:#FEF3C7;color:#92400E;border-color:#FCD34D}
+  #ownerTypeChips .owner-chip[data-otype="bottle"]{background:#DBEAFE;color:#1E40AF;border-color:#93C5FD}
+  #ownerTypeChips .owner-chip[data-otype="misc"]{background:#F3E8FF;color:#6B21A8;border-color:#D8B4FE}
+  #ownerTypeChips .owner-chip[data-otype="investment"]{background:#CCFBF1;color:#115E59;border-color:#5EEAD4}
+  #ownerTypeChips .owner-chip[data-otype="sale"].on{background:linear-gradient(135deg,#22C55E,#065F46);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(22,163,74,.35)}
+  #ownerTypeChips .owner-chip[data-otype="oil"].on{background:linear-gradient(135deg,#F59E0B,#92400E);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(217,119,6,.35)}
+  #ownerTypeChips .owner-chip[data-otype="bottle"].on{background:linear-gradient(135deg,#3B82F6,#1E3A8A);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(37,99,235,.35)}
+  #ownerTypeChips .owner-chip[data-otype="misc"].on{background:linear-gradient(135deg,#A855F7,#581C87);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(147,51,234,.35)}
+  #ownerTypeChips .owner-chip[data-otype="investment"].on{background:linear-gradient(135deg,#14B8A6,#134E4A);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(13,148,136,.35)}
+  #ownerPeriodChips .owner-chip{background:#FBF3DC;color:#7A5C12;border-color:#E7C87E;font-weight:700}
+  #ownerPeriodChips .owner-chip.on{background:linear-gradient(135deg,#EBCB7E,#C9A24D);color:#2E2205;border-color:transparent;box-shadow:0 10px 22px rgba(201,162,77,.4)}
+  #ownerInvTabs .owner-chip{background:#FCE7F3;color:#9D174D;border-color:#F9A8D4;font-weight:700}
+  #ownerInvTabs .owner-chip.on{background:linear-gradient(135deg,#F472B6,#9D174D);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(236,72,153,.35)}
+  #ownerPost{color:#fff}
+  #ownerPost[data-accent="sale"]{background:linear-gradient(135deg,#22C55E,#065F46);box-shadow:0 12px 26px rgba(22,163,74,.35)}
+  #ownerPost[data-accent="oil"]{background:linear-gradient(135deg,#F59E0B,#92400E);box-shadow:0 12px 26px rgba(217,119,6,.35)}
+  #ownerPost[data-accent="bottle"]{background:linear-gradient(135deg,#3B82F6,#1E3A8A);box-shadow:0 12px 26px rgba(37,99,235,.35)}
+  #ownerPost[data-accent="misc"]{background:linear-gradient(135deg,#A855F7,#581C87);box-shadow:0 12px 26px rgba(147,51,234,.35)}
+  #ownerPost[data-accent="investment"]{background:linear-gradient(135deg,#14B8A6,#134E4A);box-shadow:0 12px 26px rgba(13,148,136,.35)}
+
+  /* Dashboard: overall perfumes sold + colourful stat cards */
+  .owner-overall{position:relative;overflow:hidden;border-radius:20px;padding:18px;margin:4px 0 20px;color:#fff;
+    background:linear-gradient(140deg,#3A2F14,#171410 55%,#0D0C0A);box-shadow:0 18px 38px rgba(20,16,5,.25)}
+  .owner-overall:before{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:.6;
+    background:
+      radial-gradient(200px 200px at 15% 25%,rgba(201,162,77,.5),transparent 70%),
+      radial-gradient(180px 180px at 85% 20%,rgba(236,72,153,.4),transparent 70%),
+      radial-gradient(220px 220px at 70% 90%,rgba(34,197,94,.35),transparent 70%);
+    animation:ownerOrbs 12s ease-in-out infinite alternate}
+  .owner-overall>*{position:relative;z-index:1}
+  .owner-overall .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E7C87E}
+  .owner-overall .big{font-family:"Playfair Display",Georgia,serif;font-size:46px;font-weight:700;line-height:1.05;color:#F3D98B;font-variant-numeric:tabular-nums}
+  .owner-overall .big small{font-size:16px;color:rgba(255,255,255,.8);font-family:inherit}
+  .owner-overall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+  .owner-overall-cell{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 11px;min-width:0}
+  .owner-overall-cell .k{font-size:9.5px;letter-spacing:.13em;color:rgba(255,255,255,.62)}
+  .owner-overall-cell .v{font-size:15.5px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;word-break:break-word}
+  .owner-bar-row{margin-top:13px}
+  .owner-bar-row .lab{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.88)}
+  .owner-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:6px}
+  .owner-bar i{display:block;height:100%;width:0;border-radius:999px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+  .owner-bar i.avail{background:linear-gradient(90deg,#F472B6,#EC4899)}
+  .owner-bar i.cyp{background:linear-gradient(90deg,#C084FC,#9333EA)}
+  .owner-stat:nth-child(1){background:#F0FDF4;border-color:#BBF7D0}
+  .owner-stat:nth-child(2){background:#FFFBEB;border-color:#FDE68A}
+  .owner-stat:nth-child(3){background:#EFF6FF;border-color:#BFDBFE}
+  .owner-stat:nth-child(4){background:#FAF5FF;border-color:#E9D5FF}
+  .owner-stat:nth-child(5){background:#FBF3DC;border-color:#E7C87E}
+  .owner-stat:nth-child(6){background:#FDF2F8;border-color:#FBCFE8}
+  .owner-stat:nth-child(7){background:#F0FDF9;border-color:#99F6E4}
+  .owner-stat:nth-child(8){background:#F8FAFC;border-color:#E2E8F0}
+  .owner-entry .t{display:flex;align-items:center;gap:8px}
+  .owner-entry .t:before{content:"";flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#94A3B8}
+  .owner-entry.type-sale .t:before{background:#16A34A}
+  .owner-entry.type-oil .t:before{background:#D97706}
+  .owner-entry.type-bottle .t:before{background:#2563EB}
+  .owner-entry.type-misc .t:before{background:#9333EA}
+  .owner-entry.type-investment .t:before{background:#0D9488}
+  .owner-pinlink{display:block;margin:16px auto 0;background:none;border:0;font:inherit;font-size:13.5px;
+    font-weight:600;color:#64748B;cursor:pointer;padding:8px 14px}
+  @media (max-width:560px){
+    .owner-tabs{gap:7px}
+    .owner-tab{padding:11px 3px 9px;border-radius:16px}
+    .owner-tab .ic{width:33px;height:33px;border-radius:11px}
+    .owner-tab .lb{font-size:11px}
+    .owner-tab .vl{font-size:9.5px}
+    .owner-overall .big{font-size:38px}
+    .owner-overall-cell .v{font-size:13.5px}
+  }
   @media (prefers-reduced-motion:reduce){
     html.anim .card.in,html.anim .card.in .bottle img{animation:none}
   }
@@ -3810,7 +3958,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     .owner-ov{scroll-behavior:auto}
     .owner-reveal{opacity:1;transform:none;transition:none}
     .owner-stat,.owner-entry,.owner-perf{animation:none}
-    .owner-chip,.owner-btn,.owner-close,.owner-nav button,.owner-choice-btn{transition:none}
+    .owner-chip,.owner-btn,.owner-close,.owner-nav button,.owner-choice-btn,.owner-tab,.owner-bar i{transition:none}
+    .owner-tab,.owner-panel.panel-open,.owner-hero:before,.owner-overall:before,.owner-tab.on .ic,.owner-tab.on:after,.owner-form #ownerFields>*{animation:none}
   }
 </style>
 <div class="owner-choice" id="ownerChoice" role="dialog" aria-modal="true" aria-label="Choose Inventory or Perfume Catalogue" hidden>
@@ -3858,15 +4007,19 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
           <div class="owner-hero-cell"><div class="k">Bottles sold</div><div class="v" id="ownerHeroSold">0</div></div>
         </div>
       </div>
-      <nav class="owner-nav owner-reveal" aria-label="Inventory sections">
-        <button type="button" data-goto="ownerAddSect">＋ Add Entry</button>
-        <button type="button" data-goto="ownerDashSect">Dashboard</button>
-        <button type="button" data-goto="ownerPerfSect">Perfumes</button>
-        <button type="button" data-goto="ownerEntriesSect">Entries</button>
-        <button type="button" data-goto="ownerPinSect">Change PIN</button>
-      </nav>
-      <div class="owner-card owner-reveal" id="ownerAddSect">
-      <h2 class="owner-h">Add Entry</h2>
+      <div class="owner-tabs" id="ownerTabs" role="group" aria-label="Inventory tabs">
+        <button type="button" class="owner-tab on" data-otab="dashboard" aria-pressed="true"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span class="lb">Dashboard</span><span class="vl" data-tabval="dashboard">Overall</span></button>
+        <button type="button" class="owner-tab" data-otab="sale" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg></span><span class="lb">Perfume Sale</span><span class="vl" data-tabval="sale">₹0</span></button>
+        <button type="button" class="owner-tab" data-otab="oil" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 1 1-12 0C6 10.6 8.5 7.2 12 3z"/></svg></span><span class="lb">Oil</span><span class="vl" data-tabval="oil">₹0</span></button>
+        <button type="button" class="owner-tab" data-otab="bottle" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M10 2v4l-2 3v11a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9l-2-3V2"/><path d="M8 14h8"/></svg></span><span class="lb">Bottle</span><span class="vl" data-tabval="bottle">₹0</span></button>
+        <button type="button" class="owner-tab" data-otab="misc" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span class="lb">Miscellaneous</span><span class="vl" data-tabval="misc">₹0</span></button>
+        <button type="button" class="owner-tab" data-otab="investment" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="lb">Investment</span><span class="vl" data-tabval="investment">₹0</span></button>
+        <button type="button" class="owner-tab" data-otab="perfumes" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h6v-9H9z"/><path d="M11 12V9h2v3"/><path d="M10 9V6h4v3"/><path d="M14 6l5-2"/><path d="M15 10l4 1"/></svg></span><span class="lb">Perfumes</span><span class="vl" data-tabval="perfumes">191</span></button>
+        <button type="button" class="owner-tab" data-otab="entries" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg></span><span class="lb">Entries</span><span class="vl" data-tabval="entries">0</span></button>
+      </div>
+      <div class="owner-card owner-panel" id="ownerAddSect" data-accent="sale" hidden>
+      <h2 class="owner-h owner-panel-title"><span class="dot" aria-hidden="true"></span><span id="ownerAddTitle">Perfume Sale</span></h2>
+      <p class="owner-sub" id="ownerAddSub">Post a sale — name, quantity and amount. Profit updates automatically.</p>
       <div class="owner-chips" id="ownerTypeChips" role="group" aria-label="Entry type">
         <button type="button" class="owner-chip on" data-otype="sale">Perfume Sale</button>
         <button type="button" class="owner-chip" data-otype="oil">Oil Purchase</button>
@@ -3881,13 +4034,31 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
           <div><label for="ownerDate">Date</label><input id="ownerDate" type="date"></div>
         </div>
         <p class="owner-formula" id="ownerFormula" aria-live="polite"></p>
-        <button type="submit" class="owner-btn gold" id="ownerPost">Post Entry</button>
+        <button type="submit" class="owner-btn gold" id="ownerPost" data-accent="sale">Post Entry</button>
         <p class="owner-msg" id="ownerFormMsg" aria-live="polite"></p>
       </form>
       </div>
 
-      <div class="owner-card owner-reveal" id="ownerDashSect">
-        <h2 class="owner-h">Dashboard</h2>
+      <div class="owner-card owner-panel" id="ownerDashSect">
+        <h2 class="owner-h owner-panel-title"><span class="dot" aria-hidden="true"></span><span>Dashboard</span></h2>
+        <p class="owner-sub">Overall perfumes sold and every detail, all time.</p>
+        <div class="owner-overall">
+          <div class="k">Overall perfumes sold</div>
+          <div class="big"><span id="ownerOverallSold">0</span> <small>bottles</small></div>
+          <div class="owner-overall-grid">
+            <div class="owner-overall-cell"><div class="k">Revenue</div><div class="v" id="ownerOverallRevenue">₹0</div></div>
+            <div class="owner-overall-cell"><div class="k">Avg / bottle</div><div class="v" id="ownerOverallAvg">₹0</div></div>
+            <div class="owner-overall-cell"><div class="k">Top perfume</div><div class="v" id="ownerOverallTop">—</div></div>
+          </div>
+          <div class="owner-bar-row">
+            <div class="lab"><span>Available perfumes sold</span><span id="ownerAvailSoldLab">0 bottles · ₹0</span></div>
+            <div class="owner-bar"><i class="avail" id="ownerAvailBar"></i></div>
+          </div>
+          <div class="owner-bar-row">
+            <div class="lab"><span>CYP perfumes sold</span><span id="ownerCypSoldLab">0 bottles · ₹0</span></div>
+            <div class="owner-bar"><i class="cyp" id="ownerCypBar"></i></div>
+          </div>
+        </div>
         <div class="owner-chips" id="ownerPeriodChips" role="group" aria-label="Period">
           <button type="button" class="owner-chip" data-operiod="today">Today</button>
           <button type="button" class="owner-chip" data-operiod="week">This Week</button>
@@ -3897,12 +4068,13 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         <div class="owner-stats" id="ownerStats"></div>
         <div class="owner-split" id="ownerSplit"></div>
         <button type="button" class="owner-btn" id="ownerExcel">Download Excel</button>
+        <button type="button" class="owner-pinlink" id="ownerGotoPin">Change PIN</button>
         <p class="owner-note">Download Excel gives you Dashboard, Entries, Perfume Inventory (all Available + CYP perfumes with sold quantity and revenue), Weekly and Monthly sheets with live formulas — every download includes all entries posted up to now. Your entries stay only on this phone, so download every week as your backup. You can add entries for any past date, including last month. No future updates to this Owner panel without Abdul's approval.</p>
       </div>
 
 
-      <div class="owner-card owner-reveal" id="ownerPerfSect">
-        <h2 class="owner-h">Perfume Inventory</h2>
+      <div class="owner-card owner-panel" id="ownerPerfSect" hidden>
+        <h2 class="owner-h owner-panel-title"><span class="dot" aria-hidden="true"></span><span>Perfume Inventory</span></h2>
         <p class="owner-sub">Every perfume you have, and every Choose Your Perfume (CYP) perfume — with sold quantity and revenue from your posted sales. Tap a perfume to post its sale.</p>
         <div class="owner-chips" id="ownerInvTabs" role="group" aria-label="Perfume list">
           <button type="button" class="owner-chip on" data-invtab="available">Available · <span id="ownerAvailCount">64</span></button>
@@ -3913,13 +4085,13 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
         <div id="ownerPerfList"></div>
       </div>
 
-      <div class="owner-card owner-reveal" id="ownerEntriesSect">
-        <h2 class="owner-h">Entries</h2>
+      <div class="owner-card owner-panel" id="ownerEntriesSect" hidden>
+        <h2 class="owner-h owner-panel-title"><span class="dot" aria-hidden="true"></span><span>Entries</span></h2>
         <div id="ownerList"></div>
       </div>
 
-      <div class="owner-card owner-reveal" id="ownerPinSect">
-        <h2 class="owner-h">Change PIN</h2>
+      <div class="owner-card owner-panel" id="ownerPinSect" hidden>
+        <h2 class="owner-h owner-panel-title"><span class="dot" aria-hidden="true"></span><span>Change PIN</span></h2>
         <form class="owner-form" id="ownerPinForm" novalidate>
           <div class="owner-row">
             <div><label for="ownerNewPin">New PIN</label><input id="ownerNewPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
@@ -4095,6 +4267,14 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var confirmDeleteId = null;
   var editingId = null;
   var invTab = "available";
+  var curTab = "dashboard";
+  var TYPE_SUB = {
+    sale:"Post a sale — perfume name, quantity and amount. Profit updates automatically after oil, bottle and miscellaneous.",
+    oil:"Post an oil purchase — manufacturer, oil name, quantity × rate + shipping. Total calculates automatically.",
+    bottle:"Post a bottle purchase — supplier, quantity × rate + shipping. Total calculates automatically.",
+    misc:"Post any other expense — reason, quantity × rate + shipping. Example: Stickers ₹50.",
+    investment:"Post money invested — amount and a note. Investment is tracked separately from profit."
+  };
   var invQuery = "";
   var revealObserver = null;
 
@@ -4196,8 +4376,9 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     gate.hidden = true; main.hidden = false;
     $("ownerPin").value = ""; $("ownerPin2").value = "";
     buildFields();
+    applyTypeTheme();
     ov.scrollTop = 0;
-    renderAll();
+    openTab("dashboard", {scroll:false});
     setupReveal();
   }
   function tryUnlock(){
@@ -4241,6 +4422,57 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   $("ownerPin2").addEventListener("keydown", function(e){
     if(e.key==="Enter"){ e.preventDefault(); tryUnlock(); }
   });
+
+  /* ---------- colourful tabs: tap opens its section smoothly ---------- */
+  function applyTypeTheme(){
+    $("ownerAddSect").setAttribute("data-accent", curType);
+    $("ownerPost").setAttribute("data-accent", curType);
+    $("ownerAddTitle").textContent = TYPE_LABEL[curType];
+    $("ownerAddSub").textContent = TYPE_SUB[curType];
+  }
+  function panelFor(tab){
+    if(tab==="dashboard") return $("ownerDashSect");
+    if(tab==="perfumes") return $("ownerPerfSect");
+    if(tab==="entries") return $("ownerEntriesSect");
+    if(tab==="pin") return $("ownerPinSect");
+    return $("ownerAddSect"); /* sale / oil / bottle / misc / investment */
+  }
+  function openTab(tab, opts){
+    opts = opts || {};
+    curTab = tab;
+    Array.prototype.forEach.call($("ownerTabs").children, function(c){
+      var on = c.getAttribute("data-otab") === tab;
+      c.classList.toggle("on", on);
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if(TYPE_LABEL[tab] && !opts.keepForm){
+      curType = tab;
+      editingId = null;
+      $("ownerPost").textContent = "Post Entry";
+      Array.prototype.forEach.call($("ownerTypeChips").children, function(c){
+        c.classList.toggle("on", c.getAttribute("data-otype") === tab);
+      });
+      $("ownerFormMsg").textContent = "";
+      $("ownerAmount").value = "";
+      buildFields();
+    }
+    applyTypeTheme();
+    var panel = panelFor(tab);
+    ["ownerAddSect","ownerDashSect","ownerPerfSect","ownerEntriesSect","ownerPinSect"]
+      .forEach(function(id){ $(id).hidden = $(id) !== panel; });
+    panel.classList.remove("panel-open");
+    void panel.offsetWidth; /* restart the opening animation */
+    panel.classList.add("panel-open");
+    if(tab==="dashboard" || tab==="perfumes" || tab==="entries") renderAll();
+    if(opts.scroll !== false){
+      panel.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
+    }
+  }
+  $("ownerTabs").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-otab]") : null;
+    if(btn) openTab(btn.getAttribute("data-otab"));
+  });
+  $("ownerGotoPin").addEventListener("click", function(){ openTab("pin"); });
 
   /* ---------- entry form ---------- */
   function perfumeOptions(){
@@ -4352,6 +4584,17 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     $("ownerFormMsg").textContent = "";
     $("ownerAmount").value = "";
     buildFields();
+    curTab = curType;
+    Array.prototype.forEach.call($("ownerTabs").children, function(c){
+      var on = c.getAttribute("data-otab") === curType;
+      c.classList.toggle("on", on);
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    applyTypeTheme();
+    var addPanel = $("ownerAddSect");
+    addPanel.classList.remove("panel-open");
+    void addPanel.offsetWidth;
+    addPanel.classList.add("panel-open");
   });
 
   function val(id){ var el=$(id); return el ? el.value.trim() : ""; }
@@ -4459,13 +4702,6 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       if(!el.classList.contains("in")) revealObserver.observe(el);
     });
   }
-  /* quick nav: smooth-scroll inside the inventory overlay */
-  Array.prototype.forEach.call(document.querySelectorAll(".owner-nav [data-goto]"), function(btn){
-    btn.addEventListener("click", function(){
-      var el = $(btn.getAttribute("data-goto"));
-      if(el) el.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
-    });
-  });
 
   /* ---------- perfume inventory: Available + CYP, sold qty per perfume ---------- */
   function perfumeCatalogue(){
@@ -4568,18 +4804,12 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   $("ownerPerfList").addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("[data-perfume]") : null;
     if(!btn) return;
-    curType = "sale"; editingId = null;
-    $("ownerPost").textContent = "Post Entry";
-    Array.prototype.forEach.call($("ownerTypeChips").children, function(c){
-      c.classList.toggle("on", c.getAttribute("data-otype")==="sale");
-    });
-    buildFields();
+    openTab("sale");
     var sel = $("ofPerfume");
     if(sel) sel.value = btn.getAttribute("data-perfume");
     var msg = $("ownerFormMsg");
     msg.className = "owner-msg ok";
     msg.textContent = btn.getAttribute("data-perfume")+" selected — enter quantity and amount, then Post.";
-    $("ownerAddSect").scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
   });
 
   /* ---------- dashboard + list ---------- */
@@ -4620,6 +4850,45 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     animateCount($("ownerHeroRevenue"), allSum.revenue, true);
     animateCount($("ownerHeroExpenses"), allSum.expenses, true);
     animateCount($("ownerHeroSold"), allSum.bottlesSold, false);
+    /* colourful tab values: each tab shows its own total */
+    var tabVals = {
+      dashboard: allSum.bottlesSold + " sold",
+      sale: money(allSum.revenue),
+      oil: money(allSum.oil),
+      bottle: money(allSum.bottle),
+      misc: money(allSum.misc),
+      investment: money(allSum.investment),
+      perfumes: perfumeCatalogue().length + " perfumes",
+      entries: all.length + (all.length===1 ? " entry" : " entries")
+    };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tabval]"), function(el){
+      el.textContent = tabVals[el.getAttribute("data-tabval")] || "";
+    });
+    /* dashboard overall: every perfume sold, Available vs CYP */
+    var catAll = perfumeCatalogue(), ownedNames = {};
+    catAll.forEach(function(p){ if(p.owned) ownedNames[p.name.trim().toUpperCase()] = true; });
+    var availSold = {qty:0, revenue:0}, cypSold = {qty:0, revenue:0}, topPerf = null;
+    var soldMap = soldByPerfume(all);
+    Object.keys(soldMap).forEach(function(key){
+      var sld = soldMap[key];
+      var bucket = ownedNames[key] ? availSold : cypSold;
+      bucket.qty += sld.qty; bucket.revenue += sld.revenue;
+      if(!topPerf || sld.qty > topPerf.qty
+         || (sld.qty === topPerf.qty && sld.revenue > topPerf.revenue)){
+        topPerf = {name:key, qty:sld.qty, revenue:sld.revenue};
+      }
+    });
+    animateCount($("ownerOverallSold"), allSum.bottlesSold, false);
+    animateCount($("ownerOverallRevenue"), allSum.revenue, true);
+    animateCount($("ownerOverallAvg"),
+      allSum.bottlesSold ? allSum.revenue/allSum.bottlesSold : 0, true);
+    $("ownerOverallTop").textContent = topPerf
+      ? topPerf.name + " · " + topPerf.qty + " sold" : "No sales yet";
+    $("ownerAvailSoldLab").textContent = availSold.qty + " bottles · " + money(availSold.revenue);
+    $("ownerCypSoldLab").textContent = cypSold.qty + " bottles · " + money(cypSold.revenue);
+    var maxSold = Math.max(availSold.qty, cypSold.qty, 1);
+    $("ownerAvailBar").style.width = Math.round(availSold.qty/maxSold*100) + "%";
+    $("ownerCypBar").style.width = Math.round(cypSold.qty/maxSold*100) + "%";
     function stat(k,v,cls,isMoney){
       return '<div class="owner-stat"><div class="k">'+k+'</div><div class="v '+(cls||"")+'" data-count="'+v+'" data-money="'+(isMoney?1:0)+'">'+(isMoney?money(v):v)+"</div></div>";
     }
@@ -4658,7 +4927,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       var del = confirmDeleteId===e.id
         ? '<button type="button" class="owner-del confirm" data-del="'+esc(e.id)+'">Confirm delete</button>'
         : '<button type="button" class="owner-del" data-del="'+esc(e.id)+'">Delete</button>';
-      return '<div class="owner-entry"><div class="main">'
+      return '<div class="owner-entry type-'+esc(e.type)+'"><div class="main">'
         + '<div class="t">'+esc(TYPE_LABEL[e.type]||e.type)+"</div>"
         + '<div class="d">'+esc(fmtDate(e.date))+" · "+esc(entryDetail(e))+"</div>"
         + '</div><div class="amt '+amtCls+'">'+sign+money(Number(e.amount)||0).replace("−","")+"</div>"+editBtn+del+"</div>";
@@ -4704,8 +4973,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
       var fmsg = $("ownerFormMsg");
       fmsg.className = "owner-msg ok";
       fmsg.textContent = "Editing this entry — correct it and tap Update Entry.";
-      window.scrollTo(0,0);
-      ov.scrollTop = 0;
+      openTab(target.type, {keepForm:true});
       return;
     }
     var btn = e.target.closest ? e.target.closest("[data-del]") : null;
