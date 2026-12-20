@@ -368,6 +368,15 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
   .tag{border:1px solid #111;border-radius:999px;background:#fff;padding:5px 11px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;min-height:32px}
   .badge{align-self:center;background:#111;color:#E8B93E;border:1px solid #C9A24D;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:4px 12px;margin-bottom:8px}
+  /* cross-search: a search also checks the other list, shown below
+     grouped under its own heading — Available Stock, or Choose Your
+     Perfume (full name, never just CYP) with the additional-charges
+     note under that heading. No tags on the cards themselves. */
+  .cross-results{margin-top:36px;border-top:1px solid #e3e0d8;padding-top:24px}
+  .cross-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+  .cross-head h2{font-family:"Playfair Display",Georgia,serif;font-size:26px;font-weight:600;line-height:1.15;margin:0;color:#111}
+  .cross-count{font-size:13.5px;color:#666;font-weight:600}
+  .cross-sub{font-size:14.5px;line-height:1.55;color:#444;margin:6px 0 16px;max-width:62ch}
   .bestfor{font-size:13px;line-height:1.5;color:#555;text-align:center;margin:0 0 10px}
   .bestfor b{color:#111}
   .preview{font-size:14px;line-height:1.55;color:#444;text-align:center;margin:0 0 14px}
@@ -2283,8 +2292,13 @@ function selectOption(isCyp, id, scroll){
   if(scroll) scrollToId(isCyp ? "cypStatus" : "status");
 }
 function optionList(list, option, gender){
+  /* Searching shows every matching perfume in this list — the option
+     chip and For: choice apply only when nothing is typed, so a
+     customer searching a name always finds it. The other list's
+     matches follow under their own heading (crossMatches below). */
+  if(query) return list.filter(perfumeMatchesQuery);
   var matched = list.filter(function(p){
-    return matches(p, option) && genderMatches(p, gender) && perfumeMatchesQuery(p);
+    return matches(p, option) && genderMatches(p, gender);
   });
   if(option === "goat")
     matched = matched.slice().sort(function(a,b){
@@ -2292,12 +2306,14 @@ function optionList(list, option, gender){
     });
   return matched;
 }
-function listStatusHTML(option, matched, gender){
-  var name = option === "all" ? "All perfumes" : catName(option) + " perfumes";
+function listStatusHTML(option, matched, gender, crossText, listTitle){
+  var name = query ? listTitle
+    : option === "all" ? "All perfumes" : catName(option) + " perfumes";
   var html = "<strong>" + name + "</strong> &nbsp;·&nbsp; "
     + matched.length + (matched.length === 1 ? " perfume" : " perfumes");
   if(query) html += ' matching \u201c' + esc(query) + '\u201d';
-  if(gender !== "all") html += " &nbsp;·&nbsp; " + genderFilterDesc(gender);
+  if(!query && gender !== "all") html += " &nbsp;·&nbsp; " + genderFilterDesc(gender);
+  if(crossText) html += " &nbsp;·&nbsp; " + crossText;
   html += " — tap any perfume for its notes.";
   return html;
 }
@@ -2311,25 +2327,77 @@ function perfumeMatchesQuery(p){
   var hay = normalizeSearch(p[0]+" "+p[10]+" "+(p[7].indexOf("goat")>-1 ? "goat greatest of all time " : "")+(matches(p,"day") ? "day daytime " : "")+(matches(p,"night") ? "night nighttime " : "")+p[3]+" "+p[4]+" "+p[5]+" "+p[6]+" "+p[2].join(" ")+" "+p[7].map(catName).join(" "));
   return hay.indexOf(normalizeSearch(query))>-1;
 }
+/* Cross-search: searching one list also searches the other, so a
+   perfume is never "not found" just because the customer looked in
+   the wrong list. MARACUJA is in Available stock: searching it in
+   Choose Your Perfume shows it below under an Available Stock
+   heading. Searching a Choose Your Perfume perfume from Available
+   Stock shows it below under a Choose Your Perfume heading (full
+   name) with the additional-charges note under that heading.
+   Both searches show all matching perfumes: the words typed only —
+   the option chip and For: choice never hide a match in either list.
+   Name matches come first in the other list's section. The
+   additional-charges note appears only for Choose Your Perfume
+   results, never for Available Stock. */
+function crossRank(p){
+  var q = normalizeSearch(query), name = normalizeSearch(p[0]),
+      orig = normalizeSearch(p[10]);
+  if(name === q || orig === q) return 0;
+  if(name.indexOf(q) === 0 || orig.indexOf(q) === 0) return 1;
+  if(name.indexOf(q) > -1 || orig.indexOf(q) > -1) return 2;
+  return 3;
+}
+function crossMatches(list){
+  if(!query) return [];
+  return list.filter(perfumeMatchesQuery)
+    .sort(function(a,b){ return crossRank(a) - crossRank(b); });
+}
+function crossSectionHTML(cross, isCypView, matchedCount){
+  if(!cross.length) return "";
+  var title = isCypView ? "Available Stock" : "Choose Your Perfume";
+  var sub = isCypView
+    ? (matchedCount
+        ? "Also matching your search — found in Available Stock."
+        : "Not in Choose Your Perfume — found in Available Stock.")
+    : (matchedCount
+        ? "Also matching your search — found in Choose Your Perfume. Note: Additional charges may apply, depending on the fragrance."
+        : "Not in Available Stock — found in Choose Your Perfume. Note: Additional charges may apply, depending on the fragrance.");
+  return '<section class="cross-results" aria-label="' + title + ' — also matching your search">'
+    + '<div class="cross-head"><h2>' + title + '</h2>'
+    + '<span class="cross-count">' + cross.length
+    + (cross.length === 1 ? " perfume" : " perfumes")
+    + ' matching \u201c' + esc(query) + '\u201d</span></div>'
+    + '<p class="cross-sub">' + sub + '</p>'
+    + '<div class="grid">' + cross.map(function(p){
+        return cardHTML(p,false);
+      }).join("") + '</div></section>';
+}
 /* Available perfumes: ONE single list. The selected option decides
    which perfumes show — each perfume appears once, no repeated
    category sections below. */
 function renderFrontList(){
   var matched = optionList(FRONT, frontOption, frontGender);
+  var cross = crossMatches(CYP_LIST);
   document.getElementById("status").innerHTML =
-    listStatusHTML(frontOption, matched, frontGender);
+    listStatusHTML(frontOption, matched, frontGender,
+      cross.length ? cross.length + (cross.length === 1 ? " more perfume" : " more perfumes")
+        + " in Choose Your Perfume below" : "", "Available Stock");
   document.getElementById("emptyMsg").textContent = query
-    ? "No perfume matches that search."
+    ? "No perfume matches that search in Available Stock or Choose Your Perfume."
     : "No perfumes match this option.";
-  document.getElementById("empty").className = "empty" + (matched.length ? "" : " show");
+  document.getElementById("empty").className = "empty" + (matched.length || cross.length ? "" : " show");
   var results = document.getElementById("frontResults");
-  results.innerHTML = matched.length
+  results.innerHTML = (matched.length
     ? '<div class="grid">'+matched.map(function(p){ return cardHTML(p,false); }).join("")+'</div>'
-    : "";
+    : "") + crossSectionHTML(cross, false, matched.length);
   bindCards(results, false);
 }
 
-/* showCharges: the additional-charges note appears only on Choose Your Perfume cards, never on the main list. */
+/* No tags on cards. Where a perfume is — Available Stock or Choose
+   Your Perfume — is said by the list/section heading it sits under
+   and on its detail page. showCharges: the additional-charges note
+   on Choose Your Perfume list cards and quiz matches. */
+function stockTag(p){ return p[9] ? "Available Stock" : "Choose Your Perfume"; }
 function cardHTML(p, showCharges){
     var idx = P.indexOf(p);
     var tags = p[2].map(function(id){
@@ -2346,7 +2414,7 @@ function cardHTML(p, showCharges){
       + '<div class="tags">'+tags+'</div>'
       + '<p class="bestfor"><b>Best for:</b> '+esc(bestfor)+'</p>'
       + '<p class="preview"><b>Top:</b> '+esc(p[3])+'</p>'
-      + (showCharges ? '<p class="card-charges">Note: Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>' : '')
+      + (showCharges ? '<p class="card-charges">Note: Additional charges may apply for Choose Your Perfume, depending on the fragrance.</p>' : '')
       + '<button type="button" class="toggle" data-open="'+idx+'"><span>Notes &amp; accords</span><span aria-hidden="true">→</span></button>'
       + '<a class="interested" data-color="'+p[1]+'" href="https://wa.me/919364852049?text='+encodeURIComponent("Hi, I'm interested in "+p[0]+" (inspired by "+p[10]+"). What's the price?")+'" target="_blank" rel="noopener" aria-label="Interested in '+esc(p[0])+' — ask the price on WhatsApp">'
       +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
@@ -2774,12 +2842,12 @@ function renderDetail(p){
     +       '" alt="RAHMANÉ bottle — ' + esc(p[0]) + ' printed on the label, with its coloured liquid" width="340" height="749" decoding="async" fetchpriority="high">'
     +   '</div>'
     +   '<div>'
-    +     '<p class="pd-eyebrow pd-rise" style="--d:260ms">' + genderLabel(p) + '</p>'
+        +     '<p class="pd-eyebrow pd-rise" style="--d:260ms">' + genderLabel(p) + ' · ' + stockTag(p) + '</p>'
     +     '<h2 class="pd-name pd-rise" id="pdName" style="--d:380ms">' + esc(p[0]) + '</h2>'
     +     '<p class="pd-inspired pd-rise" style="--d:500ms">inspired by <b>' + esc(p[10]) + '</b></p>'
     +     '<div class="pd-pills pd-rise" style="--d:610ms">' + pills + '</div>'
     +     '<p class="pd-desc pd-rise" style="--d:720ms">' + esc(detailDescription(p)) + '</p>'
-    +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>' : '')
+    +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> Additional charges may apply for Choose Your Perfume, depending on the fragrance.</p>' : '')
     +   '</div>'
     + '</div>'
     + '<p class="pd-scroll-hint pd-rise" style="--d:950ms">Swipe / scroll down for notes <span aria-hidden="true">↓</span></p></div>'
@@ -2932,16 +3000,19 @@ document.addEventListener("keydown", function(e){
    with the selected option. */
 function renderCypList(){
   var matched = optionList(CYP_LIST, cypOption, cypGender);
+  var cross = crossMatches(FRONT);
   document.getElementById("cypStatus").innerHTML =
-    listStatusHTML(cypOption, matched, cypGender);
+    listStatusHTML(cypOption, matched, cypGender,
+      cross.length ? cross.length + (cross.length === 1 ? " more perfume" : " more perfumes")
+        + " in Available Stock below" : "", "Choose Your Perfume");
   document.getElementById("cypEmptyMsg").textContent = query
-    ? "No perfume matches that search."
+    ? "No perfume matches that search in Choose Your Perfume or Available Stock."
     : "No perfumes match this option.";
-  document.getElementById("cypEmpty").className = "empty" + (matched.length ? "" : " show");
+  document.getElementById("cypEmpty").className = "empty" + (matched.length || cross.length ? "" : " show");
   var results = document.getElementById("cypResults");
-  results.innerHTML = matched.length
+  results.innerHTML = (matched.length
     ? '<div class="grid">'+matched.map(function(p){ return cardHTML(p,true); }).join("")+'</div>'
-    : "";
+    : "") + crossSectionHTML(cross, true, matched.length);
   bindCards(results, true);
 }
 function clearCypSearch(){
@@ -3351,7 +3422,7 @@ function quizWhatsAppUrl(){
     + "When I will wear it: " + quizTimeLabel + "\n"
     + "Note I love most: " + quizNoteLabel
     + (comments ? "\nAnything else: " + comments : "")
-    + "\nSuggested perfumes: " + quizPicks.map(function(p){ return p[0] + " (inspired by " + p[10] + ")"; }).join(", ")
+    + "\nSuggested perfumes: " + quizPicks.map(function(p){ return p[0] + " (inspired by " + p[10] + ", " + stockTag(p) + ")"; }).join(", ")
     + "\nPlease help me choose.";
   return "https://wa.me/919364852049?text=" + encodeURIComponent(text);
 }
@@ -3383,8 +3454,8 @@ function showQuizMatches(){
       + " — these are the closest matches for you.";
   }
   var results = document.getElementById("quizResults");
-  /* Same cards as everywhere else; the additional-charges note shows only
-     on perfumes from the Choose Your Perfume list, as it does there. */
+  /* Same cards as everywhere else, no tags on them; the
+     additional-charges note shows on Choose Your Perfume matches. */
   var hasCypPick = quizPicks.some(function(p){ return !p[9]; });
   results.innerHTML = '<h3 id="quizResultsHeading" tabindex="-1">Your matches</h3>'
     + '<p class="quiz-summary">' + summary + '</p>'
