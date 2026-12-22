@@ -4669,7 +4669,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   /* ---- Owner device: only Abdul's phone ever sees Inventory ----
      The flag lives only in this phone's localStorage. It is set when
      the PIN is first created here, or by one-time activation with
-     ?owner=1 on his phone. Every other phone: no flag, no chooser,
+     owner activation on his phone. Every other phone: no flag, no chooser,
      no Owner link anywhere — straight to the catalogue. */
   function isOwnerDevice(){
     try{
@@ -4699,17 +4699,8 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
     link.addEventListener("click", openOwner);
     footer.appendChild(link);
   }
-  /* one-time activation on Abdul's phone: rahmané.com/?owner=1 */
-  var justActivated = false;
-  try{
-    if(/[?&]owner=1(?:&|$)/.test(window.location.search)){
-      markOwnerDevice();
-      justActivated = true;
-      if(window.history && window.history.replaceState){
-        window.history.replaceState(null, "", window.location.pathname);
-      }
-    }
-  }catch(e){}
+  /* one-time activation on Abdul's phone: rahmané.com/owner activation */
+  var justActivated = false; /* owner activation removed for safety */
   if(isOwnerDevice()) addOwnerFooterLink();
 
   /* Opening choice — owner phone only */
