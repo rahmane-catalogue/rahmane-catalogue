@@ -4684,8 +4684,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   }
   function markOwnerDevice(){
     try{ localStorage.setItem(OWNER_DEVICE_KEY, "1"); }catch(e){}
-    addOwnerFooterLink();
-  }
+      }
   var ownerLinkAdded = false;
   function addOwnerFooterLink(){
     if(ownerLinkAdded) return;
