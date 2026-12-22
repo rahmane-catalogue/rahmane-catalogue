@@ -4689,12 +4689,12 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var ownerLinkAdded = false;
   function addOwnerFooterLink(){
     if(ownerLinkAdded) return;
-    var footer = document.querySelector("footer");
+    var footer = document.querySelector(".social-row") || document.querySelector("footer");
     if(!footer) return;
     ownerLinkAdded = true;
     var link = document.createElement("button");
     link.type = "button";
-    link.className = "owner-link"; link.style.cssText="position:fixed;right:12px;bottom:76px;z-index:999;background:#111;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)";
+    link.className = "owner-link"; link.style.cssText="background:#111;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer";
     link.textContent = "Owner";
     link.addEventListener("click", openOwner);
     footer.appendChild(link);
