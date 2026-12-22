@@ -59,7 +59,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     document.documentElement.classList.add("intro-brand-only");
   var seen = false;
   try{
-    seen = window.sessionStorage.getItem("rahmane-intro-seen") === "1";
+    seen = false; /* show opening every time */
     if(!seen) window.sessionStorage.setItem("rahmane-intro-seen", "1");
   }catch(err){ seen = false; }
   if(!seen){
