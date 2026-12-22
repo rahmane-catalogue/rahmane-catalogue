@@ -394,6 +394,60 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
   .interested{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-height:48px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-size:15px;font-weight:700;padding:11px 16px;text-align:center}
   .interested:hover{background:#2a2a2a}
   .interested svg{flex:none}
+  /* Pick any 4 = FREE shipping: one very small single line above the
+     options, milestone 1-2-3-4 ticking as perfumes are added. */
+  .price-ship{font-size:11px;font-weight:600;color:#777;letter-spacing:0;white-space:nowrap}
+  .ship-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;
+    font-size:12px;line-height:1.4;color:#555;margin:12px 0 2px;overflow:hidden}
+  .ship-line b{color:#0E7A3D}
+  .ship-text{overflow:hidden;text-overflow:ellipsis}
+  .miles{display:inline-flex;align-items:center;gap:0;flex:none}
+  .mile{width:18px;height:18px;border-radius:50%;border:1.5px solid #C9A24D;background:#fff;
+    color:#8A6D1F;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .mile.done{background:#0E7A3D;border-color:#0E7A3D;color:#fff}
+  .mile-line{width:9px;height:2px;background:#e3d9bd;flex:none}
+  .mile-line.done{background:#0E7A3D}
+  @media (max-width:640px){.ship-line{font-size:11px;gap:6px}.mile{width:16px;height:16px;font-size:9.5px}.mile-line{width:6px}}
+  .add-order{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:48px;
+    border:1px solid #111;border-radius:999px;background:#111;color:#fff;font-size:15px;font-weight:700;padding:11px 16px;text-align:center;cursor:pointer}
+  .add-order:hover{background:#2a2a2a}
+  .add-order[aria-pressed="true"]{background:#0E7A3D;border-color:#0E7A3D}
+  .add-order:focus-visible,.order-summary:focus-visible,.order-wa:focus-visible,.order-remove:focus-visible{outline:2px solid #C9A24D;outline-offset:2px}
+  .card.picked{border-color:#0E7A3D;box-shadow:0 0 0 1px #0E7A3D}
+  /* compact order bar: appears only after the first perfume is added */
+  .order-bar{position:fixed;left:12px;right:12px;z-index:70;max-width:980px;margin:0 auto;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#fff;border:1px solid #e3d9bd;border-radius:18px;box-shadow:0 14px 36px rgba(17,17,17,.20);padding:10px 12px}
+  .order-bar[hidden]{display:none}
+  .order-row{display:flex;align-items:center;gap:10px}
+  .order-summary{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px;cursor:pointer;color:#111}
+  .order-summary .os-top{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}
+  .order-summary .os-top .ship-text{overflow:hidden;text-overflow:ellipsis}
+  .order-summary .os-sub{display:block;font-size:12px;color:#666;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .order-summary .os-sub b{color:#111}
+  .order-wa{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;
+    background:#0E7A3D;color:#fff;text-decoration:none;font-size:14.5px;font-weight:700;padding:11px 18px;text-align:center}
+  .order-wa:hover{background:#0B6532}
+  .order-wa:visited{color:#fff}
+  .order-list{max-height:38dvh;overflow-y:auto;border-bottom:1px solid #eee5d0;margin-bottom:9px;padding-bottom:5px}
+  .order-list[hidden]{display:none}
+  .order-item{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:6px 2px}
+  .order-item .oi-name{flex:1;min-width:0}
+  .order-item .oi-name b{font-weight:700}
+  .order-item .oi-sub{color:#777;font-size:12px}
+  .order-item .oi-price{font-weight:700;white-space:nowrap}
+  .order-remove{flex:none;width:36px;height:36px;min-height:36px;border:1px solid #ddd;border-radius:50%;background:#fff;color:#555;font-size:15px;line-height:1;cursor:pointer}
+  body.has-order{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.has-order #toTop{opacity:0;visibility:hidden;pointer-events:none}
+  @media (max-width:480px){.order-wa{padding:11px 13px;font-size:13.5px}.order-summary .os-top{font-size:11.5px}}
+  /* detail-page footer: Add + WhatsApp side by side, milestone above */
+  .pd-order-line{display:flex;align-items:center;gap:8px;font-size:12px;color:#555;margin:0 0 9px;white-space:nowrap;overflow:hidden}
+  .pd-order-line b{color:#0E7A3D}
+  .pd-foot-row{display:flex;gap:10px}
+  .pd-foot-row .add-order{margin-top:0;flex:1;width:auto}
+  .pd-foot-row .pd-wa{flex:1.25}
+  .pd-foot-row .add-order,.pd-foot-row .pd-wa{font-size:13.5px;padding:11px 10px;line-height:1.3}
+  .pd-ship-note{display:block;font-size:12px;font-weight:600;color:#777;margin-top:3px}
 
   /* perfume detail page (opens over the catalogue; back returns to the
      same place, with search and filters untouched) */
@@ -1646,7 +1700,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <h1>Available perfumes</h1>
       <p class="cyp-count">64 perfumes</p>
       <p class="trust-line">IFRA compliant<span class="sep" aria-hidden="true">·</span>Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
-      <p class="sec-sub">One simple list — tap <strong>All</strong> to see every perfume, or tap <strong>G.O.A.T</strong>, <strong>Night</strong>, <strong>Day</strong>, <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> and only those perfumes will show. Tap any perfume for its details, then order on WhatsApp.</p>
+      <p class="sec-sub">One simple list — tap <strong>All</strong> to see every perfume, or tap <strong>G.O.A.T</strong>, <strong>Night</strong>, <strong>Day</strong>, <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> and only those perfumes will show. Tap any perfume for its details, add the ones you love, then order on WhatsApp.</p>
       <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Choose Your Perfume here — 127 more perfumes</a>
     </div>
     <div id="cypHead">
@@ -1844,6 +1898,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
         <button type="button" class="gender-chip" data-gender-filter-front="unisex" aria-pressed="false">Unisex <span class="gender-count">26</span></button>
       </div>
     </div>
+    <p class="ship-line" id="shipLine" aria-live="polite"></p>
     <div class="option-bar">
       <div class="options" id="frontOptions" role="group" aria-label="Show only these perfumes"></div>
     </div>
@@ -1893,6 +1948,14 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <span class="ftext">The same original RAHMANÉ bottle on every perfume — only the liquid colour and the name printed on the label change, so each one is easy to recognise.</span>
     <nav class="social-row" aria-label="RAHMANÉ on Instagram and WhatsApp"><a class="social-link" href="https://instagram.com/MAISONRAHMANE" target="_blank" rel="noopener" aria-label="RAHMANÉ on Instagram — @MAISONRAHMANE"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".65" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#igGrad)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1.25" fill="#fff"/></svg><span>Instagram</span></a><a class="social-link" href="https://wa.me/919364852049?text=Hi%20RAHMAN%C3%89%2C%20I%20need%20help%20choosing%20a%20perfume." target="_blank" rel="noopener" aria-label="Chat with RAHMANÉ on WhatsApp — +91 93648 52049"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M12 4.6a7.4 7.4 0 0 0-6.35 11.16L4.7 19.4l3.72-.93A7.4 7.4 0 1 0 12 4.6z" fill="#fff"/><path transform="translate(7.1 7.1) scale(.41)" fill="#25D366" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>WhatsApp</span></a></nav>
   </footer>
+</div>
+
+<div class="order-bar" id="orderBar" hidden>
+  <div class="order-list" id="orderList" hidden></div>
+  <div class="order-row">
+    <button type="button" class="order-summary" id="orderSummary" aria-expanded="false" aria-controls="orderList"></button>
+    <a class="order-wa" id="orderWa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+  </div>
 </div>
 
 <div class="pd" id="perfumeDetail" role="dialog" aria-modal="true" aria-labelledby="pdName" hidden>
@@ -2409,7 +2472,7 @@ function priceOf(p){ return (p[9] && p[12]) ? p[12] : null; }
 function interestedText(p){
   var price = priceOf(p);
   return price
-    ? "Hi RAHMAN\u00c9, I want to order " + p[0] + " (inspired by " + p[10] + ") \u2014 \u20b9" + price + "."
+    ? "Hi RAHMAN\u00c9, I want to order " + p[0] + " (inspired by " + p[10] + ") \u2014 \u20b9" + price + ". Shipping charges extra \u2014 please tell me the shipping charge."
     : "Hi RAHMAN\u00c9, I want to order " + p[0] + " (inspired by " + p[10] + "). Please tell me the price with additional charges.";
 }
 function interestedLabel(p){
@@ -2422,6 +2485,144 @@ function interestedAria(p){
     ? "Order " + p[0] + " on WhatsApp \u2014 \u20b9" + price
     : "Order " + p[0] + " on WhatsApp \u2014 additional charges may apply";
 }
+
+/* ===== Pick any 4 = FREE shipping (Available Stock only) =====
+   One very small single line above the options: shipping charges
+   extra, pick any 4 and shipping is FREE, with milestone 1-2-3-4
+   ticking as the customer adds perfumes. Adding is a toggle on each
+   Available card / Perfume of the Day / detail page; a compact order
+   bar then follows the customer with the milestone, the total and
+   Order on WhatsApp, which sends the full list, total and shipping
+   extra / FREE. Choose Your Perfume perfumes have no price and are
+   not part of this — they keep their own WhatsApp button. The
+   selection lives only for this visit (nothing is saved). */
+var picked = []; /* indexes into P, in the order added */
+var orderListOpen = false;
+var detailPerfume = null;
+function isPicked(idx){ return picked.indexOf(idx) > -1; }
+function pickedTotal(){
+  return picked.reduce(function(sum, idx){ return sum + (priceOf(P[idx]) || 0); }, 0);
+}
+function inr(n){ return "\u20b9" + n.toLocaleString("en-IN"); }
+function milestoneHTML(){
+  var n = picked.length, html = '<span class="miles" aria-hidden="true">';
+  for(var i = 1; i <= 4; i++){
+    html += '<span class="mile' + (n >= i ? ' done' : '') + '">'
+      + (n >= i ? '\u2713' : i) + '</span>';
+    if(i < 4) html += '<span class="mile-line' + (n > i ? ' done' : '') + '"></span>';
+  }
+  return html + '</span>';
+}
+function shipStatusText(){
+  var n = picked.length;
+  if(n === 0) return 'Shipping extra \u00b7 Pick any 4 \u2014 <b>FREE shipping</b>';
+  if(n >= 4) return '<b>FREE shipping unlocked</b> \u00b7 ' + n + ' picked';
+  var left = 4 - n;
+  return n + ' picked \u00b7 Pick ' + left + ' more \u2014 <b>FREE shipping</b>';
+}
+function shipStatusShort(){
+  var n = picked.length;
+  if(n >= 4) return '<b>FREE shipping</b> \u2713';
+  return n + ' picked \u00b7 ' + (4 - n) + ' more = <b>FREE</b>';
+}
+function orderWhatsAppUrl(){
+  var lines = picked.map(function(idx, i){
+    var p = P[idx];
+    return (i + 1) + ". " + p[0] + " (inspired by " + p[10] + ") \u2014 " + inr(priceOf(p));
+  });
+  var text = "Hi RAHMAN\u00c9, I want to order:\n" + lines.join("\n")
+    + "\nTotal: " + inr(pickedTotal())
+    + (picked.length >= 4
+        ? "\nShipping: FREE (picked " + picked.length + " perfumes)"
+        : "\nShipping charges extra \u2014 please tell me the shipping charge.");
+  return "https://wa.me/919364852049?text=" + encodeURIComponent(text);
+}
+function addButtonHTML(p, idx){
+  var on = isPicked(idx);
+  return '<button type="button" class="add-order" data-add="' + idx + '" aria-pressed="' + on + '"'
+    + ' aria-label="' + (on ? 'Remove ' : 'Add ') + esc(p[0]) + (on ? ' from' : ' to')
+    + ' your order \u2014 ' + inr(priceOf(p)) + '">'
+    + (on ? '\u2713 Added \u2014 tap to remove' : '+ Add to order') + '</button>';
+}
+function updateOrderUI(){
+  var line = document.getElementById("shipLine");
+  if(line) line.innerHTML = '<span class="ship-text">' + shipStatusText() + '</span>' + milestoneHTML();
+  /* keep every Add button for the same perfume in step (list, quiz,
+     Perfume of the Day, cross-search can all show it at once) */
+  var btns = document.querySelectorAll("[data-add]");
+  for(var i = 0; i < btns.length; i++){
+    var idx = parseInt(btns[i].dataset.add, 10), on = isPicked(idx), p = P[idx];
+    if(!p || !priceOf(p)) continue;
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    btns[i].setAttribute("aria-label", (on ? "Remove " : "Add ") + p[0]
+      + (on ? " from" : " to") + " your order \u2014 " + inr(priceOf(p)));
+    btns[i].textContent = on ? "\u2713 Added \u2014 tap to remove" : "+ Add to order";
+    var card = btns[i].closest ? btns[i].closest(".card") : null;
+    if(card) card.classList.toggle("picked", on);
+  }
+  var bar = document.getElementById("orderBar");
+  if(!bar) return;
+  if(!picked.length){
+    bar.hidden = true; orderListOpen = false;
+    document.body.classList.remove("has-order");
+  } else {
+    bar.hidden = false;
+    document.body.classList.add("has-order");
+    var free = picked.length >= 4;
+    document.getElementById("orderSummary").innerHTML =
+      '<span class="os-top">' + milestoneHTML()
+      + '<span class="ship-text">' + shipStatusShort() + '</span></span>'
+      + '<span class="os-sub">Total <b>' + inr(pickedTotal()) + '</b>'
+      + (free ? '' : ' + shipping')
+      + ' \u00b7 ' + (orderListOpen ? 'Hide list \u25b4' : 'View list \u25be') + '</span>';
+    document.getElementById("orderSummary").setAttribute("aria-expanded", orderListOpen ? "true" : "false");
+    var list = document.getElementById("orderList");
+    list.hidden = !orderListOpen;
+    list.innerHTML = picked.map(function(idx){
+      var p = P[idx];
+      return '<div class="order-item"><span class="oi-name"><b>' + esc(p[0]) + '</b> '
+        + '<span class="oi-sub">inspired by ' + esc(p[10]) + '</span></span>'
+        + '<span class="oi-price">' + inr(priceOf(p)) + '</span>'
+        + '<button type="button" class="order-remove" data-remove="' + idx + '"'
+        + ' aria-label="Remove ' + esc(p[0]) + ' from your order">\u00d7</button></div>';
+    }).join("");
+    var wa = document.getElementById("orderWa");
+    wa.href = orderWhatsAppUrl();
+    wa.setAttribute("aria-label", "Order " + picked.length
+      + (picked.length === 1 ? " perfume" : " perfumes") + " on WhatsApp \u2014 total "
+      + inr(pickedTotal()) + (free ? ", FREE shipping" : ", shipping charges extra"));
+  }
+  if(detailPerfume) renderPdFoot(detailPerfume);
+}
+function togglePicked(idx){
+  var at = picked.indexOf(idx);
+  if(at > -1) picked.splice(at, 1); else picked.push(idx);
+  updateOrderUI();
+}
+document.addEventListener("click", function(e){
+  if(!e.target || !e.target.closest) return;
+  var add = e.target.closest("[data-add]");
+  if(add){
+    var inDetail = !!add.closest("#pdFoot");
+    togglePicked(parseInt(add.dataset.add, 10));
+    if(inDetail){
+      var again = document.querySelector("#pdFoot [data-add]");
+      if(again) again.focus({ preventScroll: true });
+    }
+    return;
+  }
+  var rem = e.target.closest("[data-remove]");
+  if(rem){
+    togglePicked(parseInt(rem.dataset.remove, 10));
+    var sum = document.getElementById("orderSummary");
+    if(sum && picked.length) sum.focus({ preventScroll: true });
+    return;
+  }
+  if(e.target.closest("#orderSummary")){
+    orderListOpen = !orderListOpen;
+    updateOrderUI();
+  }
+});
 function cardHTML(p, showCharges){
     var idx = P.indexOf(p);
     var tags = p[2].map(function(id){
@@ -2429,21 +2630,22 @@ function cardHTML(p, showCharges){
     }).join("");
     var bestfor = p[7].filter(function(id){return id!=="goat"}).map(catName).join(" · ");
     var badge = p[7].indexOf("goat")>-1 ? '<span class="badge">★ G.O.A.T</span>' : "";
-    return '<article class="card">'
+    return '<article class="card' + (priceOf(p) && isPicked(idx) ? ' picked' : '') + '">'
       + '<button type="button" class="bottle bottle-btn" data-open="'+idx+'" aria-label="View '+esc(p[0])+' — bottle, notes and accords">'+bottle(p)+'</button>'
       + badge
       + '<h2 class="pname"><button type="button" class="pname-btn" data-open="'+idx+'">'+esc(p[0])+'</button></h2>'
       + '<p class="inspired">inspired by <b>'+esc(p[10])+'</b></p>'
-      + (priceOf(p) ? '<p class="price">\u20b9'+priceOf(p)+'</p>' : '')
+      + (priceOf(p) ? '<p class="price">\u20b9'+priceOf(p)+' <span class="price-ship">+ shipping</span></p>' : '')
       + '<p class="gender-label">'+genderLabel(p)+'</p>'
       + '<div class="tags">'+tags+'</div>'
       + '<p class="bestfor"><b>Best for:</b> '+esc(bestfor)+'</p>'
       + '<p class="preview"><b>Top:</b> '+esc(p[3])+'</p>'
       + (showCharges ? '<p class="card-charges">Note: Additional charges may apply for Choose Your Perfume, depending on the fragrance.</p>' : '')
       + '<button type="button" class="toggle" data-open="'+idx+'"><span>Notes &amp; accords</span><span aria-hidden="true">→</span></button>'
-      + '<a class="interested" data-color="'+p[1]+'" href="https://wa.me/919364852049?text='+encodeURIComponent(interestedText(p))+'" target="_blank" rel="noopener" aria-label="'+esc(interestedAria(p))+'">'
-      +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
-      +   '<span>'+interestedLabel(p)+'</span></a>'
+      + (priceOf(p) ? addButtonHTML(p, idx)
+        : '<a class="interested" data-color="'+p[1]+'" href="https://wa.me/919364852049?text='+encodeURIComponent(interestedText(p))+'" target="_blank" rel="noopener" aria-label="'+esc(interestedAria(p))+'">'
+        +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+        +   '<span>'+interestedLabel(p)+'</span></a>')
       + '</article>';
 }
 
@@ -2810,7 +3012,48 @@ function setupDetailPages(){
   pages.forEach(function(pg){ detailObserver.observe(pg); });
   if(accords) detailObserver.observe(accords);
 }
+
+/* Detail-page footer. Available: Add to order + Order on WhatsApp,
+   with the same small milestone line above them. WhatsApp sends the
+   picked list with total and shipping extra / FREE once this perfume
+   is added (or the perfumes already picked); before anything is
+   picked it orders just this one, shipping extra. Choose Your
+   Perfume keeps its single WhatsApp button. */
+function renderPdFoot(p){
+  var idx = P.indexOf(p), price = priceOf(p);
+  var waSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+  if(!price){
+    document.getElementById("pdFoot").innerHTML =
+      '<a class="pd-wa" data-color="' + p[1] + '" href="https://wa.me/919364852049?text='
+      + encodeURIComponent(interestedText(p))
+      + '" target="_blank" rel="noopener" aria-label="' + esc(interestedAria(p)) + '">'
+      + waSvg + '<span>' + interestedLabel(p) + '</span></a>';
+    return;
+  }
+  var free = picked.length >= 4, href, label, aria;
+  if(picked.length){
+    href = orderWhatsAppUrl();
+    label = "WhatsApp order \u00b7 " + inr(pickedTotal())
+      + (free ? "" : " + shipping");
+    aria = "Order " + picked.length + (picked.length === 1 ? " perfume" : " perfumes")
+      + " on WhatsApp \u2014 total " + inr(pickedTotal())
+      + (free ? ", FREE shipping" : ", shipping charges extra")
+      + (isPicked(idx) ? "" : ". " + p[0] + " is not added yet");
+  } else {
+    href = "https://wa.me/919364852049?text=" + encodeURIComponent(interestedText(p));
+    label = "WhatsApp order \u00b7 " + inr(price) + " + shipping";
+    aria = interestedAria(p) + ", shipping charges extra";
+  }
+  document.getElementById("pdFoot").innerHTML =
+    '<p class="pd-order-line"><span class="ship-text">' + shipStatusText() + '</span>'
+    + milestoneHTML() + '</p>'
+    + '<div class="pd-foot-row">' + addButtonHTML(p, idx)
+    + '<a class="pd-wa" data-color="' + p[1] + '" href="' + href
+    + '" target="_blank" rel="noopener" aria-label="' + esc(aria) + '">'
+    + waSvg + '<span>' + label + '</span></a></div>';
+}
 function renderDetail(p){
+  detailPerfume = p;
   var isGoat = p[7].indexOf("goat") > -1;
   var pills = (isGoat ? '<span class="pd-pill goat">★ G.O.A.T</span>' : "")
     + '<span class="pd-pill">' + genderLabel(p) + '</span>'
@@ -2867,10 +3110,10 @@ function renderDetail(p){
     +       '" alt="RAHMANÉ bottle — ' + esc(p[0]) + ' printed on the label, with its coloured liquid" width="340" height="749" decoding="async" fetchpriority="high">'
     +   '</div>'
     +   '<div>'
-        +     '<p class="pd-eyebrow pd-rise" style="--d:260ms">' + genderLabel(p) + ' · ' + stockTag(p) + '</p>'
+    +     '<p class="pd-eyebrow pd-rise" style="--d:260ms">' + genderLabel(p) + ' · ' + stockTag(p) + '</p>'
     +     '<h2 class="pd-name pd-rise" id="pdName" style="--d:380ms">' + esc(p[0]) + '</h2>'
     +     '<p class="pd-inspired pd-rise" style="--d:500ms">inspired by <b>' + esc(p[10]) + '</b></p>'
-    +     (priceOf(p) ? '<p class="pd-price pd-rise" style="--d:560ms">\u20b9' + priceOf(p) + '</p>' : '')
+    +     (priceOf(p) ? '<p class="pd-price pd-rise" style="--d:560ms">\u20b9' + priceOf(p) + '<span class="pd-ship-note">Shipping charges extra \u00b7 Pick any 4 \u2014 FREE shipping</span></p>' : '')
     +     '<div class="pd-pills pd-rise" style="--d:610ms">' + pills + '</div>'
     +     '<p class="pd-desc pd-rise" style="--d:720ms">' + esc(detailDescription(p)) + '</p>'
     +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> Additional charges may apply for Choose Your Perfume, depending on the fragrance.</p>' : '')
@@ -2896,12 +3139,7 @@ function renderDetail(p){
     + '</div>';
   document.querySelector(".pd-foot").style.setProperty("--d", "900ms");
   setupDetailPages();
-  document.getElementById("pdFoot").innerHTML =
-      '<a class="pd-wa" data-color="' + p[1] + '" href="https://wa.me/919364852049?text='
-    + encodeURIComponent(interestedText(p))
-    + '" target="_blank" rel="noopener" aria-label="' + esc(interestedAria(p)) + '">'
-    + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
-    + '<span>' + interestedLabel(p) + '</span></a>';
+  renderPdFoot(p);
 }
 /* Recently viewed: only perfume names are kept on this device (a few
    hundred bytes, no pictures), so a returning customer can jump
@@ -3600,18 +3838,14 @@ function renderPerfumeOfDay(){
     +   '<p class="potd-eyebrow">' + (isGoat ? "★ G.O.A.T · " : "") + genderLabel(p) + '</p>'
     +   '<h3 class="potd-name"><button type="button" data-open="' + idx + '">' + esc(p[0]) + '</button></h3>'
     +   '<p class="potd-inspired">inspired by <b>' + esc(p[10]) + '</b></p>'
-    +   (priceOf(p) ? '<p class="potd-price">\u20b9' + priceOf(p) + '</p>' : '')
+    +   (priceOf(p) ? '<p class="potd-price">\u20b9' + priceOf(p) + ' <span class="price-ship">+ shipping \u00b7 pick 4 = FREE</span></p>' : '')
     +   '<p class="potd-desc">' + esc(detailDescription(p)) + '</p>'
     + '</div>'
     + '<div class="potd-notes">' + noteRows + '</div>'
     + '<div class="potd-side"><h3>Main accords</h3>' + accordBars
     +   '<p class="potd-best"><b>Best for:</b> ' + esc(bestfor) + '</p>'
     +   '<button type="button" class="potd-detail" data-open="' + idx + '">Notes &amp; accords →</button>'
-    +   '<a class="interested" data-color="' + p[1] + '" href="https://wa.me/919364852049?text='
-    +     encodeURIComponent(interestedText(p))
-    +     '" target="_blank" rel="noopener" aria-label="' + esc(interestedAria(p)) + '">'
-    +     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
-    +     '<span>' + interestedLabel(p) + '</span></a>'
+    +   addButtonHTML(p, idx)
     + '</div></article>';
   bindCards(box, false);
   /* every accord bar fills at the same time (~1.2s) once the card is scrolled to */
@@ -3651,6 +3885,7 @@ if(IS_CYP){
   bindDayCards();
   scheduleReviews();
 }
+updateOrderUI();
 /* ===== Interested shine =====
    Tapping Interested anywhere (front card, Choose Your Perfume card,
    quiz match, quiz WhatsApp button, detail page) makes the bottle
