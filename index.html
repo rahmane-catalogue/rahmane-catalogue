@@ -1699,14 +1699,14 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
     <div id="mainHead">
       <h1>Available perfumes</h1>
       <p class="cyp-count">64 perfumes</p>
-      <p class="trust-line">IFRA compliant<span class="sep" aria-hidden="true">·</span>Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
+      <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
       <p class="sec-sub">One simple list — tap <strong>All</strong> to see every perfume, or tap <strong>G.O.A.T</strong>, <strong>Night</strong>, <strong>Day</strong>, <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> and only those perfumes will show. Tap any perfume for its details, add the ones you love, then order on WhatsApp.</p>
       <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Choose Your Perfume here — 127 more perfumes</a>
     </div>
     <div id="cypHead">
       <h1>Choose Your Perfume</h1>
       <p class="cyp-count">127 new perfumes</p>
-      <p class="trust-line">IFRA compliant<span class="sep" aria-hidden="true">·</span>Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
+      <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
       <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
       <p class="sec-sub">One simple list — tap an option below and only those perfumes will show. Tap any perfume for its details, then WhatsApp to order.</p>
       <a class="back-link" href="?">← Back</a>
@@ -4689,7 +4689,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var ownerLinkAdded = false;
   function addOwnerFooterLink(){
     if(ownerLinkAdded) return;
-    var footer = document.querySelector(".social-row") || document.querySelector("footer");
+    var footer = document.querySelector("header .brand") || document.querySelector("header");
     if(!footer) return;
     ownerLinkAdded = true;
     var link = document.createElement("button");
