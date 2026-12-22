@@ -1694,19 +1694,33 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
 })();
 </script>
 <div class="wrap">
-  <header>
+  <section id="rmHero" style="--rm:#7ec8e3;background:linear-gradient(160deg,#fff, var(--rm));transition:background .8s;padding:34px 20px;text-align:center;font-family:Georgia,serif">
+<div style="letter-spacing:6px;font-size:13px">RAHMANÉ</div>
+<h2 style="font-size:clamp(34px,8vw,64px);margin:10px 0">Luxury not just in name</h2>
+<p style="font-style:italic">Pick a colour. Feel the perfume.</p>
+<img src="assets/rahmane-hero-bottle.jpg" alt="RAHMANÉ perfume bottle" style="width:min(58vw,260px);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.18);transition:transform .6s">
+<div style="margin:18px 0;display:flex;gap:12px;justify-content:center">
+<button aria-label="Sky blue" onclick="rmTheme('#7ec8e3')" style="width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#7ec8e3;cursor:pointer"></button>
+<button aria-label="Soft pink" onclick="rmTheme('#f4b8c9')" style="width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#f4b8c9;cursor:pointer"></button>
+<button aria-label="Amber gold" onclick="rmTheme('#e8b93e')" style="width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#e8b93e;cursor:pointer"></button>
+<button aria-label="Mint" onclick="rmTheme('#a8dcc3')" style="width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#a8dcc3;cursor:pointer"></button>
+</div>
+<button onclick="document.querySelector('header').scrollIntoView({behavior:'smooth'})" style="padding:14px 28px;border-radius:999px;border:0;background:#111;color:#fff;cursor:pointer">Browse Perfumes ↓</button>
+<script>function rmTheme(c){document.getElementById('rmHero').style.setProperty('--rm',c)}</script>
+</section>
+<header>
     <div class="brand">RAHMANÉ</div>
     <div id="mainHead">
       <h1>Available perfumes</h1>
       <p class="cyp-count">64 perfumes</p>
-      <p class="trust-line">IFRA compliant<span class="sep" aria-hidden="true">·</span>Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
+      <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
       <p class="sec-sub">One simple list — tap <strong>All</strong> to see every perfume, or tap <strong>G.O.A.T</strong>, <strong>Night</strong>, <strong>Day</strong>, <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> and only those perfumes will show. Tap any perfume for its details, add the ones you love, then order on WhatsApp.</p>
       <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Choose Your Perfume here — 127 more perfumes</a>
     </div>
     <div id="cypHead">
       <h1>Choose Your Perfume</h1>
       <p class="cyp-count">127 new perfumes</p>
-      <p class="trust-line">IFRA compliant<span class="sep" aria-hidden="true">·</span>Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
+      <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
       <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
       <p class="sec-sub">One simple list — tap an option below and only those perfumes will show. Tap any perfume for its details, then WhatsApp to order.</p>
       <a class="back-link" href="?">← Back</a>
