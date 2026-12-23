@@ -1707,7 +1707,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <h1>Choose Your Perfume</h1>
       <p class="cyp-count">127 new perfumes</p>
       <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
-      <p class="cyp-note"><strong>Note:</strong> Additional charges may apply for choosing a perfume from this list, depending on the fragrance.</p>
+      <p class="cyp-note"><strong>Note:</strong> ₹799 + shipping · Made on order, max 7 extra days for choosing a perfume from this list, depending on the fragrance.</p>
       <p class="sec-sub">One simple list — tap an option below and only those perfumes will show. Tap any perfume for its details, then WhatsApp to order.</p>
       <a class="back-link" href="?">← Back</a>
     </div>
@@ -1717,7 +1717,7 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
         <span>Install RAHMANÉ App<span class="install-sub">Add to your home screen — opens like an app</span></span>
       </button>
     </div>
-  </header>
+  </header><div style="max-width:1100px;margin:14px auto;padding:14px 18px;background:#111;color:#fff;border-radius:16px;text-align:center;line-height:1.6"><b>30 ml · 33% Extrait · Macerated 7–21 days</b><br>All India delivery · Shipping by location, confirmed on WhatsApp before payment · Free shipping on 4+ bottles from same list · UPI / Prepaid only<br><span style="opacity:.85">Longevity depends on weather, cloth type and skin type — varies person to person. On clothes, fragrance usually stays longer.</span></div>
 
   <section class="recent" id="recentViewed" aria-label="Recently viewed perfumes" hidden>
     <div class="recent-head">
@@ -2427,8 +2427,8 @@ function crossSectionHTML(cross, isCypView, matchedCount){
         ? "Also matching your search — found in Available Stock."
         : "Not in Choose Your Perfume — found in Available Stock.")
     : (matchedCount
-        ? "Also matching your search — found in Choose Your Perfume. Note: Additional charges may apply, depending on the fragrance."
-        : "Not in Available Stock — found in Choose Your Perfume. Note: Additional charges may apply, depending on the fragrance.");
+        ? "Also matching your search — found in Choose Your Perfume. Note: ₹799 + shipping · Made on order, max 7 extra days, depending on the fragrance."
+        : "Not in Available Stock — found in Choose Your Perfume. Note: ₹799 + shipping · Made on order, max 7 extra days, depending on the fragrance.");
   return '<section class="cross-results" aria-label="' + title + ' — also matching your search">'
     + '<div class="cross-head"><h2>' + title + '</h2>'
     + '<span class="cross-count">' + cross.length
@@ -2483,7 +2483,7 @@ function interestedAria(p){
   var price = priceOf(p);
   return price
     ? "Order " + p[0] + " on WhatsApp \u2014 \u20b9" + price
-    : "Order " + p[0] + " on WhatsApp \u2014 additional charges may apply";
+    : "Order " + p[0] + " on WhatsApp \u2014 ₹799 + shipping · made on order";
 }
 
 /* ===== Pick any 4 = FREE shipping (Available Stock only) =====
@@ -2640,7 +2640,7 @@ function cardHTML(p, showCharges){
       + '<div class="tags">'+tags+'</div>'
       + '<p class="bestfor"><b>Best for:</b> '+esc(bestfor)+'</p>'
       + '<p class="preview"><b>Top:</b> '+esc(p[3])+'</p>'
-      + (showCharges ? '<p class="card-charges">Note: Additional charges may apply for Choose Your Perfume, depending on the fragrance.</p>' : '')
+      + (showCharges ? '<p class="card-charges">Note: ₹799 + shipping · Made on order, max 7 extra days for Choose Your Perfume, depending on the fragrance.</p>' : '')
       + '<button type="button" class="toggle" data-open="'+idx+'"><span>Notes &amp; accords</span><span aria-hidden="true">→</span></button>'
       + (priceOf(p) ? addButtonHTML(p, idx)
         : '<a class="interested" data-color="'+p[1]+'" href="https://wa.me/919364852049?text='+encodeURIComponent(interestedText(p))+'" target="_blank" rel="noopener" aria-label="'+esc(interestedAria(p))+'">'
@@ -3116,7 +3116,7 @@ function renderDetail(p){
     +     (priceOf(p) ? '<p class="pd-price pd-rise" style="--d:560ms">\u20b9' + priceOf(p) + '<span class="pd-ship-note">Shipping charges extra \u00b7 Pick any 4 \u2014 FREE shipping</span></p>' : '')
     +     '<div class="pd-pills pd-rise" style="--d:610ms">' + pills + '</div>'
     +     '<p class="pd-desc pd-rise" style="--d:720ms">' + esc(detailDescription(p)) + '</p>'
-    +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> Additional charges may apply for Choose Your Perfume, depending on the fragrance.</p>' : '')
+    +     (!p[9] ? '<p class="pd-charges pd-rise" style="--d:820ms"><strong>Note:</strong> ₹799 + shipping · Made on order, max 7 extra days for Choose Your Perfume, depending on the fragrance.</p>' : '')
     +   '</div>'
     + '</div>'
     + '<p class="pd-scroll-hint pd-rise" style="--d:950ms">Swipe / scroll down for notes <span aria-hidden="true">↓</span></p></div>'
@@ -3724,7 +3724,7 @@ function showQuizMatches(){
   var hasCypPick = quizPicks.some(function(p){ return !p[9]; });
   results.innerHTML = '<h3 id="quizResultsHeading" tabindex="-1">Your matches</h3>'
     + '<p class="quiz-summary">' + summary + '</p>'
-    + (hasCypPick ? '<p class="quiz-charges"><strong>Note:</strong> Additional charges may apply for some of these perfumes, depending on the fragrance.</p>' : '')
+    + (hasCypPick ? '<p class="quiz-charges"><strong>Note:</strong> ₹799 + shipping · Made on order, max 7 extra days for some of these perfumes, depending on the fragrance.</p>' : '')
     + '<div class="quiz-grid">'
     + quizPicks.map(function(p){ return cardHTML(p, !p[9]); }).join("")
     + '</div>'
@@ -4702,7 +4702,7 @@ if(hashPerfume) openDetail(hashPerfume, null, false);
   var justActivated = false;
   addOwnerFooterLink();
 
-  addOwnerFooterLink();
+  if(isOwnerDevice()) addOwnerFooterLink();
   /* Opening choice — owner phone only */
   var choice = $("ownerChoice");
   function showChoice(){
