@@ -1701,11 +1701,11 @@ if(/[?&]view=cyp(&|$)/.test(window.location.search))document.documentElement.cla
       <p class="cyp-count">64 perfumes</p>
       <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
       <p class="sec-sub">One simple list — tap <strong>All</strong> to see every perfume, or tap <strong>G.O.A.T</strong>, <strong>Night</strong>, <strong>Day</strong>, <strong>Sweet</strong>, <strong>Floral</strong>, <strong>Fresh</strong>, <strong>Oud</strong> or <strong>Musk</strong> and only those perfumes will show. Tap any perfume for its details, add the ones you love, then order on WhatsApp.</p>
-      <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Choose Your Perfume here — 127 more perfumes</a>
+      <a class="visit-cyp" href="?view=cyp" target="_blank" rel="noopener">Choose Your Perfume here — 127 perfumes made on order</a>
     </div>
     <div id="cypHead">
       <h1>Choose Your Perfume</h1>
-      <p class="cyp-count">127 new perfumes</p>
+      <p class="cyp-count">127 perfumes made on order</p>
       <p class="trust-line">Macerated 7–21 days<span class="sep" aria-hidden="true">·</span><span class="trust-stock">64</span> in stock</p>
       <p class="cyp-note"><strong>Note:</strong> ₹799 + shipping · Made on order, max 7 extra days for choosing a perfume from this list, depending on the fragrance.</p>
       <p class="sec-sub">One simple list — tap an option below and only those perfumes will show. Tap any perfume for its details, then WhatsApp to order.</p>
@@ -2226,7 +2226,7 @@ function genderFilterDesc(filter){
 }
 /* Front page: the 64 perfumes Abdul already has (incl. MARACUJA and
    NOMAD ROSE, moved from Choose Your Perfume). Choose Your Perfume:
-   only the 127 new perfumes. Split by owned flag (p[9]). */
+   only the 127 perfumes made on order. Split by owned flag (p[9]). */
 var FRONT = P.filter(function(p){ return p[9]; });
 var CYP_LIST = P.filter(function(p){ return !p[9]; });
 /* Counts on the gender chips, computed with the same genderMatches rule
