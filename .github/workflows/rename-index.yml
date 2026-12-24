@@ -1,0 +1,23 @@
+name: Rename index
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Move uploaded file to index.html
+        run: |
+          git config user.name 'rahmane-catalogue'
+          git config user.email 'rahmane-catalogue@users.noreply.github.com'
+          mv -f rahmane-horizonx-preview.html index.html
+          git add -A index.html rahmane-horizonx-preview.html
+          git commit -m 'Search redirect to made on order'
+          git push origin main
