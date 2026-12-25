@@ -18,14 +18,13 @@
 </style>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--ink:#111;--grey:#6b6b6b;--line:#e7e7e7;--gold:#a88135;--liquid:#fff;--page-ink:#111;--page-grey:#6b6b6b;--page-line:#e7e7e7;--navbg:rgba(255,255,255,.86)}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{font-family:Manrope,system-ui,sans-serif;background:#fff;color:var(--page-ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));transition:color .45s ease}
-/* liquid colour flood, only inside the Featured Perfumes
-   showcase: two layers cross-fade so that section smoothly becomes
-   the arrived bottle's liquid colour. The rest of the page stays
-   normal white. Text colours are scoped to the showcase too. */
-.week-showcase{--page-ink:#161616;--page-grey:rgba(22,22,22,.72);--page-line:rgba(22,22,22,.22);position:relative;isolation:isolate;overflow:hidden;border-radius:36px;margin-top:26px;padding:24px clamp(10px,3vw,36px) 26px;color:var(--page-ink);transition:color .45s ease}
+:root{--ink:#0a0a0a;--grey:#5f5a52;--line:#e6d9b8;--gold:#9a7414;--gold-bright:#d4af37;--gold-soft:#f7efdb;--liquid:#fff;--page-ink:#0a0a0a;--page-grey:#5f5a52;--page-line:#e6d9b8;--navbg:rgba(255,255,255,.92)}
+html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
+body{font-family:Manrope,system-ui,sans-serif;background:#fff;color:var(--page-ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));transition:color .45s ease}
+/* Featured Perfumes showcase: white page, black text; only inside
+   this section the ground floods with the bottle's liquid colour.
+   Two layers cross-fade on dissolve. */
+.week-showcase{--page-ink:#0a0a0a;--page-grey:rgba(10,10,10,.68);--page-line:#e0cd96;border:1px solid var(--line);position:relative;isolation:isolate;overflow:hidden;border-radius:36px;margin-top:26px;padding:24px clamp(10px,3vw,36px) 26px;color:var(--page-ink);transition:color .45s ease}
 .week-showcase .week-pill{margin-top:0}
 .bg-flood{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .bg-flood.on{opacity:1}
@@ -33,29 +32,31 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
 /* nav */
-nav{position:sticky;top:0;z-index:50;background:var(--navbg);backdrop-filter:blur(14px);transition:background-color .45s ease,color .45s ease}
+nav{position:sticky;top:0;z-index:50;background:var(--navbg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transition:background-color .45s ease,color .45s ease}
 .navin{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;padding-bottom:16px}
 .wordmark{font-family:"Cormorant Garamond",serif;font-size:27px;font-weight:600;letter-spacing:.34em;white-space:nowrap}
-.wordmark small{display:block;font-family:Manrope;font-size:9.5px;letter-spacing:.22em;color:var(--page-grey);font-weight:700;margin-top:-3px;transition:color .45s ease}
+.wordmark small{display:block;font-family:Manrope;font-size:9.5px;letter-spacing:.22em;color:var(--grey);font-weight:700;margin-top:-3px;transition:color .45s ease}
 nav .btn.small{white-space:nowrap;background:var(--page-ink);color:var(--liquid);transition:background-color .45s ease,color .45s ease,transform .25s,box-shadow .25s}
 .navpill{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:5px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.05)}
-.navpill a{padding:9px 18px;border-radius:999px;font-size:14.5px;font-weight:600;color:#333;min-height:38px;display:inline-flex;align-items:center}
-.navpill a:hover{background:#f3f3f3}
-.btn{display:inline-flex;align-items:center;gap:8px;background:#111;color:#fff;border:0;border-radius:999px;padding:15px 30px;font-weight:700;font-size:15.5px;min-height:50px;transition:transform .25s,box-shadow .25s;box-shadow:0 10px 26px rgba(0,0,0,.16)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.2)}
+.navpill a{padding:9px 18px;border-radius:999px;font-size:14.5px;font-weight:600;color:#0a0a0a;min-height:38px;display:inline-flex;align-items:center}
+.navpill a:hover{background:var(--gold-soft)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#0a0a0a;color:#fff;border:0;border-radius:999px;padding:15px 30px;font-weight:700;font-size:15.5px;min-height:50px;transition:transform .25s,box-shadow .25s,background-color .25s,color .25s;box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.btn:hover{transform:translateY(-2px);background:var(--gold-bright);color:#0a0a0a;box-shadow:0 16px 34px rgba(154,116,20,.35)}
+.btn:hover .wa-phone{fill:var(--gold-bright)}
 .btn.small{padding:11px 22px;min-height:44px;font-size:14.5px}
 /* WhatsApp icon on order buttons, so customers recognise them at a glance */
 .wa-ico{width:19px;height:19px;flex:none}
-.wa-phone{fill:#111}
-.band .wa-phone,footer .wa-phone{fill:#fff}
+.wa-phone{fill:#0a0a0a}
+.band .wa-phone{fill:var(--gold-bright)}
+footer .wa-phone{fill:#0a0a0a}
 footer .links a{gap:8px}
 /* hero */
 .hero{text-align:center;padding-top:clamp(28px,5vw,56px);padding-bottom:6px}
-.hero .kick{font-size:13px;font-weight:800;letter-spacing:.28em;color:var(--page-grey);transition:color .45s ease}
+.hero .kick{font-size:13px;font-weight:800;letter-spacing:.28em;color:var(--grey);transition:color .45s ease}
 h1{font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:14px auto 6px;max-width:980px}
-h1 em{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;letter-spacing:-.01em}
+h1 em{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;letter-spacing:-.01em;color:#0a0a0a}
 .week-pill{color:#111;display:inline-flex;align-items:center;gap:9px;margin-top:34px;border:1px solid var(--line);border-radius:999px;padding:9px 20px;font-size:12.5px;font-weight:800;letter-spacing:.24em;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.05)}
-.week-pill i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1.8s ease-in-out infinite}
+.week-pill i{width:8px;height:8px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 0 3px var(--gold-soft);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.55}}
 /* dissolve stage: one whole bottle melts into the next — soft blur,
    gentle scale — while the showcase colour floods to the new
@@ -105,16 +106,17 @@ h1 em{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;l
 .slide-now .nm i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px var(--page-line);transition:background .5s}
 .slide-now .sub{color:var(--page-grey);font-size:14.5px;font-weight:600;margin-top:3px;transition:color .45s ease}
 .slide-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
-.slide-arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--page-line);background:rgba(255,255,255,.16);color:var(--page-ink);font-size:19px;font-weight:800;display:grid;place-items:center;transition:background-color .3s,color .45s ease,border-color .45s ease}
-.slide-arrow:hover{background:rgba(255,255,255,.34)}
+.slide-arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--page-line);background:rgba(255,255,255,.14);color:var(--page-ink);font-size:19px;font-weight:800;display:grid;place-items:center;transition:background-color .3s,color .45s ease,border-color .45s ease}
+.slide-arrow:hover{background:rgba(255,255,255,.30)}
 .slide-dots{display:flex;gap:9px;align-items:center}
 .slide-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--page-ink);opacity:.32;transition:opacity .35s,transform .35s}
-.slide-dots button.on{opacity:1;transform:scale(1.35)}
+.slide-dots button.on{opacity:1;transform:scale(1.35);background:var(--gold-bright)}
 .slide-hint{text-align:center;color:var(--page-grey);font-size:12.5px;font-weight:700;letter-spacing:.14em;margin-top:12px;transition:color .45s ease}
 .hero-sub{max-width:640px;margin:24px auto 0;color:var(--page-grey);font-size:17px;line-height:1.65;font-weight:500;transition:color .45s ease}
 .hero-cta .btn{background:var(--page-ink);color:var(--liquid);transition:background-color .45s ease,color .45s ease,transform .25s,box-shadow .25s}
 .hero-cta{display:flex;gap:10px 24px;justify-content:center;align-items:center;margin-top:22px;flex-wrap:wrap}
-.textlink{font-weight:800;font-size:15.5px;padding:12px 4px;min-height:44px;display:inline-flex;align-items:center}
+.textlink{font-weight:800;font-size:15.5px;padding:12px 4px;min-height:44px;display:inline-flex;align-items:center;color:#0a0a0a;border-bottom:2px solid var(--gold-bright);transition:color .2s}
+.textlink:hover{color:var(--gold)}
 .facts{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:30px auto 0;max-width:1020px}
 .facts div{color:#111;border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.04)}
 .facts b{color:var(--gold)}
@@ -131,19 +133,20 @@ html.js body.page-open .hero,html.js body.page-open #catalogue,html.js body.page
 @keyframes pageIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #why,#made{padding-top:clamp(24px,4vw,46px);padding-bottom:clamp(48px,7vw,88px)}
 .page-back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:#111;border-radius:999px;padding:11px 22px;font-weight:800;font-size:15px;min-height:46px;margin-bottom:24px;box-shadow:0 6px 20px rgba(0,0,0,.05);transition:transform .25s,box-shadow .25s}
-.page-back:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.1)}
+.page-back:hover{transform:translateY(-2px);border-color:var(--gold-bright);background:var(--gold-soft);box-shadow:0 12px 28px rgba(154,116,20,.16)}
 .page-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:32px}
 .page-foot .page-back{margin-bottom:0}
-.navpill a.on{background:#111;color:#fff}
-h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-height:1.05}
+.navpill a.on{background:#0a0a0a;color:#fff}
+h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-height:1.05;color:#0a0a0a}
 .lede{color:var(--page-grey);transition:color .45s ease;font-size:16.5px;line-height:1.65;margin-top:12px;max-width:640px;font-weight:500}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0 26px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{color:#111;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 19px;font-weight:700;font-size:14px;min-height:42px;transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .12s ease}
+.filters button:hover{border-color:var(--gold-bright);background:var(--gold-soft)}
 .filters button:active{transform:scale(.96)}
-.filters button.on{background:#111;color:#fff;border-color:#111}
+.filters button.on{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
 .search{color:#111;background:#fff;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:0 20px;min-height:46px;font:inherit;font-size:15px;width:min(300px,100%);outline:none}
-.search:focus{border-color:#111}
+.search:focus{border-color:var(--gold-bright);box-shadow:0 0 0 3px var(--gold-soft)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 /* cards are built once and only shown/hidden when a category is
    tapped, so MUSK / G.O.A.T / SWEET / FLORAL switch instantly with
@@ -151,20 +154,20 @@ h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-h
    skip layout and paint until they are near the screen. */
 .card{position:relative;color:#111;border:1px solid var(--line);border-radius:28px;overflow:hidden;background:#fff;text-align:left;padding:0;transition:box-shadow .3s;content-visibility:auto;contain-intrinsic-size:auto 415px}
 .card.hide{display:none}
-@media(hover:hover) and (pointer:fine){.card:hover{box-shadow:0 26px 50px rgba(0,0,0,.13);will-change:transform}}
+@media(hover:hover) and (pointer:fine){.card:hover{border-color:var(--gold-bright);box-shadow:0 26px 50px rgba(154,116,20,.18);will-change:transform}}
 .card .stage{position:relative;padding-top:54px;display:grid;place-items:end center;overflow:hidden}
 .card .disc{position:absolute;left:50%;transform:translateX(-50%);width:72%;aspect-ratio:1;border-radius:50%;bottom:9%;opacity:.9}
 .card img{position:relative;transform:translateX(3.6%);height:clamp(190px,19vw,258px);width:auto;aspect-ratio:440/902;max-width:72%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(0,0,0,.22))}
-.card .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.92);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.1em}
+.card .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.94);border:1px solid var(--line);color:#0a0a0a;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.1em}
 .card .meta{padding:18px 20px 20px}
 .card h3{font-size:17px;letter-spacing:.04em;font-weight:800}
 .card .insp{color:var(--grey);font-size:13.5px;margin-top:3px;font-weight:600}
 .card .row{display:flex;justify-content:space-between;align-items:center;margin-top:13px}
 .card .price{font-size:17px;font-weight:800}
 .card .price small{color:var(--grey);font-weight:600;font-size:12px}
-.card .dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.card .dot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3e2ae,var(--gold-bright) 60%,var(--gold));border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .empty{grid-column:1/-1;text-align:center;color:var(--grey);padding:50px 0;font-weight:600}
-.empty a{color:#111;text-decoration:underline;text-underline-offset:3px}
+.empty a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 /* search found nothing in the 64, but the perfume is in the 126
    made-on-order list (e.g. Eros): show it clearly and send the
    customer straight to it instead of a dead-end "no result". */
@@ -173,15 +176,15 @@ h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-h
 #gridEmpty h3{font-size:23px;font-weight:800;margin-top:10px;line-height:1.3}
 #gridEmpty .made-sub{color:var(--grey);font-weight:600;line-height:1.65;margin:10px auto 0;max-width:560px}
 .made-matches{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
-.made-match{border:1px solid var(--line);background:#fafafa;color:#111;border-radius:999px;padding:12px 20px;font-weight:800;font-size:14.5px;min-height:46px;transition:border-color .16s ease,transform .12s ease}
+.made-match{border:1px solid var(--line);background:#fff;color:#0a0a0a;border-radius:999px;padding:12px 20px;font-weight:800;font-size:14.5px;min-height:46px;transition:border-color .16s ease,transform .12s ease}
 .made-match small{color:var(--grey);font-weight:600}
-.made-match:hover{border-color:#111}
+.made-match:hover{border-color:var(--gold-bright);background:var(--gold-soft)}
 .made-match:active{transform:scale(.97)}
 #gridEmpty .btn{margin-top:22px}
-#madeHint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#111;color:#fff;border-radius:22px;padding:14px 18px;margin:-8px 0 20px;font-weight:700;font-size:14.5px;line-height:1.5}
+#madeHint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#0a0a0a;color:#fff;border:1px solid rgba(212,175,55,.5);border-radius:22px;padding:14px 18px;margin:-8px 0 20px;font-weight:700;font-size:14.5px;line-height:1.5}
 #madeHint[hidden]{display:none}
-#madeHint .made-hint-names{font-weight:600;color:rgba(255,255,255,.78)}
-#madeHint button{margin-left:auto;background:#fff;color:#111;border:0;border-radius:999px;padding:10px 20px;font-weight:800;font-size:14px;min-height:42px;white-space:nowrap}
+#madeHint .made-hint-names{font-weight:600;color:var(--gold-bright)}
+#madeHint button{margin-left:auto;background:var(--gold-bright);color:#0a0a0a;border:0;border-radius:999px;padding:10px 20px;font-weight:800;font-size:14px;min-height:42px;white-space:nowrap}
 .card.flash{box-shadow:0 0 0 3px var(--gold),0 26px 50px rgba(0,0,0,.18)}
 /* why */
 .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
@@ -193,41 +196,43 @@ h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-h
 .why-card h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .why-card p{color:var(--grey);line-height:1.65;margin-top:9px;font-size:15px;font-weight:500}
 .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.steps span{background:#f5f2ec;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800}
+.steps span{background:var(--gold-soft);color:#0a0a0a;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800}
 /* 33% explained */
 .conc-visual{width:min(84%,320px);text-align:center;color:#111}
 .conc-top{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left}
 .conc-top .big{line-height:1}
 .conc-eq{font-size:15px;line-height:1.35;font-weight:800;white-space:nowrap}
 .conc-bar{display:flex;gap:6px;margin-top:20px}
-.conc-bar i{flex:1;height:30px;border-radius:9px;background:rgba(255,255,255,.55);border:1.5px solid rgba(120,85,20,.35)}
-.conc-bar i.oil{background:linear-gradient(135deg,#d99a2b,#9a5b08);border-color:#9a5b08;box-shadow:0 8px 18px rgba(154,91,8,.35)}
-.conc-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:800;color:#6b5316}
-.conc-note{margin-top:14px;display:inline-block;background:#111;color:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:800}
+.conc-bar i{flex:1;height:30px;border-radius:9px;background:#fff;border:1.5px solid var(--line)}
+.conc-bar i.oil{background:linear-gradient(135deg,var(--gold-bright),var(--gold));border-color:var(--gold);box-shadow:0 8px 18px rgba(154,116,20,.35)}
+.conc-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:800;color:var(--gold)}
+.conc-note{margin-top:14px;display:inline-block;background:#0a0a0a;color:var(--gold-bright);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:800}
 .conc-card{display:flex;flex-direction:column}
 .conc-card .visual{flex:1;height:auto;min-height:340px;padding:30px 18px}
 /* maceration: real glass photo — tall amber perfume-oil bottles, glass funnel, bottling.
    The photo is pinned to fill the whole visual area (never a blank
    white box), on a warm backdrop matching the photo while it loads. */
-.why-card .visual.maceration-visual{background:#f1e3cb}
+.why-card .visual.maceration-visual{background:var(--gold-soft)}
 .why-card .visual img.maceration-photo{position:absolute;inset:0;transform:none;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 42%;filter:none;display:block}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
 .compare>div{border-radius:28px;padding:26px;border:1px solid var(--line)}
-.compare .them{background:#fafafa;color:#555}
-.compare .us{background:#111;color:#fff}
+.compare .them{background:#fff;color:#4a463f}
+.compare .us{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
 .compare h3{font-size:18px;font-weight:800;margin-bottom:14px}
 .compare li{list-style:none;padding:7px 0;font-weight:600;font-size:15px}
-.compare .them li::before{content:"✗  ";color:#c0392b;font-weight:800}
-.compare .us li::before{content:"✓  ";color:#7dd87d;font-weight:800}
+.compare .them li::before{content:"✗  ";color:#a39a86;font-weight:800}
+.compare .us li::before{content:"✓  ";color:var(--gold-bright);font-weight:800}
 .longevity{color:#111;background:#fff;margin-top:20px;border:1px solid var(--line);border-radius:28px;padding:24px 28px;font-size:16px;line-height:1.7;font-weight:600}
 .longevity span{color:var(--grey);font-weight:500}
 /* made on order */
 .band{background:#0a0a0a;color:#fff;border-radius:36px;padding:clamp(28px,4.5vw,48px);display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center;overflow:hidden;position:relative}
 .band h2{color:#fff}
-.band p{color:#c9c9c9;line-height:1.6;margin-top:12px;font-size:16px;max-width:560px}
-.band .price-big{font-size:clamp(42px,5vw,60px);font-weight:800;letter-spacing:-.03em;margin-top:14px}
-.band .price-big small{font-size:16px;color:#c9c9c9;font-weight:600;letter-spacing:0}
-.band .btn{background:#fff;color:#111;margin-top:18px}
+.band p{color:rgba(255,255,255,.8);line-height:1.6;margin-top:12px;font-size:16px;max-width:560px}
+.band .price-big{font-size:clamp(42px,5vw,60px);font-weight:800;letter-spacing:-.03em;margin-top:14px;color:var(--gold-bright)}
+.band .price-big small{font-size:16px;color:rgba(255,255,255,.75);font-weight:600;letter-spacing:0}
+.band .btn{background:var(--gold-bright);color:#0a0a0a;margin-top:18px}
+.band .btn:hover{background:#fff;color:#0a0a0a}
+.band .btn:hover .wa-phone{fill:#fff}
 .band img{transform:translateX(3.9%);height:min(320px,55vw);width:auto;max-width:100%;object-fit:contain;justify-self:center;filter:drop-shadow(0 26px 30px rgba(0,0,0,.55))}
 
 /* choose your perfume: all 126 made-on-order perfumes, listed on
@@ -263,32 +268,35 @@ h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-h
    posted here appears instantly in the list, no waiting for
    approval, and can be sent to RAHMANÉ on WhatsApp. */
 #reviews{padding-top:clamp(40px,6vw,60px)}
+/* when jumping straight to the reviews, every made-on-order card
+   lays out at its real height first (see reviewsY) */
+#made.full-layout .card{content-visibility:visible}
 .reviews-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px;margin-top:26px;align-items:start}
 .review-form{color:#111;background:#fff;border:1px solid var(--line);border-radius:28px;padding:24px}
 .review-form h3{font-size:20px;font-weight:800}
 .review-form .sub{color:var(--grey);font-size:14.5px;line-height:1.6;margin-top:6px;font-weight:500}
 .review-form label{display:block;font-size:13px;font-weight:800;margin:16px 0 7px}
 .review-form input,.review-form textarea{width:100%;border:1px solid var(--line);border-radius:16px;padding:13px 16px;font:inherit;font-size:15px;color:#111;background:#fff;outline:none;resize:vertical}
-.review-form input:focus,.review-form textarea:focus{border-color:#111}
+.review-form input:focus,.review-form textarea:focus{border-color:var(--gold-bright);box-shadow:0 0 0 3px var(--gold-soft)}
 .star-row{display:flex;gap:6px}
-.star-row button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:#d8d8d8;transition:color .15s,border-color .15s,transform .12s}
+.star-row button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:#ddd2b4;transition:color .15s,border-color .15s,transform .12s}
 .star-row button:active{transform:scale(.94)}
-.star-row button.on{color:#c08a12;border-color:#e3cf9a;background:#fdf8ec}
+.star-row button.on{color:var(--gold);border-color:var(--gold-bright);background:var(--gold-soft)}
 .review-form .btn{width:100%;justify-content:center;margin-top:22px}
 .review-msg{font-size:14px;font-weight:700;line-height:1.55;margin-top:14px;display:none}
 .review-msg.show{display:block}
-.review-msg.err{color:#b42318}
-.review-msg.ok{color:#1c6b34}
-.review-send{display:none;margin-top:12px;text-align:center;font-weight:800;font-size:15px;padding:13px 18px;border:1.5px solid #111;border-radius:999px;min-height:48px}
-.review-send.show{display:block;background:#111;color:#fff}
+.review-msg.err{color:#0a0a0a;text-decoration:underline;text-decoration-color:var(--gold-bright);text-underline-offset:3px}
+.review-msg.ok{color:var(--gold)}
+.review-send{display:none;margin-top:12px;text-align:center;font-weight:800;font-size:15px;padding:13px 18px;border:1.5px solid #0a0a0a;border-radius:999px;min-height:48px}
+.review-send.show{display:block;background:#0a0a0a;color:var(--gold-bright)}
 .reviews-list{display:grid;gap:16px}
 .reviews-empty{color:#111;border:1px solid var(--line);border-radius:28px;padding:34px 26px;text-align:center}
-.reviews-empty .stars{color:#c08a12;font-size:24px;letter-spacing:5px}
+.reviews-empty .stars{color:var(--gold-bright);font-size:24px;letter-spacing:5px}
 .reviews-empty h3{font-size:20px;font-weight:800;margin-top:12px}
 .reviews-empty p{color:var(--grey);line-height:1.65;margin-top:8px;font-size:15px;font-weight:500}
 .review-card{color:#111;background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px 24px;animation:pageIn .34s cubic-bezier(.22,1,.36,1) both}
-.review-card .stars{color:#c08a12;font-size:18px;letter-spacing:3px}
-.review-card .stars .off{color:#ddd}
+.review-card .stars{color:var(--gold);font-size:18px;letter-spacing:3px}
+.review-card .stars .off{color:#e6d9b8}
 .review-card p{line-height:1.7;margin-top:10px;font-size:15.5px;font-weight:500;overflow-wrap:anywhere}
 .review-card .who{margin-top:14px;font-weight:800;font-size:14.5px}
 .review-card .who span{color:var(--grey);font-weight:600}
@@ -296,15 +304,16 @@ h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;font-weight:800;line-h
 /* order steps */
 .order-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
 .order-card{color:#111;background:#fff;border:1px solid var(--line);border-radius:28px;padding:26px}
-.order-card .num{width:44px;height:44px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+.order-card .num{width:44px;height:44px;border-radius:50%;background:#0a0a0a;color:var(--gold-bright);display:grid;place-items:center;font-weight:800;font-size:17px}
 .order-card h3{margin-top:18px;font-size:19px;font-weight:800}
 .order-card p{color:var(--grey);line-height:1.65;margin-top:8px;font-size:15px;font-weight:500}
-footer{margin-top:clamp(52px,7vw,88px);border-top:1px solid var(--page-line);transition:border-color .45s ease;padding:42px 0 calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
+footer{margin-top:clamp(52px,7vw,88px);background:#0a0a0a;color:#fff;border-top:2px solid var(--gold-bright);padding:42px 0 calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
 footer .wordmark{font-size:32px}
-footer .tag{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;color:var(--page-grey);transition:color .45s ease;margin-top:4px}
+footer .tag{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;color:var(--gold-bright);margin-top:4px}
 footer .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:24px}
-footer .links a{border:1px solid var(--page-line);transition:border-color .45s ease;border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
-footer .fine{color:var(--page-grey);transition:color .45s ease;font-size:12.5px;line-height:1.7;max-width:760px;margin:28px auto 0}
+footer .links a{border:1px solid rgba(192,138,46,.55);color:#fff;transition:border-color .25s,color .25s,background-color .25s;border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+footer .links a:hover{border-color:var(--gold-bright);color:var(--gold-bright)}
+footer .fine{color:rgba(255,255,255,.65);font-size:12.5px;line-height:1.7;max-width:760px;margin:28px auto 0}
 /* dialog */
 dialog{color:#111;border:0;border-radius:30px;padding:0;max-width:min(880px,94vw);width:100%;box-shadow:0 40px 90px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(6px)}
@@ -313,7 +322,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(6px)}
 .dlg .disc{position:absolute;left:50%;transform:translateX(-50%);width:78%;aspect-ratio:1;border-radius:50%;bottom:8%}
 .dlg .stage img{position:relative;transform:translateX(3.6%);height:400px;width:auto;max-width:92%;object-fit:contain;filter:drop-shadow(0 20px 22px rgba(0,0,0,.25))}
 .dlg .info{padding:34px 36px 36px;position:relative}
-.dlg .close{position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px}
+.dlg .close{position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#0a0a0a;font-size:17px}
+.dlg .close:hover{border-color:var(--gold-bright);background:var(--gold-soft)}
 .dlg h3{font-size:30px;font-weight:800;letter-spacing:.02em;padding-right:44px}
 .dlg .insp{color:var(--grey);font-weight:600;margin-top:5px}
 .dlg .price{font-size:24px;font-weight:800;margin-top:16px}
@@ -324,23 +334,23 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(6px)}
 dialog{max-height:92dvh;overflow:auto}
 .dlg{align-items:start}
 @media(min-width:761px){.dlg .stage{position:sticky;top:0}}
-.dlg-note{text-align:center;padding:22px 0 4px;border-top:1px solid #eee5d0;margin-top:22px}
-.dlg-note .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#8A6D1F;margin:0 0 4px}
+.dlg-note{text-align:center;padding:22px 0 4px;border-top:1px solid var(--line);margin-top:22px}
+.dlg-note .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
 .dlg-note h4{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:600;margin:0;color:#111}
-.dlg-note .when{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:16px;color:#888;margin:4px 0 14px}
-.dlg-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,112px));justify-content:center;gap:11px}
-.dlg-chip{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid #e8e0cc;border-radius:20px;padding:13px 7px 11px;font-size:13.5px;font-weight:600;color:#222;box-shadow:0 6px 18px rgba(17,17,17,.07);text-align:center}
-.dlg-chip i{width:54px;height:54px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-size:26px;font-weight:600;color:#8A6D1F;border:2px solid #f3ead2}
+.dlg-note .when{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:16px;color:var(--grey);margin:4px 0 14px}
+.dlg-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,126px));justify-content:center;gap:11px}
+.dlg-chip{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 7px 11px;font-size:13.5px;font-weight:600;color:#222;box-shadow:0 6px 18px rgba(17,17,17,.07);text-align:center}
+.dlg-chip img{width:80px;height:80px;border-radius:50%;flex:none;object-fit:cover;border:2px solid var(--line);box-shadow:0 6px 16px rgba(17,17,17,.18);background:var(--gold-soft)}
 .dlg-sec{margin-top:28px}
 .dlg-sec>h4{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:600;margin:0 0 4px;color:#111}
-.dlg-sec-sub{font-size:13.5px;color:#666;margin:0 0 15px}
+.dlg-sec-sub{font-size:13.5px;color:var(--grey);margin:0 0 15px}
 .dlg-acc{display:flex;align-items:center;gap:12px;margin:0 0 11px}
 .dlg-acc-name{flex:0 0 104px;font-size:14px;font-weight:600;color:#222}
-.dlg-acc-track{flex:1;height:12px;background:#f1ede2;border-radius:999px;overflow:hidden}
+.dlg-acc-track{flex:1;height:12px;background:var(--gold-soft);border-radius:999px;overflow:hidden}
 .dlg-acc-fill{display:block;height:100%;border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
 .dlg-accords.in .dlg-acc-fill{transform:scaleX(1)}
 .dlg-best{display:flex;flex-wrap:wrap;gap:8px}
-.dlg-best span{border:1px solid #e8e0cc;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:#fff;box-shadow:0 3px 10px rgba(17,17,17,.06)}
+.dlg-best span{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:#fff;box-shadow:0 3px 10px rgba(17,17,17,.06)}
 .dlg .btn{margin-top:26px;width:100%;justify-content:center}
 .reveal{transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
@@ -363,7 +373,9 @@ dialog{max-height:92dvh;overflow:auto}
  .bottle-wrap{height:318px;max-height:calc(100% - 50px)}
  .slide-floor{bottom:14px}
 }
+::selection{background:#f0dfae;color:#0a0a0a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -381,8 +393,8 @@ dialog{max-height:92dvh;overflow:auto}
   <div class="week-showcase" id="weekShowcase">
   <div class="bg-flood" id="floodA" aria-hidden="true"></div>
   <div class="bg-flood" id="floodB" aria-hidden="true"></div>
-  <div class="week-pill"><i></i>FEATURED PERFUMES</div>
-  <div class="slide-zone" id="slideZone" aria-label="Featured perfumes. Swipe for the next perfume, tap a bottle to view it.">
+  <div class="week-pill"><i></i>PERFUMES OF THE WEEK</div>
+  <div class="slide-zone" id="slideZone" aria-label="Perfumes of the week. Swipe for the next perfume, tap a bottle to view it.">
     <div class="slide-stage">
       <div class="slide-floor" id="slideFloor" aria-hidden="true"></div>
       <div class="big-name" id="bigName" aria-hidden="true"></div>
@@ -431,7 +443,7 @@ dialog{max-height:92dvh;overflow:auto}
   <p class="lede">We wait 7–21 days, so you don't have to.</p>
   <div class="why-grid">
     <div class="why-card conc-card reveal">
-      <div class="visual" style="background:linear-gradient(160deg,#f7ecd4,#efe0bd)">
+      <div class="visual" style="background:linear-gradient(160deg,#ffffff,#ededed)">
         <div class="conc-visual">
           <div class="conc-top"><div class="big">33%</div><div class="conc-eq">= 1 part in every 3<br>is perfume oil</div></div>
           <div class="conc-bar" aria-hidden="true"><i class="oil"></i><i></i><i></i></div>
@@ -451,7 +463,7 @@ dialog{max-height:92dvh;overflow:auto}
       <div class="steps"><span>Blend</span><span>Amber glass</span><span>7–21 days</span><span>Glass funnel</span><span>Bottle</span></div></div>
     </div>
     <div class="why-card reveal">
-      <div class="visual" style="background:linear-gradient(160deg,#dcebf2,#bcd6e4)"><div class="big" style="font-size:56px">Day 1</div></div>
+      <div class="visual" style="background:linear-gradient(160deg,#ffffff,#e6e6e6)"><div class="big" style="font-size:56px">Day 1</div></div>
       <div class="body"><h3>Ready from day one</h3>
       <p>Maceration is completed before dispatch, so your perfume arrives as finished fine fragrance — simply spray and wear it when it arrives.</p></div>
     </div>
@@ -576,7 +588,7 @@ var PERFUMES = [{"n": "PRO LEAGUE", "i": "CR7", "p": "₹449", "g": "MEN", "t": 
 var MADE = [{"n": "TIGER EYE", "i": "Tygar", "p": "₹799", "g": "ANYONE", "t": "FRESH, MUSK", "top": "Grapefruit", "heart": "Ginger, Ambrette", "base": "Ambroxan, Musk, Vetiver, Patchouli", "acc": "Citrus, Musky, Amber, Fresh Spicy, Aromatic", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#92623e", "made": 1}, {"n": "CUPID ARROW", "i": "Eros", "p": "₹799", "g": "MEN", "t": "", "top": "Mint, Green Apple, Lemon", "heart": "Tonka Bean, Ambroxan, Geranium", "base": "Madagascar Vanilla, Virginian Cedar, Atlas Cedar, Vetiver, Oakmoss", "acc": "Vanilla, Aromatic, Green, Fresh Spicy, Amber", "best": "Casual, Party Wear, Night", "c": "#2a7071", "made": 1}, {"n": "SHADOW PLAY", "i": "Oud for Greatness", "p": "₹799", "g": "ANYONE", "t": "OUD", "top": "Saffron, Nutmeg, Lavender", "heart": "Agarwood (Oud)", "base": "Patchouli, Musk", "acc": "Oud, Warm Spicy, Fresh Spicy, Aromatic, Patchouli", "best": "Party Wear, Winter, Night", "c": "#758b51", "made": 1}, {"n": "SMOKED OUD", "i": "Incense Oud", "p": "₹799", "g": "ANYONE", "t": "G.O.A.T, OUD", "top": "Raspberry, Birch, Saffron", "heart": "Cypress, Juniper", "base": "Agarwood (Oud), Castoreum", "acc": "Woody, Fresh Spicy, Aromatic, Leather", "best": "Party Wear, Winter, Night", "c": "#6d5e50", "made": 1}, {"n": "PARISIAN CHIC", "i": "Coco Mademoiselle", "p": "₹799", "g": "WOMEN", "t": "FLORAL, FRESH, SWEET", "top": "Orange, Mandarin Orange, Bergamot, Orange Blossom", "heart": "Turkish Rose, Jasmine, Mimosa, Ylang-Ylang", "base": "Patchouli, White Musk, Vanilla, Vetiver, Tonka Bean, Opoponax", "acc": "Citrus, Woody, Patchouli, Sweet, White Floral", "best": "Office Wear, Casual, Outings, Party Wear", "c": "#bb776d", "made": 1}, {"n": "GOLD BAR", "i": "1 Million", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Blood Mandarin, Grapefruit, Mint", "heart": "Cinnamon, Spicy Notes, Rose", "base": "Amber, Leather, Woody Notes, Indian Patchouli", "acc": "Warm Spicy, Cinnamon, Citrus, Amber, Woody", "best": "Party Wear, Night, Winter", "c": "#7e5335", "made": 1}, {"n": "ARABIAN DATE", "i": "Khamrah", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Cinnamon, Nutmeg, Bergamot", "heart": "Dates, Praline, Tuberose, Mahonial", "base": "Vanilla, Tonka Bean, Amberwood, Myrrh, Benzoin, Akigalawood", "acc": "Sweet, Warm Spicy, Vanilla, Amber, Cinnamon", "best": "Party Wear, Winter, Night", "c": "#764737", "made": 1}, {"n": "WILD STRAWBERRY", "i": "Burberry Her Elixir", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL, MUSK", "top": "Strawberry, Blackberry", "heart": "Wild Strawberry, Floral Notes, Jasmine", "base": "Patchouli, Amberwood, Amber, Moss, Atlas Cedar", "acc": "Woody, Fruity, Amber, Sweet, Earthy", "best": "Casual, Party Wear, Outings, Night", "c": "#af5663", "made": 1}, {"n": "PISTACHIO CREAM", "i": "Yum Pistachio Gelato 33", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL, MUSK", "top": "Pistachio, Ice Cream, Bergamot, Hazelnut, Rum, Cardamom", "heart": "Lily-of-the-Valley, Pear, Jasmine, Peony, Geranium, White Peach, Raspberry", "base": "Whipped Cream, Marshmallow, Cotton Candy, Tonka Bean, Loukhoum, Sandalwood, Cacao, Cedar", "acc": "Sweet, Woody, Vanilla, Nutty, Powdery", "best": "Casual, Outings, Party Wear", "c": "#849864", "made": 1}, {"n": "CAPRI AZURE", "i": "Light Blue Pour Homme", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Sicilian Mandarin, Juniper, Grapefruit, Bergamot", "heart": "Apple, Black Currant, Orange Blossom, Jasmine, Champaca, Coconut, Lily", "base": "Cedar, Birch, Juniper Berries, Grass, Ambergris, Musk, Pink Pepper, Oakmoss, Amber, Mate, Patchouli, Leather, Tonka Bean, Anise, Vanilla, Labdanum, Orris Root", "acc": "Citrus, Aromatic, Woody, Fresh Spicy, Green", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#1e6f99", "made": 1}, {"n": "ORANGE HORIZON", "i": "Orange Sanguine", "p": "₹799", "g": "ANYONE", "t": "FRESH, SWEET", "top": "Blood Orange, Bitter Orange", "heart": "Ginger", "base": "Ambergris", "acc": "Citrus, Fresh Spicy, Sweet, Aromatic, Amber", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#be7245", "made": 1}, {"n": "DESERT STORM", "i": "Oud Minérale", "p": "₹799", "g": "ANYONE", "t": "OUD, FRESH, MUSK", "top": "Sea Notes, Pink Pepper, Grapefruit", "heart": "Fir, Agarwood (Oud)", "base": "Ambergris, Oakmoss, Sea Salt, Patchouli, Musk", "acc": "Marine, Oud, Amber, Salty, Fresh", "best": "Party Wear, Winter, Night", "c": "#51536d", "made": 1}, {"n": "AMARA SEA", "i": "Amara", "p": "₹799", "g": "MEN", "t": "FRESH, SWEET", "top": "Blood Orange, Mandarin Orange, Orange, Black Pepper, Cardamom", "heart": "Nutmeg, Neroli, Jasmine, Indonesian Cloves", "base": "Incense, Leather, Amber, Patchouli, Sandalwood", "acc": "Citrus, Fresh Spicy, Aromatic, Warm Spicy, Amber", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#9d6243", "made": 1}, {"n": "SPORTING ELITE", "i": "L'Homme Sport", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Bergamot, Aldehydes", "heart": "Black Pepper", "base": "Tonka Bean, Musk, Sandalwood, Cedar", "acc": "Aromatic, Woody, Fresh Spicy, Citrus, Green", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#6cae9b", "made": 1}, {"n": "OCEAN BLOSSOM", "i": "L'Eau d'Issey", "p": "₹799", "g": "WOMEN", "t": "FLORAL, FRESH, MUSK", "top": "Lotus, Melon, Freesia, Rose Water, Rose, Calone, Cyclamen", "heart": "Lotus, Water Lily, Lily-of-the-Valley, Jasmine, Honey, Hawthorn, Rose", "base": "Musk, Vetiver, Violet Root, Raspberry, Peach, Blackberry, Sandalwood, Vanilla", "acc": "Fresh, Floral, Fruity, Aquatic, Ozonic", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#74b0b1", "made": 1}, {"n": "AQUA APPLE", "i": "Be Delicious", "p": "₹799", "g": "WOMEN", "t": "FRESH, SWEET, MUSK", "top": "Cucumber, Grapefruit, Magnolia", "heart": "Plum, Freesia, Jasmine", "base": "Musk, Ambergris, Moss, Patchouli", "acc": "Fruity, Aquatic, Fresh, Sweet, Musky", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#5a975c", "made": 1}, {"n": "FLINTWOOD", "i": "Terre d'Hermès", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Orange, Grapefruit", "heart": "Pepper, Pelargonium", "base": "Vetiver, Cedar, Patchouli, Benzoin", "acc": "Citrus, Woody, Earthy, Fresh Spicy, Herbal", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#8c6955", "made": 1}, {"n": "VOYAGER", "i": "Voyage", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Green Leaves, Apple", "heart": "Lotus, Mimosa", "base": "Musk, Cedar, Oakmoss, Amber", "acc": "Green, Fruity, Floral, Fresh, Powdery", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#5d9da7", "made": 1}, {"n": "CEDRAT LEATHER", "i": "Godolphin", "p": "₹799", "g": "MEN", "t": "FRESH, OUD, MUSK", "top": "Fruity Notes, Saffron, Mate, Thyme, Cypress, Green Notes", "heart": "Leather, White Sandalwood, Cambodian Oud, Patchouli Leaf, Jasmine", "base": "Ambergris, Oakmoss, White Musk, Vanilla", "acc": "Woody, Citrus, Animalic, Warm Spicy", "best": "Party Wear, Winter, Night", "c": "#9fb45a", "made": 1}, {"n": "URBAN SPICE", "i": "L'Homme", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Ginger, Bergamot, Lemon", "heart": "Ginger, Violet, Gardenia, Sage", "base": "Musk, Sandalwood, Vetiver, Incense, Guaiac Wood, Labdanum", "acc": "Fresh Spicy, Aromatic, Woody, Citrus, Green", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#5b876a", "made": 1}, {"n": "TERRE VERTE", "i": "Eau de Campagne", "p": "₹799", "g": "ANYONE", "t": "FRESH", "top": "Green Notes, Basil, Bergamot, Amalfi Lemon, Marigold, Galbanum", "heart": "Vetiver, Pepper, Carnation, Sage, Sandalwood, Orris Root", "base": "Vetiver, Oakmoss, Leather, Myrrh, Civet, Tonka Bean, Amber", "acc": "Aromatic, Citrus, Woody, Earthy, Fresh Spicy", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#647354", "made": 1}, {"n": "ORANGE BLOOM", "i": "Azemour Les Orangers", "p": "₹799", "g": "ANYONE", "t": "FLORAL, FRESH", "top": "Orange, Grapefruit, Lemon, Pepper, Coriander, Black Currant, Clementine, Galbanum", "heart": "Tunisian Orange Blossom", "base": "Ambrofix, Patchouli", "acc": "Citrus, White Floral, Patchouli, Fresh Spicy, Woody", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#bc915d", "made": 1}, {"n": "APPLE CEDAR", "i": "Greenley", "p": "₹799", "g": "ANYONE", "t": "FRESH, SWEET, MUSK", "top": "Green Apple, Calabrian Bergamot, Mandarin Orange", "heart": "Cedarwood, Cashmere Wood, Violet, Pomarose", "base": "Musk, Amberwood, Oakmoss", "acc": "Citrus, Woody, Green, Fresh, Fruity", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#78a75c", "made": 1}, {"n": "PEACH BREEZE", "i": "Bright Crystal", "p": "₹799", "g": "WOMEN", "t": "FLORAL, FRESH, MUSK", "top": "Yuzu, Pomegranate, Ice", "heart": "Peony, Lotus, Magnolia", "base": "Musk, Mahogany, Amber", "acc": "Floral, Fresh, Citrus, Aquatic, Fruity", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#bca37a", "made": 1}, {"n": "VAST AMBER", "i": "Ambre Sultan", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Bay Leaf, Coriander, Sandalwood, Myrrh, Oregano, Angelica, Patchouli, Benzoin", "heart": "Coriander, Bay Leaf, Oregano, Sandalwood, Myrrh, Angelica, Benzoin, Patchouli", "base": "Amber, Vanilla, Tonka Bean, Sandalwood", "acc": "Amber, Warm Spicy, Aromatic, Balsamic, Woody", "best": "Party Wear, Winter, Night", "c": "#baa970", "made": 1}, {"n": "CITRUS PARADISE", "i": "Elysium Pour Homme Parfum", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Grapefruit, Lemon, Bergamot, Lime, Thyme, Artemisia, Galbanum", "heart": "Vetiver, Juniper Berries, Black Currant, Apple, Pink Pepper, Cedar, Cypriol Oil or Nagarmotha, Rose, Jasmine, Lily-of-the-Valley", "base": "Ambergris, Leather, Vanilla, Benzoin, Labdanum", "acc": "Citrus, Amber, Green, Aromatic, White Floral", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#bba968", "made": 1}, {"n": "TURIN MINT", "i": "Torino21", "p": "₹799", "g": "ANYONE", "t": "FRESH, MUSK", "top": "Mint, Lemon, Basil, Thyme", "heart": "Black Currant, Rosemary, Jasmine, Lavender", "base": "Musk, Lemon Verbena", "acc": "Aromatic, Fresh Spicy, Green, Citrus, Herbal", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#6ea78c", "made": 1}, {"n": "IRIS NOIR", "i": "Dior Homme Intense", "p": "₹799", "g": "MEN", "t": "FLORAL", "top": "Lavender", "heart": "Iris, Ambrette (Musk Mallow), Pear", "base": "Virginia Cedar, Vetiver", "acc": "Iris, Woody, Powdery, Earthy, Aromatic", "best": "Party Wear, Winter, Night", "c": "#9075ad", "made": 1}, {"n": "MIDNIGHT CACAO", "i": "Bad Boy Extreme", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Ginger, Sage", "heart": "Vetiver, Cocoa", "base": "Tonka Bean, Patchouli", "acc": "Amber, Warm Spicy, Cacao, Aromatic", "best": "Party Wear, Winter, Night", "c": "#6e4f60", "made": 1}, {"n": "ALMOND VENOM", "i": "Hypnotic Poison", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL", "top": "Coconut, Plum, Apricot", "heart": "Brazilian Rosewood, Jasmine, Caraway, Tuberose, Rose, Lily-of-the-Valley", "base": "Vanilla, Almond, Sandalwood, Musk", "acc": "Vanilla, Almond, Sweet, Powdery, Coconut", "best": "Party Wear, Winter, Night", "c": "#783c4e", "made": 1}, {"n": "DARK CARAMEL", "i": "Oud Cadenza", "p": "₹799", "g": "ANYONE", "t": "SWEET, OUD", "top": "Cinnamon, Cardamom, Ginger", "heart": "Caramel, Dates, Incense", "base": "Vanilla, Benzoin, Labdanum, Musk, Butter, Mate, Patchouli", "acc": "Sweet, Warm Spicy, Vanilla, Caramel, Cinnamon", "best": "Party Wear, Winter, Night", "c": "#5c4478", "made": 1}, {"n": "DESERT AMBER", "i": "Outlands", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Cardamom, Sichuan Pepper, Lemon, Elemi, Bergamot, Pink Pepper", "heart": "Patchouli, Coriander, Saffron, Cumin, Orange Blossom, Rose, Anise", "base": "Amber, Vanilla, Benzoin, Opoponax, Birch", "acc": "Warm Spicy, Aromatic, Fresh Spicy, Balsamic", "best": "Party Wear, Winter, Night", "c": "#806b52", "made": 1}, {"n": "VIOLET LEATHER", "i": "Fahrenheit", "p": "₹799", "g": "MEN", "t": "", "top": "Nutmeg Flower, Lavender, Cedar, Mandarin Orange, Chamomile, Hawthorn, Bergamot, Lemon", "heart": "Violet Leaf, Nutmeg, Cedar, Sandalwood, Carnation, Honeysuckle, Jasmine, Lily-of-the-Valley", "base": "Leather, Vetiver, Musk, Amber, Patchouli, Tonka Bean", "acc": "Woody, Ozonic, Fresh Spicy, Aromatic", "best": "Party Wear, Winter, Night", "c": "#53646c", "made": 1}, {"n": "LAVENDER ELIXIR", "i": "Sauvage Elixir", "p": "₹799", "g": "MEN", "t": "", "top": "Nutmeg, Cinnamon, Cardamom, Grapefruit", "heart": "Lavender", "base": "Licorice, Sandalwood, Amber, Patchouli, Haitian Vetiver", "acc": "Warm Spicy, Fresh Spicy, Aromatic, Lavender, Woody", "best": "Party Wear, Winter, Night", "c": "#4f4b71", "made": 1}, {"n": "PRALINE BARREL", "i": "Angels' Share", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Cognac", "heart": "Cinnamon, Tonka Bean, Oak, Hedione", "base": "Vanilla, Praline, Sandalwood", "acc": "Warm Spicy, Sweet, Vanilla, Amber, Woody", "best": "Party Wear, Winter, Night", "c": "#97744e", "made": 1}, {"n": "RUM ABSOLUTE", "i": "Stronger With You Absolutely", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Rum, Elemi, Bergamot", "heart": "Lavender, Davana", "base": "Madagascar Vanilla, Chestnut, Cedar, Patchouli", "acc": "Vanilla, Rum, Aromatic, Warm Spicy, Sweet", "best": "Party Wear, Winter, Night", "c": "#7e503c", "made": 1}, {"n": "COFFEE PHANTOM", "i": "Black Phantom", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Rum, Sugar Cane, Dark Chocolate", "heart": "Coffee, Caramel, Almond, Heliotrope", "base": "Sugar Cane, Sandalwood", "acc": "Sweet, Coffee, Rum, Warm Spicy, Vanilla", "best": "Party Wear, Winter, Night", "c": "#6c5250", "made": 1}, {"n": "ONYX LEATHER", "i": "Bvlgari Man In Black", "p": "₹799", "g": "MEN", "t": "", "top": "Spices, Rum, Tobacco", "heart": "Leather, Iris, Tuberose", "base": "Tonka Bean, Guaiac Wood, Benzoin", "acc": "Leather, Warm Spicy, Amber, Rum, Sweet", "best": "Party Wear, Winter, Night", "c": "#703e2c", "made": 1}, {"n": "NOIR ORCHID", "i": "Black Orchid", "p": "₹799", "g": "WOMEN", "t": "FLORAL, SWEET", "top": "Truffle, Gardenia, Black Currant, Ylang-Ylang, Jasmine, Bergamot, Mandarin Orange, Amalfi Lemon", "heart": "Orchid, Spices, Gardenia, Fruity Notes, Ylang-Ylang, Jasmine, Lotus", "base": "Mexican Chocolate, Patchouli, Vanille, Incense, Amber, Sandalwood, Vetiver, White Musk", "acc": "Warm Spicy, Earthy, Sweet, Woody, Floral", "best": "Party Wear, Winter, Night", "c": "#6e3b59", "made": 1}, {"n": "APPLE NOIR", "i": "Layton", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL", "top": "Apple, Lavender, Mandarin Orange, Bergamot", "heart": "Geranium, Violet, Jasmine", "base": "Vanilla, Cardamom, Sandalwood, Pepper, Patchouli, Guaiac Wood", "acc": "Vanilla, Aromatic, Warm Spicy, Fresh Spicy, Powdery", "best": "Party Wear, Winter, Night", "c": "#60587b", "made": 1}, {"n": "SMOKY FIG", "i": "Gris Charnel", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Cardamom, Fig, Black Tea", "heart": "Iris, Bourbon Vetiver", "base": "Sandalwood, Tonka Bean", "acc": "Woody, Powdery, Iris, Warm Spicy, Earthy", "best": "Party Wear, Winter, Night", "c": "#616e4b", "made": 1}, {"n": "SULTAN MUSK", "i": "Musk Aoud", "p": "₹799", "g": "ANYONE", "t": "FLORAL, OUD", "top": "Bergamot, Lemon", "heart": "Rose, Ylang-Ylang, Jasmine", "base": "Agarwood (Oud), Musk, Leather, Ambrette (Musk Mallow), Precious Woods, Oakmoss, Birch, Tonka Bean, Sandalwood, Vanilla, Nutmeg", "acc": "Musky, Oud, Woody, Leather, Rose", "best": "Party Wear, Winter, Night", "c": "#6f3f4b", "made": 1}, {"n": "FIRESIDE", "i": "By The Fireplace", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Cloves, Pink Pepper, Orange Blossom", "heart": "Chestnut, Guaiac Wood, Juniper", "base": "Vanilla, Peru Balsam, Cashmeran", "acc": "Woody, Vanilla, Balsamic, Warm Spicy, Amber", "best": "Casual, Party Wear, Winter, Night", "c": "#7f4f47", "made": 1}, {"n": "BLUE INCENSE", "i": "Amouage Interlude Man", "p": "₹799", "g": "MEN", "t": "", "top": "Bergamot, Oregano, Pimento", "heart": "Incense, Opoponax, Amber, Labdanum", "base": "Leather, Agarwood (Oud), Sandalwood, Patchouli", "acc": "Amber, Smoky, Warm Spicy, Balsamic, Aromatic", "best": "Party Wear, Winter, Night", "c": "#545370", "made": 1}, {"n": "BLACK CARDAMOM", "i": "Noir Epices", "p": "₹799", "g": "ANYONE", "t": "", "top": "Orange, Geranium, Rose", "heart": "Pepper, Nutmeg, Cloves, Cinnamon", "base": "Patchouli, Sandalwood, Cedar", "acc": "Warm Spicy, Fresh Spicy, Aromatic, Rose, Citrus", "best": "Party Wear, Winter, Night", "c": "#7e6b57", "made": 1}, {"n": "FRANKINCENSE", "i": "Avignon", "p": "₹799", "g": "ANYONE", "t": "", "top": "Chamomile, Clary Sage", "heart": "Incense, Vanilla, Patchouli", "base": "Labdanum, Musk, Palisander Rosewood, Ambroxan", "acc": "Amber, Smoky, Balsamic, Woody, Aromatic", "best": "Party Wear, Winter, Night", "c": "#70523a", "made": 1}, {"n": "APPLE LAVENDER", "i": "Y Eau de Parfum", "p": "₹799", "g": "MEN", "t": "FRESH, SWEET", "top": "Apple, Ginger, Bergamot", "heart": "Sage, Juniper Berries, Geranium", "base": "Amberwood, Tonka Bean, Cedar, Vetiver, Olibanum", "acc": "Aromatic, Fresh Spicy, Woody, Amber, Fruity", "best": "Office Wear, Casual, Outings, Party Wear, Night", "c": "#5f506b", "made": 1}, {"n": "MARINE AMBER", "i": "Kenzo Homme Eau de Parfum", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Sea Notes, Calypsone, Pink Pepper", "heart": "Leather, Patchouli, Vetiver", "base": "Akigalawood", "acc": "Marine, Leather, Aquatic, Salty, Aromatic", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#3a546a", "made": 1}, {"n": "MINT TONKA", "i": "Le Male", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Lavender, Mint, Cardamom, Bergamot, Artemisia", "heart": "Cinnamon, Orange Blossom, Caraway", "base": "Vanilla, Tonka Bean, Amber, Sandalwood, Cedar", "acc": "Vanilla, Aromatic, Warm Spicy, Sweet, Lavender", "best": "Party Wear, Winter, Night", "c": "#5b7390", "made": 1}, {"n": "SHOOTING STAR", "i": "Meteorites Le Parfum", "p": "₹799", "g": "WOMEN", "t": "FLORAL, MUSK", "top": "Apple, Bergamot, Green Notes", "heart": "Violet, Rose", "base": "White Musk, Sandalwood, Woody Notes", "acc": "Powdery, Violet, Floral, Musky, Woody", "best": "Office Wear, Casual, Outings", "c": "#a7af57", "made": 1}, {"n": "AFRICAN SUNSET", "i": "Bal d'Afrique", "p": "₹799", "g": "ANYONE", "t": "FLORAL, MUSK", "top": "Amalfi Lemon, Marigold, Black Currant, Bergamot, African Orange Flower", "heart": "Violet, Cyclamen, Jasmine", "base": "Vetiver, Musk, Amber, Virginia Cedar", "acc": "Woody, Aromatic, Citrus, Earthy, Floral", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#bb7744", "made": 1}, {"n": "PAPYRUS ROSE", "i": "Rose & Cuir", "p": "₹799", "g": "ANYONE", "t": "FLORAL", "top": "Geranium, Black Currant, Sichuan Pepper", "heart": "Rose, Papyrus", "base": "Vetiver, Cedar", "acc": "Rose, Woody, Green, Earthy, Aromatic", "best": "Office Wear, Casual, Outings, Party Wear", "c": "#9e6273", "made": 1}, {"n": "SEA MANDARIN", "i": "Neroli Portofino", "p": "₹799", "g": "ANYONE", "t": "FRESH", "top": "Bergamot, Mandarin Orange, Lemon, Bitter Orange, Lavender, Rosemary, Myrtle", "heart": "African Orange Flower, Neroli, Jasmine, Pitosporum", "base": "Amber, Ambrette (Musk Mallow), Angelica", "acc": "Citrus, White Floral, Aromatic, Fresh Spicy, Green", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#628d71", "made": 1}, {"n": "PINEAPPLE FOUGERE", "i": "Fougère Royale", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Pineapple, Bergamot, Rosemary, Clary Sage", "heart": "Geranium, Carnation, Heliotrope, Rose", "base": "Oakmoss, Tonka Bean, Coumarin, Honey, Patchouli, Vanille", "acc": "Aromatic, Fresh Spicy, Herbal, Woody, Lavender", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#bba552", "made": 1}, {"n": "CROWN CITRUS", "i": "Blenheim Bouquet", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Amalfi Lemon, Lime, Lavender", "heart": "Black Pepper, Pine, Musk", "base": "Cedar, Musk", "acc": "Citrus, Aromatic, Fresh Spicy, Lavender, Woody", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#a25149", "made": 1}, {"n": "PACIFIC FIG", "i": "Philosykos Eau de Parfum", "p": "₹799", "g": "ANYONE", "t": "FRESH, SWEET", "top": "Fig Leaf, Fig", "heart": "Green Notes, Coconut, Floral Notes", "base": "Fig Tree, Woody Notes, Cedar", "acc": "Green, Woody, Fruity, Sweet, Coconut", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#91b475", "made": 1}, {"n": "NORTHERN FIRE", "i": "Ambre Nuit", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL, MUSK", "top": "Bergamot, Grapefruit", "heart": "Damask Rose, Pink Pepper", "base": "Ambergris, Guaiac Wood, Cedar, Patchouli", "acc": "Amber, Rose, Musky, Citrus, Fresh Spicy", "best": "Party Wear, Winter, Night", "c": "#814247", "made": 1}, {"n": "GRAPEFRUIT SEA", "i": "Bvlgari Aqva Pour Homme Marine", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Grapefruit, Neroli, Mandarin Orange, Petitgrain", "heart": "Water Notes, Seaweed, Rosemary", "base": "Virginia Cedar, Amber", "acc": "Citrus, Marine, Aromatic, Fresh Spicy, Aquatic", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#548d85", "made": 1}, {"n": "ALPINE LEATHER", "i": "Russian Leather", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Basil, Pine, Rosemary, Fern", "heart": "Lavender, Cedar, Coriander, Leather", "base": "Cypress, Patchouli, Immortelle", "acc": "Aromatic, Woody, Leather, Fresh Spicy, Green", "best": "Office Wear, Casual, Outings, Party Wear", "c": "#5a6d4f", "made": 1}, {"n": "CLASSIC FOUGERE", "i": "Brut", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Anise, Lavender, Basil, Bergamot, Lemon", "heart": "Ylang-Ylang, Geranium, Jasmine", "base": "Oakmoss, Tonka Bean, Vanille, Patchouli, Vetiver, Sandalwood", "acc": "Aromatic, Fresh Spicy, Lavender, Woody, Anis", "best": "Office Wear, Casual, Outings", "c": "#8175ad", "made": 1}, {"n": "CACAO INFERNO", "i": "Amour de Cacao", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Orange, Grapefruit", "heart": "Cacao, Lily-of-the-Valley", "base": "Vanilla, Tonka Bean", "acc": "Cacao, Sweet, Vanilla, Citrus, Warm Spicy", "best": "Party Wear, Winter, Night", "c": "#904b40", "made": 1}, {"n": "COFFEE NOIR", "i": "Café Noir", "p": "₹799", "g": "ANYONE", "t": "", "top": "Coffee, Ginger, Bergamot, Rose", "heart": "Patchouli, Sandalwood, Rose, Ylang-Ylang, Jasmine", "base": "Vanilla, Amber, Tonka Bean, Oakmoss, Musk", "acc": "Coffee, Vanilla, Warm Spicy, Woody, Rose", "best": "Party Wear, Winter, Night", "c": "#517761", "made": 1}, {"n": "BLUE STORM", "i": "Dylan Blue", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Calabrian Bergamot, Water Notes, Grapefruit, Fig Leaf", "heart": "Ambroxan, Patchouli, Black Pepper, Violet Leaf, Papyrus", "base": "Incense, Musk, Tonka Bean, Saffron", "acc": "Citrus, Aromatic, Amber, Musky, Fresh Spicy", "best": "Office Wear, Casual, Outings, Best Summer, Night", "c": "#4352ba", "made": 1}, {"n": "PRALINE LEATHER", "i": "Cuir Béluga", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL", "top": "Aldehydes, Mandarin Orange", "heart": "Immortelle, Patchouli", "base": "Vanille, Suede, Amber, Heliotrope", "acc": "Vanilla, Amber, Sweet, Leather, Powdery", "best": "Party Wear, Winter, Night", "c": "#6f5256", "made": 1}, {"n": "ROYAL PINEAPPLE", "i": "Aventus", "p": "₹799", "g": "MEN", "t": "FRESH, SWEET, MUSK", "top": "Pineapple, Bergamot, Black Currant, Apple", "heart": "Birch, Patchouli, Moroccan Jasmine, Rose", "base": "Musk, Oak Moss, Ambergris, Vanille", "acc": "Fruity, Sweet, Leather, Woody, Smoky", "best": "Office Wear, Casual, Outings, Party Wear, Night", "c": "#817853", "made": 1}, {"n": "REBEL TONKA", "i": "Bad Boy", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Black Pepper, Bergamot, White Pepper", "heart": "Sage, Cedar", "base": "Tonka Bean, Cacao, Amberwood", "acc": "Warm Spicy, Amber, Aromatic, Cacao, Woody", "best": "Party Wear, Winter, Night", "c": "#6d4463", "made": 1}, {"n": "PINEAPPLE SMOKE", "i": "Aventus Cologne", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Ginger, Mandarin Orange, Pink Pepper", "heart": "Vetiver, Patchouli, Sandalwood", "base": "Musk, Birch, Tonka Bean, Styrax", "acc": "Citrus, Woody, Aromatic, Fresh Spicy, Musky", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#697956", "made": 1}, {"n": "MEDITERRANEAN BLUE", "i": "Acqua di Gio Profondo", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Sea Notes, Aquozone, Bergamot, Green Mandarin", "heart": "Rosemary, Lavender, Cypress, Mastic or Lentisque", "base": "Mineral Notes, Musk, Patchouli, Amber", "acc": "Aromatic, Marine, Fresh Spicy, Aquatic, Citrus", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#596c7d", "made": 1}, {"n": "IRIS LEATHER", "i": "Dior Homme Parfum", "p": "₹799", "g": "MEN", "t": "FLORAL", "top": "Tuscan Iris, Italian Orange", "heart": "Leather, Rose", "base": "Sandalwood, Ambrette (Musk Mallow), Agarwood (Oud), Cedar", "acc": "Iris, Leather, Powdery, Woody, Violet", "best": "Party Wear, Winter, Night", "c": "#675787", "made": 1}, {"n": "OSMANTHUS PEACH", "i": "Good Girl Gone Bad", "p": "₹799", "g": "WOMEN", "t": "FLORAL, SWEET, MUSK", "top": "Osmanthus, Jasmine, May Rose", "heart": "Tuberose, Narcissus", "base": "Amber, Cedar", "acc": "White Floral, Floral, Fruity, Tuberose, Woody", "best": "Casual, Outings, Party Wear", "c": "#bfa579", "made": 1}, {"n": "SPICED VANILLA", "i": "Spicebomb Extreme", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Lavender", "heart": "Vanilla, Tobacco", "base": "Tonka Bean, Cacao", "acc": "Vanilla, Warm Spicy, Tobacco, Sweet, Powdery", "best": "Party Wear, Winter, Night", "c": "#9d5841", "made": 1}, {"n": "SICILIAN CITRUS", "i": "Erba Pura", "p": "₹799", "g": "ANYONE", "t": "SWEET, FRESH, MUSK", "top": "Sicilian Orange, Calabrian Bergamot, Sicilian Lemon", "heart": "Fruits", "base": "White Musk, Madagascar Vanilla, Amber", "acc": "Fruity, Sweet, Vanilla, Musky, Citrus", "best": "Casual, Outings, Party Wear, Best Summer", "c": "#aab038", "made": 1}, {"n": "RASPBERRY LEATHER", "i": "Tuscan Leather", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Raspberry, Saffron, Thyme", "heart": "Olibanum, Jasmine", "base": "Leather, Suede, Woody Notes, Amber", "acc": "Leather, Fruity, Animalic, Smoky, Sweet", "best": "Party Wear, Winter, Night", "c": "#836746", "made": 1}, {"n": "NIGHT SMOKE", "i": "Club de Nuit Intense Man", "p": "₹799", "g": "MEN", "t": "FRESH, MUSK", "top": "Lemon, Pineapple, Bergamot, Black Currant, Apple", "heart": "Birch, Jasmine, Rose", "base": "Musk, Ambergris, Patchouli, Vanilla", "acc": "Citrus, Fruity, Leather, Woody, Smoky", "best": "Office Wear, Casual, Outings, Party Wear, Night", "c": "#53526c", "made": 1}, {"n": "ALMOND LEATHER", "i": "Fabulous", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Lavender, Clary Sage", "heart": "Leather, Bitter Almond, Vanilla, Orris", "base": "Leather, Tonka Bean, Cashmeran, White Woods, Amber", "acc": "Leather, Almond, Vanilla, Aromatic, Powdery", "best": "Party Wear, Winter, Night", "c": "#53526b", "made": 1}, {"n": "SMOKED LEAF", "i": "Tobacco Vanille", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Tobacco Leaf, Spicy Notes", "heart": "Vanilla, Cacao, Tonka Bean, Tobacco Blossom", "base": "Dried Fruits, Woody Notes", "acc": "Vanilla, Tobacco, Sweet, Warm Spicy, Cacao", "best": "Party Wear, Winter, Night", "c": "#6d5340", "made": 1}, {"n": "HAVANA LEAF", "i": "A*Men Pure Havane", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Tobacco, Honey", "heart": "Vanilla, Cacao, Patchouli", "base": "Amber, Labdanum, Styrax", "acc": "Honey, Sweet, Tobacco, Vanilla, Amber", "best": "Party Wear, Winter, Night", "c": "#8f7d46", "made": 1}, {"n": "BLUE NOTE", "i": "Jazz Club", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Pink Pepper, Neroli, Lemon", "heart": "Rum, Clary Sage, Java Vetiver Oil", "base": "Tobacco Leaf, Vanilla Bean, Styrax", "acc": "Warm Spicy, Rum, Sweet, Vanilla, Tobacco", "best": "Party Wear, Winter, Night", "c": "#504f6a", "made": 1}, {"n": "SAILOR HONEY", "i": "Le Male Elixir", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Lavender, Mint", "heart": "Vanilla, Benzoin", "base": "Honey, Tonka Bean, Tobacco", "acc": "Vanilla, Honey, Aromatic, Sweet, Lavender", "best": "Party Wear, Winter, Night", "c": "#8d7b5f", "made": 1}, {"n": "COGNAC MYSTERY", "i": "Enigma Pour Homme", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Cognac", "heart": "Tobacco, Ginger, Cardamom", "base": "Vanilla, Benzoin, Patchouli", "acc": "Vanilla, Warm Spicy, Tobacco, Amber, Sweet", "best": "Party Wear, Winter, Night", "c": "#997345", "made": 1}, {"n": "SPICED AMBER", "i": "Oajan", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Cinnamon, Honey, Osmanthus", "heart": "Benzoin, Labdanum, Ambergris, Wormwood", "base": "Vanilla, Tonka Bean, Musk, Patchouli", "acc": "Warm Spicy, Amber, Vanilla, Cinnamon, Honey", "best": "Party Wear, Winter, Night", "c": "#6e3847", "made": 1}, {"n": "RADIANT DIAMOND", "i": "Lady Million", "p": "₹799", "g": "WOMEN", "t": "FLORAL, SWEET, MUSK", "top": "Raspberry, Neroli, Amalfi Lemon", "heart": "Jasmine, African Orange Flower, Gardenia", "base": "White Honey, Patchouli, Amber", "acc": "White Floral, Sweet, Honey, Citrus, Floral", "best": "Casual, Outings, Party Wear, Night", "c": "#9c5864", "made": 1}, {"n": "DARK ROSEWOOD", "i": "Black Aoud", "p": "₹799", "g": "MEN", "t": "FLORAL, OUD", "top": "Rose, Agarwood (Oud), Labdanum, Saffron", "heart": "Rose, Patchouli", "base": "Agarwood (Oud), Musk", "acc": "Oud, Rose, Woody, Warm Spicy, Musky", "best": "Party Wear, Winter, Night", "c": "#6e464e", "made": 1}, {"n": "ANCIENT ROSE", "i": "Alexandria III", "p": "₹799", "g": "ANYONE", "t": "FLORAL, OUD", "top": "Lavender, Palisander Rosewood, Cinnamon", "heart": "Bulgarian Rose, Cedar, Lily-of-the-Valley", "base": "Thailand Oud, Vanilla, Amber, Sandalwood, Laotian Oud", "acc": "Woody, Oud, Animalic, Amber", "best": "Party Wear, Winter, Night", "c": "#80595e", "made": 1}, {"n": "CITRUS OUD", "i": "Aoud Lemon Mint", "p": "₹799", "g": "ANYONE", "t": "FRESH, MUSK", "top": "Lemon, Almond, Black Pepper, Coriander", "heart": "Agarwood (Oud), Patchouli, Egyptian Jasmine, Mint", "base": "Vanilla, White Musk, Amber, Leather, Vetiver", "acc": "Aromatic, Almond, Fresh Spicy", "best": "Casual, Outings, Best Summer", "c": "#a7a347", "made": 1}, {"n": "IMPERIAL VIOLET", "i": "Reflection Man", "p": "₹799", "g": "MEN", "t": "FLORAL, MUSK", "top": "Rosemary, Pink Pepper, Petitgrain", "heart": "Jasmine, Neroli, Orris Root, Ylang-Ylang", "base": "Sandalwood, Vetiver, Cedar, Patchouli", "acc": "White Floral, Powdery, Woody, Aromatic, Floral", "best": "Office Wear, Casual, Outings, Party Wear", "c": "#553f6b", "made": 1}, {"n": "THOUSAND ROSES", "i": "Rose des Vents", "p": "₹799", "g": "WOMEN", "t": "FLORAL, FRESH, MUSK", "top": "Black Currant, Green Notes, Peach", "heart": "", "base": "Rose, Iris, Virginia Cedar, White Musk, Pepper, Orris Root, Violet Leaf", "acc": "Rose, Floral, Powdery, Musky, Green", "best": "Office Wear, Casual, Outings", "c": "#bb5a73", "made": 1}, {"n": "SALT OUD", "i": "Salty Oud", "p": "₹799", "g": "ANYONE", "t": "OUD, MUSK", "top": "Sea Notes, Seaweed, Saffron, Thyme", "heart": "Agarwood (Oud), White Amber, Leather, Saffron, Leatherwood", "base": "Ambergris, Musk, Sandalwood, Cedarwood", "acc": "Oud, Marine, Salty, Animalic, Musky", "best": "Party Wear, Winter, Night", "c": "#59717a", "made": 1}, {"n": "AMBER ROYALE", "i": "Amber Aoud", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL", "top": "Bergamot, Lime, Lemon", "heart": "Rose, Fig, Ylang-Ylang, Jasmine", "base": "Agarwood (Oud), Amber, Cinnamon, Birch, Orris Root, Saffron, Sandalwood, Musk", "acc": "Amber, Oud, Warm Spicy, Rose, Citrus", "best": "Party Wear, Winter, Night", "c": "#9b5e26", "made": 1}, {"n": "JAKARTA OUD", "i": "Cuir Intense", "p": "₹799", "g": "ANYONE", "t": "SWEET, OUD", "top": "Osmanthus, Ylang-Ylang, Black Tea", "heart": "Leather, Musk, Virginia Cedar", "base": "Agarwood (Oud), Tobacco, Sandalwood", "acc": "Leather, Oud, Animalic, Woody, Smoky", "best": "Party Wear, Winter, Night", "c": "#725643", "made": 1}, {"n": "SAFFRON THRONE", "i": "Crystal Saffron", "p": "₹799", "g": "ANYONE", "t": "SWEET, MUSK", "top": "Saffron, Habanolide", "heart": "Ambroxan, Incense", "base": "Amber, Musk, Oakmoss", "acc": "Musky, Amber, Warm Spicy, Leather, Powdery", "best": "Party Wear, Winter, Night", "c": "#a3613e", "made": 1}, {"n": "PINK SANDS", "i": "Pink Wood", "p": "₹799", "g": "ANYONE", "t": "FLORAL, MUSK", "top": "Bergamot", "heart": "Turkish Rose, Rose, Jasmine, Peony, Magnolia", "base": "Musk, Sandalwood, Patchouli, Vanilla", "acc": "Rose, Musky, Powdery, Floral, Woody", "best": "Casual, Outings, Party Wear", "c": "#a97870", "made": 1}, {"n": "SMOKY RESIN", "i": "Incense Suede", "p": "₹799", "g": "ANYONE", "t": "", "top": "Pink Pepper", "heart": "Olibanum, Leather", "base": "Amber, Cedar, Cistus Incanus, Suede", "acc": "Amber, Leather, Balsamic, Warm Spicy, Smoky", "best": "Party Wear, Winter, Night", "c": "#745b53", "made": 1}, {"n": "LAOTIAN GOLD", "i": "Golden Oud", "p": "₹799", "g": "ANYONE", "t": "SWEET, OUD", "top": "Grapefruit, Cardamom", "heart": "Laotian Oud, Rose", "base": "Saffron, Amber, Vanilla", "acc": "Oud, Amber, Rose, Warm Spicy, Vanilla", "best": "Party Wear, Winter, Night", "c": "#725e3c", "made": 1}, {"n": "CREAMY SKY", "i": "Cloud", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL, MUSK", "top": "Lavender, Pear, Bergamot", "heart": "Whipped Cream, Praline, Coconut, Vanilla Orchid", "base": "Musk, Woody Notes", "acc": "Sweet, Vanilla, Lactonic, Coconut, Fruity", "best": "Casual, Outings, Party Wear", "c": "#7cacba", "made": 1}, {"n": "CINNAMON PRALINE", "i": "Rolling in Love", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL, MUSK", "top": "Almond Milk, Ambrette (Musk Mallow)", "heart": "Iris, Freesia", "base": "Tuberose, Vanilla, Tonka Bean, Musk", "acc": "Powdery, Sweet, Almond, Vanilla, Tuberose", "best": "Casual, Party Wear, Night", "c": "#925a44", "made": 1}, {"n": "ARMENIAN SPICE", "i": "Spice Must Flow", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Ginger, Cardamom, Bergamot", "heart": "Cinnamon, Turkish Rose, Ginger", "base": "Fir, Balsam Fir, Incense", "acc": "Warm Spicy, Rose, Balsamic, Cinnamon, Amber", "best": "Party Wear, Winter, Night", "c": "#a17d49", "made": 1}, {"n": "DARK SUEDE", "i": "Cuir Noir", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Spicy Notes, Black Pepper, Jasmine, Bergamot", "heart": "Suede, Incense, Ylang-Ylang", "base": "Sandalwood, Vanilla, Benzoin", "acc": "Leather, Warm Spicy, Balsamic, Powdery, Vanilla", "best": "Party Wear, Winter, Night", "c": "#7f6856", "made": 1}, {"n": "DIVINE CACAO", "i": "Cuir Velours", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Rum, Saffron, Cardamom", "heart": "Immortelle, Patchouli, White Flowers", "base": "Leather, Vanilla, Sandalwood, Labdanum", "acc": "Leather, Amber, Rum, Sweet, Warm Spicy", "best": "Party Wear, Winter, Night", "c": "#9b7cb8", "made": 1}, {"n": "MADAGASCAR VANILLA", "i": "Vanille Fatale", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL", "top": "Saffron, Coriander", "heart": "Coffee, Frangipani, Narcissus, Roasted Barley, Rose, Myrrh, Olibanum, Artemisia", "base": "Madagascar Vanilla, Suede, Tobacco, Mahogany", "acc": "Vanilla, Sweet, Coffee, Warm Spicy, Amber", "best": "Party Wear, Winter, Night", "c": "#baa778", "made": 1}, {"n": "RUBY NIGHT", "i": "Rouge Smoking", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL", "top": "Cherry, Pink Pepper, Bergamot", "heart": "Black Vanilla, Heliotrope, Orange Blossom", "base": "Tonka Bean, Cashmere Wood, White Musk, Ambroxan, Labdanum, Violet", "acc": "Cherry, Sweet, Vanilla, Almond, Powdery", "best": "Casual, Party Wear, Night", "c": "#8a3747", "made": 1}, {"n": "CASSIS ROSE", "i": "Parisian Musc", "p": "₹799", "g": "ANYONE", "t": "FLORAL, MUSK", "top": "Virginia Cedar, Ambrette (Musk Mallow)", "heart": "Fig, Ambrette (Musk Mallow), Ambrettolide, Musk", "base": "Ambroxan, Musk, Ambrettolide", "acc": "Musky, Woody, Powdery, Fruity, Iris", "best": "Office Wear, Casual, Outings", "c": "#6d4a6b", "made": 1}, {"n": "MARSHMALLOW ROSE", "i": "Sintra", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL", "top": "Petitgrain, Neroli, Bergamot, Red Fruits", "heart": "Orange Blossom, Milk, Jasmine, Rose, Cinnamon, Resins", "base": "Vanilla, Caramel, Musk, Marshmallow, Cedar", "acc": "Sweet, Vanilla, Citrus, Caramel, White Floral", "best": "Casual, Party Wear, Night", "c": "#bc7a94", "made": 1}, {"n": "CARAMEL ROSE", "i": "Love Don't Be Shy", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL", "top": "Neroli, Bergamot, Pink Pepper, Coriander", "heart": "Orange Blossom, Jasmine, Honeysuckle, Rose, Iris", "base": "Sugar, Vanilla, Caramel, Musk, Civet, Labdanum", "acc": "Sweet, White Floral, Caramel, Vanilla, Powdery", "best": "Casual, Party Wear, Night", "c": "#b27f74", "made": 1}, {"n": "HAZELNUT HONEY", "i": "Ambre Narguilé", "p": "₹799", "g": "ANYONE", "t": "SWEET", "top": "Bergamot, Honey", "heart": "Cinnamon, Rum, Coumarin, Benzoin, Sesame, Tonka Bean, Caramel, Orchid, Labdanum", "base": "Vanilla, Musk, Benzoin", "acc": "Sweet, Warm Spicy, Vanilla, Cinnamon, Amber", "best": "Party Wear, Winter, Night", "c": "#907357", "made": 1}, {"n": "OLYMPUS", "i": "Olympéa", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL, MUSK", "top": "Water Jasmine, Green Mandarin, Ginger Flower", "heart": "Vanilla, Salt", "base": "Ambergris, Cashmere Wood, Sandalwood", "acc": "Vanilla, Salty, White Floral, Sweet, Amber", "best": "Casual, Outings, Party Wear, Best Summer", "c": "#725f4b", "made": 1}, {"n": "WHISKEY ROSE", "i": "Wood Whisper", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL, MUSK", "top": "Whiskey, Bergamot, Nutmeg, Pink Pepper", "heart": "Rose, Sandalwood", "base": "Musk, Ambroxan", "acc": "Woody, Whiskey, Musky, Floral", "best": "Party Wear, Winter, Night", "c": "#b29453", "made": 1}, {"n": "IVORY PEAR", "i": "Blanche Bête", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL, MUSK", "top": "Milk, Ambrette (Musk Mallow), Mystikal", "heart": "Tuberose, Mahonial, Incense, Jasmine", "base": "Vanilla, Musk, Tonka Bean, Cacao", "acc": "Sweet, Vanilla, Lactonic, White Floral, Powdery", "best": "Casual, Party Wear, Night", "c": "#b2a875", "made": 1}, {"n": "BALLET AMBER", "i": "Pas Ce Soir", "p": "₹799", "g": "WOMEN", "t": "SWEET, FLORAL", "top": "Black Pepper, Ginger, Mandarin Orange", "heart": "Quince, Moroccan Jasmine, Orange Blossom", "base": "Patchouli, Amberwood, Cashmeran", "acc": "Fruity, Sweet, White Floral, Warm Spicy, Patchouli", "best": "Casual, Outings, Party Wear, Night", "c": "#62714b", "made": 1}, {"n": "VIOLET OUD", "i": "Lavender Oud", "p": "₹799", "g": "ANYONE", "t": "FLORAL, OUD, MUSK", "top": "Bergamot, Lavender", "heart": "Geranium, Rose, Jasmine", "base": "Agarwood (Oud), Amber, Musk, Vanilla, Sandalwood", "acc": "Aromatic, Oud, Lavender, Amber, Rose", "best": "Party Wear, Winter, Night", "c": "#715d86", "made": 1}, {"n": "CLEAN MUSK", "i": "Musk Therapy", "p": "₹799", "g": "ANYONE", "t": "FLORAL, FRESH, MUSK", "top": "Bergamot, Mandarin Orange", "heart": "White Magnolia, Black Currant", "base": "White Sandalwood, Musk, Pink Musk", "acc": "Musky, Citrus, Powdery, White Floral, Woody", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#b17374", "made": 1}, {"n": "PALO SANTO", "i": "Paragon", "p": "₹799", "g": "ANYONE", "t": "FLORAL, MUSK", "top": "Sage, Lavender, Bergamot", "heart": "Plum, Palo Santo, Black Pepper", "base": "Agarwood (Oud), Sandalwood", "acc": "Woody, Aromatic, Fruity, Fresh Spicy, Lavender", "best": "Party Wear, Winter, Night", "c": "#9f8b69", "made": 1}, {"n": "MOUNTAIN TOBACCO", "i": "Montabaco Intensivo", "p": "₹799", "g": "ANYONE", "t": "FLORAL, SWEET", "top": "Mountain Air, Cardamom, Juniper, Sage, Bergamot, Orange", "heart": "Tea, Hedione, Violet, Magnolia, Rose", "base": "Iso E Super, Tobacco Leaf, Sandalwood, Moss, Ambergris, Leather, Tonka Bean", "acc": "Woody, Aromatic, Fresh Spicy, Amber, Leather", "best": "Office Wear, Casual, Outings, Party Wear", "c": "#619493", "made": 1}, {"n": "SANDALWOOD", "i": "Tam Dao", "p": "₹799", "g": "ANYONE", "t": "MUSK", "top": "Italian Cypress, Myrtle, Rose", "heart": "Sandalwood, Cedar", "base": "Brazilian Rosewood, Spices, Amber, White Musk", "acc": "Woody, Aromatic, Warm Spicy, Amber, Musky", "best": "Office Wear, Casual, Outings, Party Wear", "c": "#9e8c62", "made": 1}, {"n": "IRISH MEADOW", "i": "Green Irish Tweed", "p": "₹799", "g": "MEN", "t": "FRESH", "top": "Lemon Verbena, Iris", "heart": "Violet Leaf", "base": "Ambergris, Sandalwood", "acc": "Green, Violet, Woody, Fresh, Citrus", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#507b5e", "made": 1}, {"n": "IMPERIAL PLUM", "i": "Chypre Palatin", "p": "₹799", "g": "ANYONE", "t": "FLORAL, MUSK", "top": "Lavender, Galbanum, Cistus Incanus, Labdanum, Saffron, Sage, Thyme, Aldehydes", "heart": "Gardenia, Iris, Rose, Jasmine, Vetiver, Patchouli", "base": "Oakmoss, Castoreum, Benzoin, Leather, Tolu Balsam, Vanilla, Styrax, Musk", "acc": "Aromatic, Powdery, Woody, Earthy, Mossy", "best": "Party Wear, Winter, Night", "c": "#805058", "made": 1}, {"n": "CITRUS MINT", "i": "Sedley", "p": "₹799", "g": "ANYONE", "t": "FRESH, MUSK", "top": "Lemon, Mint, Bergamot, Grapefruit, Mandarin Orange", "heart": "Lavender, Rosemary, Geranium, Olibanum", "base": "Ambroxan, Sandalwood, Cedar, Cashmeran, Haitian Vetiver, Patchouli", "acc": "Citrus, Aromatic, Fresh Spicy, Woody, Musky", "best": "Office Wear, Casual, Outings, Best Summer", "c": "#8ea660", "made": 1}, {"n": "CRIMSON BERRY", "i": "Vampire Blood", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL", "top": "Red Berries, Plum", "heart": "Jasmine", "base": "Vanilla, Musk", "acc": "Fruity, Sweet, Vanilla, White Floral, Musky", "best": "Casual, Party Wear, Night", "c": "#8a4753", "made": 1}, {"n": "POETIC OUD", "i": "More Than Words", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL, OUD", "top": "Fruity Notes, Agarwood (Oud)", "heart": "Ambergris, Woody Notes, Floral Notes", "base": "Amber, Leather, Agarwood (Oud), Olibanum, Labdanum, Woody Notes, Civet, Ambergris", "acc": "Amber, Fruity, Floral, Warm Spicy", "best": "Party Wear, Winter, Night", "c": "#6a5447", "made": 1}, {"n": "JUNIPER INCENSE", "i": "Decision", "p": "₹799", "g": "ANYONE", "t": "FRESH, MUSK", "top": "Pink Pepper, Cardamom, Bergamot", "heart": "Myrrh, Frankincense, Juniper Berries", "base": "Vanilla, Cedarwood, Patchouli", "acc": "Woody, Amber, Balsamic, Warm Spicy, Vanilla", "best": "Party Wear, Winter, Night", "c": "#80867a", "made": 1}, {"n": "OTTOMAN LEATHER", "i": "Halfeti Leather", "p": "₹799", "g": "ANYONE", "t": "FLORAL, SWEET", "top": "Plum, Cardamom, Bergamot, Green Notes, Citruses", "heart": "Cumin, Violet, Jasmine, Rose, Nutmeg, Cinnamon", "base": "Leather, Agarwood (Oud), Incense, Cedar, Patchouli", "acc": "Leather, Warm Spicy, Fruity, Woody, Oud", "best": "Party Wear, Winter, Night", "c": "#574138", "made": 1}, {"n": "REGAL HONEY", "i": "Jubilation XXV Man", "p": "₹799", "g": "MEN", "t": "SWEET", "top": "Blackberry, Olibanum, Orange, Labdanum, Coriander, Tarragon", "heart": "Honey, Guaiac Wood, Cinnamon, Bay Leaf, Clove, Rose, Orchid, Celery Seeds", "base": "Opoponax, Myrrh, Agarwood (Oud), Ambergris, Musk, Oakmoss, Cedar, Patchouli, Immortelle", "acc": "Honey, Warm Spicy, Amber, Woody, Balsamic", "best": "Party Wear, Winter, Night", "c": "#a88a46", "made": 1}, {"n": "MOONLIT BERRY", "i": "The Moon", "p": "₹799", "g": "ANYONE", "t": "SWEET, FLORAL", "top": "Raspberry, Litchi, Saffron", "heart": "Turkish Rose, Red Currant, Violet, Olibanum, Patchouli", "base": "Agarwood (Oud), Leather, Amber, Sandalwood, Juniper Berries", "acc": "Fruity, Sweet, Leather, Rose, Oud", "best": "Party Wear, Winter, Night", "c": "#764851", "made": 1}, {"n": "DARK LAVENDER", "i": "Danger Pour Homme Parfum Cologne", "p": "₹799", "g": "MEN", "t": "FRESH, SWEET", "top": "Lemon, Bergamot, Lavender, Tarragon", "heart": "Cumin, Violet, Jasmine", "base": "Vanilla, Tonka Bean, Sandalwood, Cedar, Amber, Patchouli, Galbanum", "acc": "Aromatic, Vanilla, Lavender, Citrus, Warm Spicy", "best": "Office Wear, Casual, Outings, Party Wear, Night", "c": "#6c6278", "made": 1}, {"n": "BLONDE GOLD", "i": "Blonde Amber", "p": "₹799", "g": "ANYONE", "t": "SWEET, MUSK", "top": "Rum, Olibanum, Bitter Orange, Cardamom, Pink Pepper, Ginger, Bergamot, Grapefruit", "heart": "Dried Fruits, White Tobacco, Sandalwood, Saffron, Tuberose, Osmanthus, Jasmine, Orris", "base": "Tonka Bean, Vanilla, Myrrh, Labdanum, Patchouli, Cedar, Musk, Vetiver", "acc": "Woody, Amber, Warm Spicy, Vanilla, Sweet", "best": "Party Wear, Night, Winter, Outings", "c": "#ab873f", "made": 1}, {"n": "MILK CARAMEL", "i": "Bianco Latte", "p": "₹799", "g": "ANYONE", "t": "SWEET, MUSK", "top": "Caramel", "heart": "Coumarin, Honey", "base": "Vanilla, White Musk", "acc": "Vanilla, Sweet, Caramel, Honey, Balsamic", "best": "Casual, Outings, Winter, Office Wear", "c": "#b4a07b", "made": 1}];
 var WA = 'https://wa.me/919364852049?text=';
 function tint(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
-function shade(hex,f){var n=parseInt(hex.slice(1),16),r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return 'rgb('+r+','+g+','+b+')';}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return 'rgb('+Math.min(255,r)+','+Math.min(255,g)+','+Math.min(255,b)+')';}
 
 /* featured perfumes — each bottle dissolves into the next while
    the showcase colour melts to that perfume's liquid colour
@@ -690,16 +702,17 @@ function luminance(hex){
    The rest of the page does not change colour. */
 function applyColour(p){
   floodOn=1-floodOn;
-  floods[floodOn].style.background='radial-gradient(130% 95% at 50% 14%,'+shade(p.c,1.14)+' 0%,'+shade(p.c,.94)+' 46%,'+shade(p.c,.68)+' 100%)';
+  floods[floodOn].style.background='radial-gradient(130% 95% at 50% 14%,'+shade(p.c,1.18)+' 0%,'+p.c+' 55%,'+shade(p.c,.78)+' 100%)';
   floods[floodOn].classList.add('on');
   floods[1-floodOn].classList.remove('on');
-  halos[floodOn].style.background='radial-gradient(circle,'+tint(p.c,.62)+' 0%,'+tint(p.c,.28)+' 44%,rgba(0,0,0,0) 70%)';
+  halos[floodOn].style.background='radial-gradient(circle,'+tint(p.c,.55)+' 0%,'+tint(p.c,.30)+' 44%,'+tint(p.c,0)+' 70%)';
   halos[floodOn].classList.add('on');
   halos[1-floodOn].classList.remove('on');
-  var light=luminance(p.c)>=.30,sc=document.getElementById('weekShowcase').style;
-  sc.setProperty('--page-ink',light?'#161616':'#ffffff');
-  sc.setProperty('--page-grey',light?'rgba(22,22,22,.72)':'rgba(255,255,255,.84)');
-  sc.setProperty('--page-line',light?'rgba(22,22,22,.22)':'rgba(255,255,255,.34)');
+  var sc=document.getElementById('weekShowcase').style;
+  var dark=luminance(p.c)<.35;
+  sc.setProperty('--page-ink',dark?'#ffffff':'#0a0a0a');
+  sc.setProperty('--page-grey',dark?'rgba(255,255,255,.85)':'rgba(10,10,10,.68)');
+  sc.setProperty('--page-line',dark?'rgba(255,255,255,.45)':'rgba(10,10,10,.25)');
 }
 /* mid-dissolve: the big perfume name and caption dissolve in */
 function applyName(p,idx){
@@ -786,8 +799,8 @@ var cardEls=PERFUMES.map(function(p,idx){
   p._cats=p.t.split(', ');
   p._q=(p.n+' '+p.i).toLowerCase();
   var card=document.createElement('button'); card.className='card'; card.dataset.idx=idx;
-  card.innerHTML='<div class="stage" style="background:linear-gradient(165deg,'+tint(p.c,.16)+','+tint(p.c,.34)+')">'
-    +'<div class="disc" style="background:radial-gradient(circle at 35% 30%,'+tint(p.c,.55)+','+p.c+')"></div>'
+  card.innerHTML='<div class="stage" style="background:linear-gradient(165deg,'+tint(p.c,.14)+','+tint(p.c,.30)+')">'
+    +'<div class="disc" style="background:radial-gradient(circle at 35% 30%,'+tint(p.c,.72)+','+p.c+')"></div>'
     +'<span class="tag">'+(p.g==='ANYONE'?'EVERYONE':p.g)+'</span><img src="'+bottleSrc(p)+'" alt="RAHMANÉ '+p.n+' bottle" loading="lazy" decoding="async" width="440" height="902"></div>'
     +'<div class="meta"><h3>'+p.n+'</h3><div class="insp">inspired by '+p.i+'</div>'
     +'<div class="row"><span class="price">'+p.p+' <small>· 30 ml</small></span><span class="dot" style="background:'+p.c+'"></span></div></div>';
@@ -923,7 +936,7 @@ function render(animate){
   });
 }
 var filterBtns=cats.map(function(c){
-  var b=document.createElement('button'); b.textContent=c==='ALL'?'All 64':(c==='G.O.A.T'?'TOP PICKS':c);
+  var b=document.createElement('button'); b.textContent=c==='ALL'?'All 64':c;
   if(c==='ALL')b.className='on';
   b.addEventListener('click',function(){
     if(active===c)return;
@@ -995,22 +1008,201 @@ if(!reduced&&matchMedia('(hover:hover) and (pointer:fine)').matches){
 
 /* detail dialog — notes and accords in the same style and order
    as the current rahmané.com: Top notes, Heart notes, Base notes,
-   Main accords bars (same accord colours), Best for, WhatsApp */
+   Main accords bars (liquid colour), Best for, WhatsApp */
 var ACCORD_COLORS={"Sweet":"#E0A526","Woody":"#8A5A33","Vanilla":"#D9B380","Aromatic":"#5F7A5A","Citrus":"#D9C41F","Warm Spicy":"#C65A2E","Amber":"#C8861A","Fruity":"#D95F7E","Fresh Spicy":"#7FA653","Musky":"#C9A876","Floral":"#D77A92","Fresh":"#2E9BC6","Oud":"#6E1423","Powdery":"#C3B2D6","Rose":"#C2185B","Leather":"#6E4A2F","White Floral":"#E8DCC8","Green":"#58A97A","Lavender":"#8E7CC3","Aquatic":"#2E9BC6","Cinnamon":"#A64B1F","Honey":"#E8B93C","Earthy":"#7A6248","Marine":"#1479B8","Tobacco":"#7C4A21","Caramel":"#C98A3D","Tropical":"#E8833A","Coconut":"#B8A88A","Patchouli":"#5F4A3A","Balsamic":"#9C6B1E","Smoky":"#6B6B6B","Animalic":"#8A6D4A","Nutty":"#A67C52","Tuberose":"#EFA8B8","Almond":"#D8B48F","Soft Spicy":"#D98E5A","Coffee":"#4A2A1A","Rum":"#8A3A14","Ozonic":"#9CC8D8","Iris":"#9A8AC8","Chocolate":"#5A3421","Gourmand":"#C98A5A","Salty":"#8AA8B8","Cacao":"#6E3A2A","Violet":"#7A6AC8","Lactonic":"#E8D8C0","Spicy":"#C65A2E","Mossy":"#5A7A4A","Herbal":"#6A9A5A","Yellow Floral":"#E8C547","Boozy":"#9A5A2A","Cannabis":"#5A7A3A","Whiskey":"#B87A2A","Beeswax":"#D9A521","Sour":"#B8C41F","Candy":"#E86A92"};
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 var ACCORD_LABELS={'Animalic':'Warm & sensual','Balsamic':'Warm & resinous','Lactonic':'Creamy','Ozonic':'Fresh & airy','Gourmand':'Dessert-like','Aromatic':'Herbal & fresh','Cannabis':'Green & herbal','Boozy':'Warm & rich','Sour':'Tangy','Mossy':'Green & earthy','Yellow Floral':'Golden floral','Aquatic':'Watery & fresh','Marine':'Sea-like','Musky':'Soft musk','Powdery':'Soft & powdery'};
+/* real note pictures: every note name maps to a photograph of
+   that ingredient (variants share the ingredient photo, e.g.
+   Turkish Rose -> rose, Sicilian Lemon -> lemon) */
+var NOTE_IMG=[
+[/neroli essence/,'neroli-essence'],
+[/orange blossom|african orange flower/,'orange-blossom'],
+[/neroli/,'neroli'],
+[/bergamot/,'bergamot'],
+[/mandarin|tangerine|clementine/,'mandarin'],
+[/grapefruit/,'grapefruit'],
+[/lemon|citron|yuzu/,'lemon'],
+[/\blime\b/,'lime'],
+[/orange|citruses|citrus/,'orange'],
+[/quince/,'quince'],
+[/\bpear\b/,'pear'],
+[/pineapple/,'pineapple'],
+[/apple/,'apple'],
+[/apricot/,'apricot'],
+[/peach|nectarine/,'peach'],
+[/plum/,'plum'],
+[/cherry/,'cherry'],
+[/raspberry/,'raspberry'],
+[/fizz candy/,'candy'],
+[/strawberry/,'strawberry'],
+[/blackberry/,'blackberry'],
+[/red currant|red berries|red fruits/,'red-berries'],
+[/black ?currant|cassis/,'blackcurrant'],
+[/mango/,'mango'],
+[/passionfruit|passion fruit/,'passionfruit'],
+[/pitahaya|dragon/,'dragon-fruit'],
+[/watermelon/,'watermelon'],
+[/melon/,'melon'],
+[/litchi|lychee/,'lychee'],
+[/fig leaf/,'green-leaves'],
+[/\bfig\b/,'fig'],
+[/pomegranate/,'pomegranate'],
+[/coconut/,'coconut'],
+[/banana/,'banana'],
+[/rhubarb/,'rhubarb'],
+[/\bdates\b/,'dates'],
+[/tropical|fruity|fruits/,'mixed-fruit'],
+[/rosewood|palisander/,'rosewood'],
+[/pomarose/,'rose'],
+[/\brose\b|rose petals|rose water/,'rose'],
+[/jasmine|hedione/,'jasmine'],
+[/tuberose/,'tuberose'],
+[/gardenia|tiare/,'gardenia'],
+[/champaca/,'champaca'],
+[/magnolia/,'magnolia'],
+[/peony|petalia/,'peony'],
+[/violet leaf/,'green-leaves'],
+[/violet/,'violet'],
+[/\biris\b|orris/,'iris'],
+[/lavender/,'lavender'],
+[/freesia/,'freesia'],
+[/hibiscus/,'hibiscus'],
+[/orchid/,'orchid'],
+[/lily-of-the-valley/,'lily-of-the-valley'],
+[/lily|mahonial/,'lily'],
+[/ylang/,'ylang-ylang'],
+[/mimosa/,'mimosa'],
+[/carnation/,'carnation'],
+[/frangipani/,'frangipani'],
+[/honeysuckle/,'honeysuckle'],
+[/narcissus/,'narcissus'],
+[/lotus/,'lotus'],
+[/marigold|broom/,'marigold'],
+[/osmanthus/,'osmanthus'],
+[/heliotrope/,'heliotrope'],
+[/wisteria/,'wisteria'],
+[/cotton flower/,'cotton-flower'],
+[/cyclamen/,'cyclamen'],
+[/immortelle/,'immortelle'],
+[/geranium|pelargonium/,'geranium'],
+[/davana/,'davana'],
+[/nutmeg flower/,'nutmeg'],
+[/chamomile/,'chamomile'],
+[/cucumber/,'cucumber'],
+[/myrtle/,'myrtle'],
+[/petitgrain/,'petitgrain'],
+[/hawthorn|pitosporum|white flowers|flowers|floral|amyl salicylate/,'white-flowers'],
+[/cardamom/,'cardamom'],
+[/cinnamon/,'cinnamon'],
+[/saffron/,'saffron'],
+[/ginger/,'ginger'],
+[/nutmeg/,'nutmeg'],
+[/clove|pimento/,'clove'],
+[/pink pepper/,'pink-pepper'],
+[/peppermint|\bmint\b/,'mint'],
+[/pepperwood/,'wood'],
+[/pepper/,'black-pepper'],
+[/coriander/,'coriander'],
+[/cumin|caraway/,'cumin'],
+[/anise/,'anise'],
+[/licorice/,'licorice'],
+[/basil/,'basil'],
+[/sage/,'sage'],
+[/rosemary/,'rosemary'],
+[/thyme/,'thyme'],
+[/bay leaf/,'bay-leaf'],
+[/artemisia|wormwood/,'artemisia'],
+[/juniper/,'juniper'],
+[/angelica/,'angelica'],
+[/celery/,'celery'],
+[/oregano|tarragon/,'herbs'],
+[/green tea/,'green-tea'],
+[/\btea\b|\bmate\b/,'black-tea'],
+[/spices|spicy/,'spices'],
+[/cedar|iso e super|georgywood/,'cedar'],
+[/sandalwood/,'sandalwood'],
+[/agarwood|\boud\b/,'oud'],
+[/patchouli|akigalawood/,'patchouli'],
+[/vetiver|cypriol|nagarmotha/,'vetiver'],
+[/oakmoss|oak moss|moss/,'oakmoss'],
+[/birch/,'birch'],
+[/fir resin/,'resin'],
+[/balsam fir|\bfir\b|\bpine\b/,'pine'],
+[/cypress/,'cypress'],
+[/palo santo/,'palo-santo'],
+[/papyrus/,'papyrus'],
+[/fern/,'fern'],
+[/\bgrass\b/,'grass'],
+[/ivy|green/,'green-leaves'],
+[/guaiac|mahogany|leatherwood|cashmere wood|precious woods|white woods|dry wood|woody|driftwood|\bwood\b|\boak\b/,'wood'],
+[/ambergris|ambroxan|ambrofix|cetalox/,'ambergris'],
+[/amber/,'amber'],
+[/benzoin/,'benzoin'],
+[/labdanum|cistus/,'labdanum'],
+[/frankincense|olibanum/,'frankincense'],
+[/incense|mystikal/,'incense-smoke'],
+[/myrrh|opoponax/,'myrrh'],
+[/styrax|tolu|balsam/,'balsam'],
+[/mastic|lentisque/,'mastic'],
+[/elemi/,'elemi'],
+[/galbanum/,'galbanum'],
+[/resin/,'resin'],
+[/vanilla|vanille/,'vanilla'],
+[/tonka|coumarin/,'tonka'],
+[/caramel|toffee|praline|gourmand/,'caramel'],
+[/chocolate/,'chocolate'],
+[/cacao|cocoa/,'cacao'],
+[/coffee/,'coffee'],
+[/beeswax|honeycomb/,'honeycomb'],
+[/honey/,'honey'],
+[/almond/,'almond'],
+[/pistachio/,'pistachio'],
+[/hazelnut/,'hazelnut'],
+[/chestnut/,'chestnut'],
+[/marshmallow/,'marshmallow'],
+[/cotton candy/,'cotton-candy'],
+[/candy/,'candy'],
+[/sugar/,'sugar'],
+[/whipped cream/,'whipped-cream'],
+[/ice cream/,'ice-cream'],
+[/loukhoum/,'turkish-delight'],
+[/butter/,'butter'],
+[/milk/,'milk'],
+[/\brum\b/,'rum'],
+[/cognac/,'cognac'],
+[/whiskey|whisky/,'whiskey'],
+[/tobacco/,'tobacco'],
+[/leather/,'leather'],
+[/suede/,'suede'],
+[/cashmeran|cashmere/,'cashmere'],
+[/musk|ambrette|habanolide|helvetolide|ambrettolide|civet|castoreum/,'musk'],
+[/\bsalt\b/,'salt'],
+[/\bice\b/,'ice'],
+[/truffle|soil/,'truffle'],
+[/mineral|mountain air/,'mineral-stones'],
+[/sesame/,'sesame'],
+[/barley/,'barley'],
+[/sea|marine|water|calone|aquozone|calypsone|aquatic/,'sea'],
+[/aldehyde/,'perfume-mist']
+];
+function noteImg(n){
+  var s=n.toLowerCase();
+  for(var i=0;i<NOTE_IMG.length;i++)if(NOTE_IMG[i][0].test(s))return NOTE_IMG[i][1];
+  return 'perfume-oil';
+}
 function noteSection(title,when,list,p){
   if(!list.length)return '';
   var chips=list.map(function(n){
-    return '<span class="dlg-chip"><i style="background:'+tint(p.c,.16)+'" aria-hidden="true">'+esc(n.charAt(0))+'</i><span>'+esc(n)+'</span></span>';
+    return '<span class="dlg-chip"><img src="assets/notes/'+noteImg(n)+'.jpg" alt="" width="80" height="80" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'data:image/jpeg;base64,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\'"><span>'+esc(n)+'</span></span>';
   }).join('');
   return '<section class="dlg-note" aria-label="'+title+'"><p class="eyebrow">Notes</p><h4>'+title+'</h4>'
     +'<p class="when">'+when+'</p><div class="dlg-chips">'+chips+'</div></section>';
 }
 var dlg=document.getElementById('dlg');
 function openDlg(p){
-  document.getElementById('dlgStage').style.background='linear-gradient(165deg,'+tint(p.c,.18)+','+tint(p.c,.4)+')';
-  document.getElementById('dlgDisc').style.background='radial-gradient(circle at 35% 30%,'+tint(p.c,.55)+','+p.c+')';
+  document.getElementById('dlgStage').style.background='linear-gradient(165deg,'+tint(p.c,.14)+','+tint(p.c,.30)+')';
+  document.getElementById('dlgDisc').style.background='radial-gradient(circle at 35% 30%,'+tint(p.c,.72)+','+p.c+')';
   document.getElementById('dlgImg').src=p.made?nearestBottle(p):bottleSrc(p);
   document.getElementById('dlgName').textContent=p.n;
   document.getElementById('dlgInsp').textContent='inspired by '+p.i+' · For '+(p.g==='ANYONE'?'everyone':p.g.toLowerCase())+(p.made?' · Made on order for you':'');
@@ -1022,7 +1214,7 @@ function openDlg(p){
   document.getElementById('dlgAcc').innerHTML=p.acc.split(', ').map(function(a,i){
     var w=Math.max(38,100-i*13);
     return '<div class="dlg-acc"><span class="dlg-acc-name">'+esc(ACCORD_LABELS[a]||a)+'</span>'
-      +'<span class="dlg-acc-track"><span class="dlg-acc-fill" style="width:'+w+'%;background:'+(ACCORD_COLORS[a]||p.c)+'"></span></span></div>';
+      +'<span class="dlg-acc-track"><span class="dlg-acc-fill" style="width:'+w+'%;background:linear-gradient(90deg,'+shade(p.c,1.15)+','+shade(p.c,.75)+')"></span></span></div>';
   }).join('');
   document.getElementById('dlgBest').innerHTML=p.best.split(', ').map(function(b){return '<span>'+esc(b)+'</span>';}).join('');
   var accSec=document.getElementById('dlgAccords');
@@ -1058,8 +1250,8 @@ var madeCardEls=MADE.map(function(p,idx){
   p._cats=p.t?p.t.split(', '):[];
   p._q=(p.n+' '+p.i).toLowerCase();
   var card=document.createElement('button');card.className='card made-card';card.dataset.idx=idx;
-  card.innerHTML='<div class="stage" style="background:linear-gradient(165deg,'+tint(p.c,.16)+','+tint(p.c,.34)+')">'
-    +'<div class="disc" style="background:radial-gradient(circle at 35% 30%,'+tint(p.c,.55)+','+p.c+')"></div>'
+  card.innerHTML='<div class="stage" style="background:linear-gradient(165deg,'+tint(p.c,.14)+','+tint(p.c,.30)+')">'
+    +'<div class="disc" style="background:radial-gradient(circle at 35% 30%,'+tint(p.c,.72)+','+p.c+')"></div>'
     +'<span class="tag">'+(p.g==='ANYONE'?'EVERYONE':p.g)+'</span><img src="'+nearestBottle(p)+'" alt="RAHMANÉ '+esc(p.n)+' bottle" loading="lazy" decoding="async" width="440" height="902"></div>'
     +'<div class="meta"><h3>'+esc(p.n)+'</h3><div class="insp">inspired by '+esc(p.i)+'</div>'
     +'<div class="row"><span class="price">'+p.p+' <small>· 30 ml</small></span><span class="dot" style="background:'+p.c+'"></span></div>'
@@ -1195,12 +1387,26 @@ function markNav(activeHref){
     a.classList.toggle('on',a.getAttribute('href')===(activeHref||'#'+currentPage));
   });
 }
-function jumpToReviews(){
-  var el=document.getElementById('reviews');
-  if(el)jumpTo(Math.max(0,el.getBoundingClientRect().top+window.scrollY-76));
+/* land on the "Customer reviews" heading itself, just under the
+   sticky nav — not on the section's padded top, which left the
+   heading well below the fold line and needed extra scrolling.
+   offsetTop is layout position, so the page-open rise animation
+   (a transform) cannot skew the measurement. */
+function reviewsY(){
+  /* off-screen cards use a placeholder height (content-visibility),
+     so the reviews' measured position is far too high until every
+     card above has laid out for real — force that first, or the
+     jump lands well before the heading */
+  document.getElementById('made').classList.add('full-layout');
+  var el=document.querySelector('#reviews h2'),y=0;
+  while(el){y+=el.offsetTop;el=el.offsetParent;}
+  var nav=document.querySelector('nav');
+  return Math.max(0,y-(nav?nav.offsetHeight:76)-14);
 }
+function jumpToReviews(){jumpTo(reviewsY());}
 function openPage(id){
   if(currentPage===id){jumpTo(0);return;}
+  if(id!=='made')document.getElementById('made').classList.remove('full-layout');
   if(!currentPage)homeScroll=window.scrollY;
   currentPage=id;
   document.body.dataset.page=id;
@@ -1210,6 +1416,7 @@ function openPage(id){
   jumpTo(0);
 }
 function closePage(targetId,toTop){
+  document.getElementById('made').classList.remove('full-layout');
   currentPage=null;
   delete document.body.dataset.page;
   document.body.classList.remove('page-open');
@@ -1228,8 +1435,7 @@ function navigate(href){
     /* customer reviews sit after Choose Your Perfume: open that
        page and land straight on the reviews, no dragging */
     if(currentPage==='made'){
-      var el=document.getElementById('reviews');
-      if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+      window.scrollTo({top:reviewsY(),behavior:reduced?'auto':'smooth'});
     }else{openPage('made');jumpToReviews();}
     markNav('#reviews');pushPage(href,'made');
   }else if(PAGES[id]){
