@@ -373,6 +373,9 @@ dialog{max-height:92dvh;overflow:auto}
  .bottle-wrap{height:318px;max-height:calc(100% - 50px)}
  .slide-floor{bottom:14px}
 }
+/* confetti rain canvas: falls over the page (and the perfume
+   dialog) when a WhatsApp order button is tapped */
+.confetti-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;border:0;margin:0;padding:0;background:transparent}
 ::selection{background:#f0dfae;color:#0a0a0a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}.reveal{opacity:1;transform:none}}
 
@@ -1634,6 +1637,98 @@ window.addEventListener('popstate',function(){
 });
 if(location.hash==='#reviews'){openPage('made');jumpToReviews();markNav('#reviews');homeScroll=0;}
 else if(PAGES[location.hash.slice(1)]){openPage(location.hash.slice(1));homeScroll=0;}
+
+/* Confetti rain when a customer taps any WhatsApp order button:
+   gold pieces fall smoothly from above, like a celebration, while
+   WhatsApp opens as normal (the tap is never delayed or blocked). */
+(function(){
+  var raf=0,canvas=null;
+  var COLORS=['#d4af37','#d4af37','#d4af37','#c9a227','#c9a227','#f3e2ae','#f3e2ae','#9a7414','#0a0a0a','#f7efdb','#25d366'];
+  function stop(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;
+    if(canvas){canvas.remove();canvas=null;}
+  }
+  function rain(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    stop();
+    var W=window.innerWidth,H=window.innerHeight;
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas=document.createElement('canvas');
+    canvas.className='confetti-canvas';
+    canvas.setAttribute('aria-hidden','true');
+    canvas.width=Math.round(W*dpr);
+    canvas.height=Math.round(H*dpr);
+    /* inside the open perfume dialog when there is one, so the rain
+       also falls over it; otherwise over the page */
+    var dlg=document.querySelector('dialog[open]');
+    (dlg||document.body).appendChild(canvas);
+    var ctx=canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var count=Math.round(Math.min(170,Math.max(90,W/8)));
+    var pieces=[],i;
+    for(i=0;i<count;i++){
+      var kind=Math.random();
+      pieces.push({
+        x:Math.random()*W,
+        /* staggered from above the top edge (a few already entering
+           the top of the screen), so the rain starts at once and
+           keeps falling for a few seconds */
+        y:(Math.random()*0.72-0.58)*H,
+        w:6+Math.random()*7,
+        h:kind<0.2?14+Math.random()*12:5+Math.random()*6,
+        round:kind>=0.2&&kind<0.45,
+        color:COLORS[(Math.random()*COLORS.length)|0],
+        vy:150+Math.random()*170,
+        sway:18+Math.random()*46,
+        swaySpeed:0.9+Math.random()*1.6,
+        phase:Math.random()*Math.PI*2,
+        rot:Math.random()*Math.PI*2,
+        rotSpeed:(Math.random()-0.5)*7,
+        flutter:2+Math.random()*4
+      });
+    }
+    var start=performance.now(),last=start;
+    function frame(now){
+      var dt=Math.min((now-last)/1000,0.05);last=now;
+      var t=(now-start)/1000;
+      ctx.clearRect(0,0,W,H);
+      var alive=false;
+      for(var j=0;j<pieces.length;j++){
+        var p=pieces[j];
+        p.y+=p.vy*dt;
+        p.rot+=p.rotSpeed*dt;
+        if(p.y<H+40)alive=true;
+        if(p.y<-40||p.y>H+40)continue;
+        var x=p.x+Math.sin(t*p.swaySpeed+p.phase)*p.sway;
+        var alpha=t>2.7?Math.max(0,1-(t-2.7)/0.9):1;
+        if(alpha<=0)continue;
+        ctx.save();
+        ctx.globalAlpha=alpha;
+        ctx.translate(x,p.y);
+        ctx.rotate(p.rot);
+        /* flutter: pieces turn edge-on and back as they fall */
+        ctx.scale(Math.max(0.18,Math.abs(Math.cos(t*p.flutter+p.phase))),1);
+        ctx.fillStyle=p.color;
+        if(p.round){
+          ctx.beginPath();
+          ctx.arc(0,0,p.w/2,0,Math.PI*2);
+          ctx.fill();
+        }else{
+          ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        }
+        ctx.restore();
+      }
+      if(alive&&t<4.4){raf=requestAnimationFrame(frame);}
+      else stop();
+    }
+    frame(start); /* first pieces visible the instant of the tap */
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest)return;
+    if(e.target.closest('a[href*="wa.me"]'))rain();
+  });
+})();
 </script>
 </body>
 </html>
