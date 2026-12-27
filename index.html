@@ -21,13 +21,15 @@
 :root{--ink:#0a0a0a;--grey:#5f5a52;--line:#e6d9b8;--gold:#9a7414;--gold-bright:#d4af37;--gold-soft:#f7efdb;--liquid:#fff;--page-ink:#0a0a0a;--page-grey:#5f5a52;--page-line:#e6d9b8;--navbg:rgba(255,255,255,.92)}
 html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
 body{font-family:Manrope,system-ui,sans-serif;background:#fff;color:var(--page-ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));transition:color .45s ease}
-/* Featured Perfumes showcase: white page, black text; only inside
-   this section the ground floods with the bottle's liquid colour.
-   Two layers cross-fade on dissolve. */
-.week-showcase{--page-ink:#0a0a0a;--page-grey:rgba(10,10,10,.68);--page-line:#e0cd96;border:1px solid var(--line);position:relative;isolation:isolate;overflow:hidden;border-radius:36px;margin-top:26px;padding:24px clamp(10px,3vw,36px) 26px;color:var(--page-ink);transition:color .45s ease}
-.week-showcase .week-pill{margin-top:0}
-.bg-flood{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.bg-flood.on{opacity:1}
+/* Perfumes of the Week — one-bottle orbit: white page, black text;
+   only inside this panel the ground melts to a soft tint of the
+   showing perfume's liquid colour. Exactly one whole bottle at a
+   time, centre stage, with its colourful accords and notes beside
+   it. Nothing outside the panel changes colour. */
+.orbit{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:36px;margin-top:26px;padding:24px clamp(16px,3vw,40px) 30px;background-color:#f6e8ea;color:#111;text-align:left;transition:background-color 1s ease}
+.orbit .week-pill{display:flex;width:fit-content;margin:0 auto;position:relative;z-index:1}
+.orbit-glow{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.orbit-glow.on{opacity:1}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
@@ -58,60 +60,87 @@ h1 em{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;l
 .week-pill{color:#111;display:inline-flex;align-items:center;gap:9px;margin-top:34px;border:1px solid var(--line);border-radius:999px;padding:9px 20px;font-size:12.5px;font-weight:800;letter-spacing:.24em;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.05)}
 .week-pill i{width:8px;height:8px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 0 3px var(--gold-soft);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.55}}
-/* dissolve stage: one whole bottle melts into the next — soft blur,
-   gentle scale — while the showcase colour floods to the new
-   bottle's liquid colour and its name rises in big text behind it */
-.slide-zone{padding:18px 0 0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.slide-zone:active{cursor:grabbing}
-.slide-stage{position:relative;height:clamp(560px,60vw,680px);overflow:hidden;perspective:1100px}
-.big-name{position:absolute;left:50%;top:3%;transform:translate(-50%,18px);z-index:1;width:100%;text-align:center;font-size:clamp(46px,11vw,150px);line-height:.94;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:var(--page-ink);opacity:0;filter:blur(10px);pointer-events:none;transition:opacity .32s ease,transform .38s cubic-bezier(.22,1,.36,1),filter .32s ease,color .45s ease}
-.big-name span{display:block}
-.big-name.show{opacity:.96;transform:translate(-50%,0);filter:blur(0)}
-/* soft halo of liquid colour glowing behind the bottle, cross-fading
-   with each dissolve */
-.slide-halo{position:absolute;left:50%;bottom:-6%;z-index:1;width:min(580px,92vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.22,1,.36,1)}
-.slide-halo.on{opacity:1}
-/* the name lands first, then the whole bottle flies down in 3D —
-   tilted as it falls, straightening as it settles — and hovers
-   above its shadow like it is floating. The dissolve itself is
-   short: the old bottle melts away in about a quarter second. */
-.slide-card{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;border:0;padding:0 0 54px;background:transparent;opacity:0;transform:translateY(-78px) scale(.93) rotateX(16deg) rotateY(-13deg);transform-origin:50% 62%;transform-style:preserve-3d;filter:blur(12px);pointer-events:none;will-change:transform,opacity,filter}
-/* fixed bottle height with clear headroom above and a gap below,
-   so the whole bottle — cap to mountain base — stays in view at
-   every point of the fall, never cropped */
-.bottle-wrap{position:relative;display:block;height:408px;max-height:calc(100% - 54px);max-width:82vw;pointer-events:none;filter:drop-shadow(0 20px 24px rgba(0,0,0,.30));animation:hoverFloat 4.6s ease-in-out infinite}
-.bottle-wrap img{display:block;height:100%;width:auto;max-width:82vw;object-fit:contain}
+/* single-bottle stage: subtle ring and shadow under the one
+   bottle, which floats slightly and turns/fades out and back in
+   as the next perfume takes its place — never two bottles
+   standing together, never cropped */
+.orbit-main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);align-items:center;gap:clamp(8px,3vw,48px);margin-top:4px}
+.orbit-stage{position:relative;height:min(580px,62vw);min-height:500px;perspective:1100px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.orbit-stage:active{cursor:grabbing}
+.orbit-ring{position:absolute;left:50%;top:89%;width:min(74%,520px);aspect-ratio:3.6/1;transform:translate(-50%,-50%);border:1.5px solid rgba(168,73,88,.38);border-radius:50%;transition:border-color 1s ease;pointer-events:none}
+.orbit-ring::after{content:"";position:absolute;inset:12% 5%;border:1px dashed rgba(20,20,20,.14);border-radius:50%}
+.orbit-shadow{position:absolute;left:50%;top:88.5%;width:min(300px,46%);height:34px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.30) 0%,rgba(0,0,0,0) 68%);animation:orbitShadow 5s ease-in-out infinite;pointer-events:none}
+@keyframes orbitShadow{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.85}50%{transform:translateX(-50%) scaleX(.88);opacity:.6}}
+.orbit-bottle{position:absolute;left:50%;top:50%;height:min(528px,92%);transform:translate(-50%,-52%);transition:transform .34s cubic-bezier(.4,0,.6,1),opacity .34s ease;z-index:2;opacity:1;pointer-events:none}
 /* bottle artwork carries more transparent space on its right side,
-   so every bottle is nudged right by that amount — the visible
-   bottle, not just its image box, sits dead centre. The float is
-   a slight rise and fall only — no tilt, no shaking. */
-@keyframes hoverFloat{0%,100%{transform:translate(3.6%,0)}50%{transform:translate(3.6%,-6px)}}
-.slide-card.enter{transition:opacity .36s ease .07s,transform .62s cubic-bezier(.22,1.14,.36,1) .07s,filter .36s ease .07s}
-.slide-card.leave{transition:opacity .26s ease,transform .38s ease-in,filter .26s ease}
-.slide-card.active{opacity:1;transform:translateY(0) scale(1) rotateX(0deg) rotateY(0deg);filter:blur(0);pointer-events:auto}
-.slide-card.gone{opacity:0;transform:translateY(-40px) scale(.96) rotateX(-9deg) rotateY(13deg);filter:blur(12px)}
-/* shadow on the ground below the flying bottle: small and light
-   while the bottle is high, growing darker as it comes down,
-   then breathing gently in time with the hover */
-.slide-floor{position:absolute;left:50%;bottom:16px;z-index:0;width:min(380px,64vw);height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.46) 0%,rgba(0,0,0,.22) 48%,rgba(0,0,0,0) 72%);filter:blur(9px);pointer-events:none}
-.slide-floor.land{animation:shadowLand .72s cubic-bezier(.22,1,.36,1) both,shadowHover 4.6s ease-in-out .72s infinite}
-@keyframes shadowLand{from{transform:translateX(-50%) scale(.52);opacity:.3}to{transform:translateX(-50%) scale(1);opacity:.95}}
-@keyframes shadowHover{0%,100%{transform:translateX(-50%) scale(1);opacity:.95}50%{transform:translateX(-50%) scale(.9);opacity:.7}}
-/* while the showcase is off-screen its float/shadow/pulse pause,
-   so they never steal smoothness from the catalogue below */
-.week-showcase.paused .bottle-wrap,.week-showcase.paused .slide-floor,.week-showcase.paused .week-pill i{animation-play-state:paused}
-.slide-now{text-align:center;min-height:64px;margin-top:8px;transition:opacity .18s ease}
-.slide-now.dim{opacity:.2}
-.slide-now .nm{font-size:clamp(21px,3vw,28px);font-weight:800;letter-spacing:.06em;display:inline-flex;align-items:center;gap:11px}
-.slide-now .nm i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px var(--page-line);transition:background .5s}
-.slide-now .sub{color:var(--page-grey);font-size:14.5px;font-weight:600;margin-top:3px;transition:color .45s ease}
-.slide-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
-.slide-arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--page-line);background:rgba(255,255,255,.14);color:var(--page-ink);font-size:19px;font-weight:800;display:grid;place-items:center;transition:background-color .3s,color .45s ease,border-color .45s ease}
-.slide-arrow:hover{background:rgba(255,255,255,.30)}
-.slide-dots{display:flex;gap:9px;align-items:center}
-.slide-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--page-ink);opacity:.32;transition:opacity .35s,transform .35s}
-.slide-dots button.on{opacity:1;transform:scale(1.35);background:var(--gold-bright)}
-.slide-hint{text-align:center;color:var(--page-grey);font-size:12.5px;font-weight:700;letter-spacing:.14em;margin-top:12px;transition:color .45s ease}
+   so it is nudged right by that amount — the visible bottle, not
+   just its image box, sits dead centre. Exact bottle, unchanged
+   width and height proportions; only the liquid colour differs
+   per perfume. The float is a slight rise and fall only. */
+.orbit-bottle img{display:block;height:100%;width:auto;filter:drop-shadow(0 26px 24px rgba(0,0,0,.22));animation:orbitFloat 5s ease-in-out infinite;user-select:none;-webkit-user-drag:none}
+@keyframes orbitFloat{0%,100%{transform:translate(3.6%,0)}50%{transform:translate(3.6%,-9px)}}
+.orbit-bottle.leave-next{transform:translate(-50%,-52%) translateX(-52px) rotateY(42deg) scale(.96);opacity:0}
+.orbit-bottle.leave-prev{transform:translate(-50%,-52%) translateX(52px) rotateY(-42deg) scale(.96);opacity:0}
+.orbit-bottle.enter-next{transform:translate(-50%,-52%) translateX(52px) rotateY(-42deg) scale(.96);opacity:0}
+.orbit-bottle.enter-prev{transform:translate(-50%,-52%) translateX(-52px) rotateY(42deg) scale(.96);opacity:0}
+.orbit-bottle.no-anim{transition:none}
+/* while the orbit is off-screen its float/shadow pause, so they
+   never steal smoothness from the catalogue below */
+.orbit.paused .orbit-bottle img,.orbit.paused .orbit-shadow,.orbit.paused .week-pill i{animation-play-state:paused}
+/* info beside the bottle: name, inspired-by, price and counter
+   change together with the bottle; accords and notes are
+   colourful, with no top/heart/base labels */
+.orbit-info{max-width:460px;width:100%;justify-self:center}
+.orbit-info-inner.swap{animation:orbitInfoIn .55s cubic-bezier(.22,.8,.24,1) both}
+@keyframes orbitInfoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.orbit-counter{font-size:13px;letter-spacing:.3em;color:#555;font-weight:700}
+.orbit-counter b{color:#111;font-weight:800}
+.orbit-name{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(38px,4.2vw,56px);line-height:1.05;letter-spacing:.05em;margin:8px 0 4px;color:#111}
+.orbit-inspired{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:clamp(19px,2vw,23px);color:#444;margin:0}
+.orbit-price{font-size:17px;font-weight:800;letter-spacing:.04em;margin:14px 0 2px;color:#111}
+.orbit-line{font-size:14.5px;color:#555;margin:0 0 18px;font-weight:600}
+.orbit-accords{display:grid;gap:7px;margin:0 0 16px}
+.orbit-accord{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:12px}
+.orbit-accord span{font-size:13.5px;font-weight:700;letter-spacing:.03em;color:#2b2b2b;text-align:right}
+.orbit-accord .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden}
+.orbit-accord .bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.22,.8,.24,1)}
+.orbit-notes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.orbit-note{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.07);border-radius:999px;padding:6px 13px 6px 10px;font-size:13.5px;font-weight:700;color:#2b2b2b}
+.orbit-note i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.orbit-order{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:13px 28px;background:#111;color:#fff;border-radius:999px;font-size:16px;font-weight:700;letter-spacing:.03em;transition:transform .2s ease,background .25s ease}
+.orbit-order:hover{background:#000;transform:translateY(-1px)}
+.orbit-order svg{width:20px;height:20px;fill:#4be07f;flex:0 0 auto}
+.orbit-controls{display:flex;align-items:center;gap:18px;margin-top:24px}
+.orbit-arrow{width:46px;height:46px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.22);background:rgba(255,255,255,.85);color:#111;display:grid;place-items:center;transition:background .2s,color .2s}
+.orbit-arrow:hover{background:#111;color:#fff}
+.orbit-arrow svg{width:18px;height:18px}
+.orbit-swatches{display:flex;gap:10px;align-items:center}
+.orbit-swatch{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.9);box-shadow:0 1px 5px rgba(0,0,0,.25);position:relative;transition:transform .25s ease}
+.orbit-swatch::after{content:"";position:absolute;inset:-9px}
+.orbit-swatch:hover{transform:scale(1.15)}
+.orbit-swatch.active{transform:scale(1.22);box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+.orbit-arrow:focus-visible,.orbit-swatch:focus-visible,.orbit-order:focus-visible{outline:2px solid #111;outline-offset:3px}
+@media(max-width:900px){
+ .orbit{border-radius:28px;padding:20px 16px 26px}
+ .orbit-main{grid-template-columns:minmax(0,1fr);gap:2px}
+ .orbit-stage{height:400px;min-height:0}
+ .orbit-bottle{height:368px}
+ .orbit-ring{width:88%;top:90%}
+ .orbit-shadow{top:89.5%;width:210px}
+ .orbit-info{max-width:480px;text-align:center}
+ .orbit-name{font-size:36px}
+ .orbit-accords{max-width:400px;margin-left:auto;margin-right:auto}
+ .orbit-accord{grid-template-columns:104px 1fr}
+ .orbit-notes{justify-content:center}
+ .orbit-controls{justify-content:center}
+}
+@media(max-width:380px){
+ .orbit-stage{height:368px}
+ .orbit-bottle{height:334px}
+ .orbit-name{font-size:32px}
+ .orbit-accord{grid-template-columns:96px 1fr;gap:9px}
+ .orbit-accord span{font-size:12.5px}
+}
 .hero-sub{max-width:640px;margin:24px auto 0;color:var(--page-grey);font-size:17px;line-height:1.65;font-weight:500;transition:color .45s ease}
 .hero-cta .btn{background:var(--page-ink);color:var(--liquid);transition:background-color .45s ease,color .45s ease,transform .25s,box-shadow .25s}
 .hero-cta{display:flex;gap:10px 24px;justify-content:center;align-items:center;margin-top:22px;flex-wrap:wrap}
@@ -367,11 +396,6 @@ dialog{max-height:92dvh;overflow:auto}
  .navin{gap:10px}
  nav .btn.small{padding:9px 13px;font-size:12.5px;gap:6px}
  nav .wa-ico{width:17px;height:17px}
- .week-showcase{border-radius:28px;padding:20px 8px 22px}
- .slide-stage{height:500px}
- .slide-card{padding-bottom:50px}
- .bottle-wrap{height:318px;max-height:calc(100% - 50px)}
- .slide-floor{bottom:14px}
 }
 /* confetti rain canvas: falls over the page (and the perfume
    dialog) when a WhatsApp order button is tapped */
@@ -393,26 +417,34 @@ dialog{max-height:92dvh;overflow:auto}
 <header class="hero wrap">
   <div class="kick">RAHMANÉ · EXTRAIT DE PARFUM</div>
   <h1>Luxury not<br>just in <em>name.</em></h1>
-  <div class="week-showcase" id="weekShowcase">
-  <div class="bg-flood" id="floodA" aria-hidden="true"></div>
-  <div class="bg-flood" id="floodB" aria-hidden="true"></div>
+  <div class="orbit" id="orbitShowcase" aria-label="Perfumes of the week">
+  <div class="orbit-glow" id="orbitGlowA" aria-hidden="true"></div>
+  <div class="orbit-glow" id="orbitGlowB" aria-hidden="true"></div>
   <div class="week-pill"><i></i>PERFUMES OF THE WEEK</div>
-  <div class="slide-zone" id="slideZone" aria-label="Perfumes of the week. Swipe for the next perfume, tap a bottle to view it.">
-    <div class="slide-stage">
-      <div class="slide-floor" id="slideFloor" aria-hidden="true"></div>
-      <div class="big-name" id="bigName" aria-hidden="true"></div>
-      <div class="slide-halo" id="haloA" aria-hidden="true"></div>
-      <div class="slide-halo" id="haloB" aria-hidden="true"></div>
-      <div id="slideTrack"></div>
+  <div class="orbit-main">
+    <div class="orbit-stage" id="orbitStage" aria-label="One perfume at a time. Swipe for the next perfume, tap the bottle to view it.">
+      <div class="orbit-ring" id="orbitRing" aria-hidden="true"></div>
+      <div class="orbit-shadow" aria-hidden="true"></div>
+      <figure class="orbit-bottle" id="orbitBottle"><img id="orbitBottleImg" alt="RAHMANÉ CRIMSON AMBER perfume bottle, crimson rose liquid" width="440" height="902" draggable="false"></figure>
+    </div>
+    <div class="orbit-info">
+      <div class="orbit-info-inner" id="orbitInfoInner">
+        <div class="orbit-counter"><b id="orbitCounterNow">1</b> / 5</div>
+        <h2 class="orbit-name" id="orbitName">CRIMSON AMBER</h2>
+        <p class="orbit-inspired" id="orbitInspired">inspired by Baccarat Rouge 540</p>
+        <p class="orbit-price" id="orbitPrice">₹549 · 30 ml · 33% extrait</p>
+        <p class="orbit-line">Potent extrait, crafted for hours of wear.</p>
+        <div class="orbit-accords" id="orbitAccords" aria-label="Main accords"></div>
+        <div class="orbit-notes" id="orbitNotes" aria-label="Notes"></div>
+        <a class="orbit-order" id="orbitOrder" href="https://wa.me/919364852049?text=Hello%20RAHMAN%C3%89%2C%20I%20want%20to%20order%20CRIMSON%20AMBER%20(30%20ml%2C%20%E2%82%B9549).%20Please%20confirm%20shipping%20for%20my%20PIN." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.82 9.82 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.41"/></svg><span id="orbitOrderLabel">Order CRIMSON AMBER</span></a>
+      </div>
+      <div class="orbit-controls">
+        <button class="orbit-arrow" id="orbitPrev" type="button" aria-label="Previous perfume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="orbit-swatches" id="orbitSwatches"></div>
+        <button class="orbit-arrow" id="orbitNext" type="button" aria-label="Next perfume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
   </div>
-  <div class="slide-now" id="slideNow"><div class="nm"><i id="nowDot"></i><span id="nowName"></span></div><div class="sub" id="nowSub"></div></div>
-  <div class="slide-controls">
-    <button class="slide-arrow" id="slidePrev" aria-label="Previous perfume">←</button>
-    <div class="slide-dots" id="slideDots"></div>
-    <button class="slide-arrow" id="slideNext" aria-label="Next perfume">→</button>
-  </div>
-  <div class="slide-hint">SWIPE FOR NEXT · TAP A BOTTLE TO VIEW</div>
   </div>
   <p class="hero-sub">64 perfumes to choose from, and 126 more made on order for you. Every bottle is 30&nbsp;ml, 33% concentrate extrait, macerated 7–21 days before dispatch.</p>
   <div class="hero-cta">
@@ -593,11 +625,12 @@ var WA = 'https://wa.me/919364852049?text=';
 function tint(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 function shade(hex,f){var n=parseInt(hex.slice(1),16),r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return 'rgb('+Math.min(255,r)+','+Math.min(255,g)+','+Math.min(255,b)+')';}
 
-/* featured perfumes — each bottle dissolves into the next while
-   the showcase colour melts to that perfume's liquid colour
-   and its name rises in big text behind the bottle.
-   The 7 bottles change every week; each keeps its own name and its
-   own liquid colour from the catalogue. Whole bottle, never cropped. */
+/* Perfumes of the Week — one-bottle orbit. Five perfumes, one
+   whole bottle at a time: the bottle turns/fades out, the next
+   perfume's bottle turns back in, and the panel tint, name,
+   inspired-by, price, counter, colourful accords and notes all
+   change together. Name, inspired-by, price, accords and liquid
+   colour come from the catalogue above, so they always match. */
 /* Bottle images are inlined (data URIs) so this single HTML file works
    on its own on the live site, with no separate image folder needed. */
 var BOTTLE_IMGS={
@@ -668,125 +701,148 @@ var BOTTLE_IMGS={
 };
 function bottleSrc(p){var slug=p.img||p.n.toLowerCase().replace(/[^a-z0-9]+/g,'-');return BOTTLE_IMGS[slug]||document.getElementById('dlgImg').src;}
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function weekNo(d){d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day+3);var first=new Date(Date.UTC(d.getUTCFullYear(),0,4));var fday=(first.getUTCDay()+6)%7;first.setUTCDate(first.getUTCDate()-fday+3);return 1+Math.round((d-first)/(7*864e5));}
-var weekStart=(weekNo(new Date())*7)%PERFUMES.length;
-var weekList=[];for(var wi=0;wi<7;wi++)weekList.push(PERFUMES[(weekStart+wi*9)%PERFUMES.length]);
-var track=document.getElementById('slideTrack'),zone=document.getElementById('slideZone');
-var bigName=document.getElementById('bigName');
-var nowName=document.getElementById('nowName'),nowSub=document.getElementById('nowSub'),nowDot=document.getElementById('nowDot');
-var floods=[document.getElementById('floodA'),document.getElementById('floodB')],floodOn=1;
-var halos=[document.getElementById('haloA'),document.getElementById('haloB')];
-var slideNow=document.getElementById('slideNow');
-var dragDist=0;
-var cards=weekList.map(function(p){
-  var b=document.createElement('button');b.className='slide-card';b.tabIndex=-1;
-  b.setAttribute('aria-label',p.n+' — featured perfume. Tap to view.');
-  b.setAttribute('aria-hidden','true');
-  b.innerHTML='<span class="bottle-wrap"><img src="'+bottleSrc(p)+'" alt="" draggable="false"></span>';
-  b.addEventListener('click',function(){if(Math.abs(dragDist)<6)openDlg(p);});
-  track.appendChild(b);return b;
+var ORBIT=[
+ {n:'CRIMSON AMBER',tint:'#f6e8ea',alt:'RAHMANÉ CRIMSON AMBER perfume bottle, crimson rose liquid',notes:['Saffron','Jasmine','Amberwood','Ambergris','Fir Resin','Cedar']},
+ {n:'AZURE ABYSS',tint:'#e2ecec',alt:'RAHMANÉ AZURE ABYSS perfume bottle, deep teal liquid',notes:['Bergamot','Lemon','Seaweed','Calone','Musk','Cedar']},
+ {n:'ISLAND ESCAPE',tint:'#e7f0e9',alt:'RAHMANÉ ISLAND ESCAPE perfume bottle, emerald green liquid',notes:['Coconut Water','Fig Leaf','Ginger','Coconut','Fig','Mint']},
+ {n:'GOLDEN LAVENDER',tint:'#ebe8f3',alt:'RAHMANÉ GOLDEN LAVENDER perfume bottle, lavender purple liquid',notes:['Lavender','Mandarin Orange','Orange Blossom','Jasmine','Madagascar Vanilla','Musk']},
+ {n:'MARACUJA',tint:'#faeee0',alt:'RAHMANÉ MARACUJA perfume bottle, amber orange liquid',notes:['Passionfruit','Saffron','Turkish Rose','Agarwood (Oud)','Leather','Vanilla']}
+];
+ORBIT.forEach(function(o){o.p=PERFUMES.filter(function(p){return p.n===o.n;})[0];});
+var ORBIT_ACCORD_COLOURS={'Woody':'#8A5A33','Amber':'#D99A2B','Warm Spicy':'#C65D2E','Aromatic':'#7A8B5A','Musky':'#8B84A8','Marine':'#2E7D8C','Fresh':'#3FA7A0','Aquatic':'#3E8FB0','Citrus':'#A9B83A','Sweet':'#E58BB1','Green':'#5D9B6A','Coconut':'#B08968','Fruity':'#E2703A','White Floral':'#D9A7C7','Lavender':'#8B7BC7','Vanilla':'#D9B36C','Oud':'#5C3A21','Tropical':'#E8A33D','Leather':'#9C6644'};
+var ORBIT_NOTE_COLOURS={'Saffron':'#D97706','Jasmine':'#E7C8D8','Amberwood':'#B45309','Ambergris':'#9CA3AF','Fir Resin':'#4D7C0F','Cedar':'#92400E','Bergamot':'#A3B93C','Lemon':'#E3C93C','Seaweed':'#2F7D5B','Calone':'#38B2C4','Musk':'#B7AEC9','Coconut Water':'#C9B99B','Fig Leaf':'#5D9B6A','Ginger':'#D9A05B','Coconut':'#A98A6D','Fig':'#7C5CA8','Mint':'#3FA97C','Lavender':'#8B7BC7','Mandarin Orange':'#F08A2E','Orange Blossom':'#F2B25C','Madagascar Vanilla':'#D9B36C','Passionfruit':'#E8A33D','Turkish Rose':'#C94F6D','Agarwood (Oud)':'#5C3A21','Leather':'#9C6644','Vanilla':'#D9B36C'};
+var orbitEl=document.getElementById('orbitShowcase');
+var orbitStage=document.getElementById('orbitStage');
+var orbitBottle=document.getElementById('orbitBottle');
+var orbitBottleImg=document.getElementById('orbitBottleImg');
+var orbitInfoInner=document.getElementById('orbitInfoInner');
+var orbitGlows=[document.getElementById('orbitGlowA'),document.getElementById('orbitGlowB')];
+var orbitGlowFlip=false;
+var orbitCurrent=0,orbitTransitioning=false,orbitQueued=null;
+var orbitSwatches=ORBIT.map(function(o,i){
+  var b=document.createElement('button');b.type='button';b.className='orbit-swatch';
+  b.style.background=o.p.c;b.setAttribute('aria-label','Show '+o.n);
+  b.addEventListener('click',function(){orbitGoTo(i,true);});
+  document.getElementById('orbitSwatches').appendChild(b);return b;
 });
-var dotsWrap=document.getElementById('slideDots');
-var dots=weekList.map(function(p,i){
-  var d=document.createElement('button');
-  d.setAttribute('aria-label','Show '+p.n);
-  d.addEventListener('click',function(){goTo(i,i>cur?1:-1);});
-  dotsWrap.appendChild(d);return d;
-});
-function luminance(hex){
-  var n=parseInt(hex.slice(1),16),ch=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){
-    v=v/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);
+function orbitRender(i){
+  var o=ORBIT[i],p=o.p;
+  orbitBottleImg.src=bottleSrc(p);
+  orbitBottleImg.alt=o.alt;
+  orbitEl.style.backgroundColor=o.tint;
+  document.getElementById('orbitRing').style.borderColor=p.c+'61';
+  orbitGlowFlip=!orbitGlowFlip;
+  var on=orbitGlows[orbitGlowFlip?0:1],off=orbitGlows[orbitGlowFlip?1:0];
+  var gx=window.innerWidth<=900?'50%':'32%';
+  on.style.background='radial-gradient(ellipse 62% 54% at '+gx+' 46%,'+p.c+'38 0%,'+p.c+'00 70%)';
+  on.classList.add('on');off.classList.remove('on');
+  document.getElementById('orbitCounterNow').textContent=String(i+1);
+  document.getElementById('orbitName').textContent=p.n;
+  document.getElementById('orbitInspired').textContent='inspired by '+p.i;
+  document.getElementById('orbitPrice').textContent=p.p+' · 30 ml · 33% extrait';
+  document.getElementById('orbitOrderLabel').textContent='Order '+p.n;
+  document.getElementById('orbitOrder').href=WA+encodeURIComponent('Hello RAHMANÉ, I want to order '+p.n+' (30 ml, '+p.p+'). Please confirm shipping for my PIN.');
+  var accordsEl=document.getElementById('orbitAccords');accordsEl.innerHTML='';
+  p.acc.split(', ').forEach(function(a,k){
+    var row=document.createElement('div');row.className='orbit-accord';
+    var label=document.createElement('span');label.textContent=a;
+    var bar=document.createElement('div');bar.className='bar';
+    var fill=document.createElement('i');fill.style.background=ORBIT_ACCORD_COLOURS[a]||p.c;
+    bar.appendChild(fill);row.appendChild(label);row.appendChild(bar);accordsEl.appendChild(row);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){fill.style.width=(100-k*12)+'%';});});
   });
-  return .2126*ch[0]+.7152*ch[1]+.0722*ch[2];
+  var notesEl=document.getElementById('orbitNotes');notesEl.innerHTML='';
+  o.notes.forEach(function(n){
+    var chip=document.createElement('span');chip.className='orbit-note';
+    var dot=document.createElement('i');dot.style.background=ORBIT_NOTE_COLOURS[n]||p.c;
+    chip.appendChild(dot);chip.appendChild(document.createTextNode(n));notesEl.appendChild(chip);
+  });
+  orbitSwatches.forEach(function(sw,k){
+    sw.classList.toggle('active',k===i);
+    sw.setAttribute('aria-current',k===i?'true':'false');
+  });
+  orbitInfoInner.classList.remove('swap');void orbitInfoInner.offsetWidth;orbitInfoInner.classList.add('swap');
 }
-/* dissolve begins: only the Featured Perfumes showcase colour
-   and the halo behind the bottle melt into the next bottle's liquid
-   colour, at the same time as the bottles dissolve into each other.
-   The rest of the page does not change colour. */
-function applyColour(p){
-  floodOn=1-floodOn;
-  floods[floodOn].style.background='radial-gradient(130% 95% at 50% 14%,'+shade(p.c,1.18)+' 0%,'+p.c+' 55%,'+shade(p.c,.78)+' 100%)';
-  floods[floodOn].classList.add('on');
-  floods[1-floodOn].classList.remove('on');
-  halos[floodOn].style.background='radial-gradient(circle,'+tint(p.c,.55)+' 0%,'+tint(p.c,.30)+' 44%,'+tint(p.c,0)+' 70%)';
-  halos[floodOn].classList.add('on');
-  halos[1-floodOn].classList.remove('on');
-  var sc=document.getElementById('weekShowcase').style;
-  var dark=luminance(p.c)<.35;
-  sc.setProperty('--page-ink',dark?'#ffffff':'#0a0a0a');
-  sc.setProperty('--page-grey',dark?'rgba(255,255,255,.85)':'rgba(10,10,10,.68)');
-  sc.setProperty('--page-line',dark?'rgba(255,255,255,.45)':'rgba(10,10,10,.25)');
+/* autoplay about every 5 seconds; pauses while the customer is
+   hovering, touching or tabbing through the orbit, while the
+   orbit is off-screen, while a perfume dialog is open, or while
+   the tab is hidden — so it never steals smoothness from the
+   catalogue filters below */
+var orbitTimer=null,orbitResumeTimer=null,orbitHovering=false,orbitVisible=true;
+function orbitStartAuto(){
+  if(reduced||orbitTimer||orbitHovering)return;
+  orbitTimer=setInterval(function(){
+    if(!orbitHovering&&orbitVisible&&!document.hidden&&!document.getElementById('dlg').open)orbitGoTo(orbitCurrent+1,false);
+  },5000);
 }
-/* mid-dissolve: the big perfume name and caption dissolve in */
-function applyName(p,idx){
-  var words=p.n.split(' ');bigName.style.fontSize=words.length>2?'clamp(38px,9vw,118px)':'';
-  bigName.innerHTML=words.map(function(w){return '<span>'+w+'</span>';}).join('');
-  bigName.classList.add('show');
-  nowName.textContent=p.n;
-  nowSub.textContent='inspired by '+p.i+' · '+p.p+' · 30 ml';
-  nowDot.style.background=p.c;
-  slideNow.classList.remove('dim');
-  dots.forEach(function(d,j){d.classList.toggle('on',j===idx);});
-}
-var cur=-1,arriveTimer=null,autoTimer=null,hovering=false,showcaseVisible=true;
-function schedule(){
-  clearTimeout(autoTimer);
-  if(reduced)return;
-  autoTimer=setTimeout(function(){
-    /* never advance (or repaint the blurred dissolve) while the
-       customer is down in the catalogue tapping MUSK / G.O.A.T /
-       SWEET / FLORAL — that was stealing smoothness from the tap */
-    if(!hovering&&showcaseVisible&&!document.hidden&&!document.getElementById('dlg').open)goTo(cur+1,1);
-    else schedule();
-  },3600);
+function orbitStopAuto(){if(orbitTimer){clearInterval(orbitTimer);orbitTimer=null;}}
+function orbitPauseThenResume(ms){
+  orbitStopAuto();
+  if(orbitResumeTimer)clearTimeout(orbitResumeTimer);
+  orbitResumeTimer=setTimeout(orbitStartAuto,ms||8000);
 }
 new IntersectionObserver(function(es){
-  showcaseVisible=es[0].isIntersecting;
-  document.getElementById('weekShowcase').classList.toggle('paused',!showcaseVisible);
-},{rootMargin:'80px'}).observe(document.getElementById('weekShowcase'));
-function goTo(idx,dir){
-  idx=((idx%weekList.length)+weekList.length)%weekList.length;
-  if(idx===cur)return;
-  clearTimeout(arriveTimer);clearTimeout(autoTimer);
-  bigName.classList.remove('show');
-  slideNow.classList.add('dim');
-  var prev=cur>=0?cards[cur]:null,incoming=cards[idx];
-  incoming.classList.remove('enter','leave','active','gone');
-  void incoming.offsetWidth; /* settle at dissolve start state */
-  incoming.classList.add('enter','active'); /* only the bottle moves when sliding */
-  incoming.removeAttribute('aria-hidden');incoming.tabIndex=0;
-  if(prev&&prev!==incoming){
-    prev.classList.remove('enter','active');
-    prev.classList.add('leave','gone');
-    prev.setAttribute('aria-hidden','true');prev.tabIndex=-1;
-  }
-  cur=idx;
-  /* quick: the showcase colour floods to the next bottle and
-     its big name lands first, then the bottle flies down onto its
-     growing shadow — the whole change is done in under a second */
-  applyColour(weekList[idx]);
-  var floor=document.getElementById('slideFloor');
-  floor.classList.remove('land');void floor.offsetWidth;floor.classList.add('land');
-  arriveTimer=setTimeout(function(){applyName(weekList[idx],idx);schedule();},reduced?0:50);
+  orbitVisible=es[0].isIntersecting;
+  orbitEl.classList.toggle('paused',!orbitVisible);
+},{rootMargin:'80px'}).observe(orbitEl);
+function orbitGoTo(i,manual){
+  var target=((i%ORBIT.length)+ORBIT.length)%ORBIT.length;
+  if(manual)orbitPauseThenResume(8000);
+  if(target===orbitCurrent)return;
+  if(orbitTransitioning){orbitQueued=target;return;}
+  var dir=((target-orbitCurrent+ORBIT.length)%ORBIT.length)<=2?'next':'prev';
+  orbitCurrent=target;
+  if(reduced){orbitRender(orbitCurrent);return;}
+  orbitTransitioning=true;
+  orbitBottle.classList.add('leave-'+dir);
+  setTimeout(function(){
+    orbitRender(orbitCurrent);
+    orbitBottle.classList.add('no-anim');
+    orbitBottle.classList.remove('leave-'+dir);
+    orbitBottle.classList.add('enter-'+dir);
+    void orbitBottle.offsetWidth;
+    orbitBottle.classList.remove('no-anim','enter-'+dir);
+    setTimeout(function(){
+      orbitTransitioning=false;
+      if(orbitQueued!==null&&orbitQueued!==orbitCurrent){var q=orbitQueued;orbitQueued=null;orbitGoTo(q,false);}
+      else orbitQueued=null;
+    },360);
+  },340);
 }
-document.getElementById('slidePrev').addEventListener('click',function(){goTo(cur-1,-1);});
-document.getElementById('slideNext').addEventListener('click',function(){goTo(cur+1,1);});
-var dragX=null;
-zone.addEventListener('pointerdown',function(e){dragX=e.clientX;dragDist=0;});
-zone.addEventListener('pointermove',function(e){if(dragX!==null)dragDist=e.clientX-dragX;});
-function endDrag(){
-  if(dragX===null)return;dragX=null;
-  if(Math.abs(dragDist)>42)goTo(cur+(dragDist<0?1:-1),dragDist<0?1:-1);
+document.getElementById('orbitNext').addEventListener('click',function(){orbitGoTo(orbitCurrent+1,true);});
+document.getElementById('orbitPrev').addEventListener('click',function(){orbitGoTo(orbitCurrent-1,true);});
+/* arrow keys move the orbit only while it is on screen and the
+   customer is not typing in search or a review */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  if(document.getElementById('dlg').open)return;
+  var r=orbitEl.getBoundingClientRect();
+  if(r.bottom<0||r.top>window.innerHeight)return;
+  orbitGoTo(orbitCurrent+(e.key==='ArrowRight'?1:-1),true);
+});
+orbitEl.addEventListener('pointerenter',function(){orbitHovering=true;orbitStopAuto();});
+orbitEl.addEventListener('pointerleave',function(){orbitHovering=false;orbitStartAuto();});
+orbitEl.addEventListener('focusin',function(){orbitHovering=true;orbitStopAuto();});
+orbitEl.addEventListener('focusout',function(){orbitHovering=false;orbitPauseThenResume(3000);});
+orbitEl.addEventListener('touchstart',function(){orbitPauseThenResume(9000);},{passive:true});
+/* swipe on the stage for the next perfume; a plain tap on the
+   bottle opens its details, as before */
+var orbitDragX=null,orbitDragDist=0;
+orbitStage.addEventListener('pointerdown',function(e){orbitDragX=e.clientX;orbitDragDist=0;});
+orbitStage.addEventListener('pointermove',function(e){if(orbitDragX!==null)orbitDragDist=e.clientX-orbitDragX;});
+function orbitEndDrag(){
+  if(orbitDragX===null)return;orbitDragX=null;
+  if(Math.abs(orbitDragDist)>42)orbitGoTo(orbitCurrent+(orbitDragDist<0?1:-1),true);
 }
-zone.addEventListener('pointerup',endDrag);zone.addEventListener('pointercancel',endDrag);
-zone.addEventListener('pointerenter',function(){hovering=true;});
-zone.addEventListener('pointerleave',function(){hovering=false;});
-zone.addEventListener('focusin',function(){hovering=true;});
-zone.addEventListener('focusout',function(){hovering=false;});
-nowName.textContent=weekList[0].n;
-nowSub.textContent='inspired by '+weekList[0].i+' · '+weekList[0].p+' · 30 ml';
-nowDot.style.background=weekList[0].c;
-setTimeout(function(){goTo(0,1);},140);
+orbitStage.addEventListener('pointerup',orbitEndDrag);
+orbitStage.addEventListener('pointercancel',orbitEndDrag);
+orbitStage.addEventListener('click',function(){if(Math.abs(orbitDragDist)<6)openDlg(ORBIT[orbitCurrent].p);});
+ORBIT.forEach(function(o){var im=new Image();im.src=bottleSrc(o.p);});
+orbitRender(0);
+orbitStartAuto();
 
 /* catalogue — smooth, no lag on category taps:
    every card (and its bottle image) is built ONCE and kept in the
